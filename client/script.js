@@ -36,12 +36,12 @@ function statusLang(st){try{var m={new:"s_new",review:"s_review",hard:"s_hard",k
 function wordTypeLang(ty){try{var m={"اسم":"t_noun","فعل":"t_verb","صفة":"t_adj","ضمير":"t_pron","أداة":"t_part","مفردات":"t_vocabw"};if(m[ty]&&typeof t==="function"){var v=t(m[ty]);if(v&&v!==m[ty])return v;}}catch(e){}return ty;}
 
 /* ============ DATA ============ */
-const CATEGORIES = ["Family","Food","Drinks","Home","School","University","Work","Travel","Shopping","Body","Time","Days","Months","Numbers","Colors","Animals","Clothes","Languages","General","Common Verbs","Adjectives"];
-const CAT_AR = {Family:"العائلة",Food:"الطعام",Drinks:"المشروبات",Home:"البيت",School:"المدرسة",University:"الجامعة",Work:"العمل",Travel:"السفر",Shopping:"التسوق",Body:"الجسم",Time:"الوقت",Days:"الأيام",Months:"الشهور",Numbers:"الأرقام",Colors:"الألوان",Animals:"الحيوانات",Clothes:"الملابس",Languages:"اللغات",General:"عام","Common Verbs":"أفعال شائعة",Adjectives:"صفات"};
+const CATEGORIES = ["Family","Food","Drinks","Home","School","University","Work","Travel","Shopping","Body","Health","Time","Days","Months","Numbers","Colors","Animals","Clothes","Languages","Media","Tech","People","Daily","General","Common Verbs","Adjectives"];
+const CAT_AR = {Family:"العائلة",Food:"الطعام",Drinks:"المشروبات",Home:"البيت",School:"المدرسة",University:"الجامعة",Work:"العمل",Travel:"السفر",Shopping:"التسوق",Body:"الجسم",Health:"الصحة",Time:"الوقت",Days:"الأيام",Months:"الشهور",Numbers:"الأرقام",Colors:"الألوان",Animals:"الحيوانات",Clothes:"الملابس",Languages:"اللغات",Media:"الإعلام",Tech:"التقنية",People:"الأشخاص",Daily:"يومي",General:"عام","Common Verbs":"أفعال شائعة",Adjectives:"صفات"};
 
 /* ============================================================
    بيانات الكلمات النشطة - ACTIVE BANK
-   المصدر النشط للبطاقات هو RAW_K0..RAW_K7 أدناه (1,116 صفًا فريدًا).
+   المصدر النشط للبطاقات هو RAW_K0..RAW_K8 أدناه (تُحسب الأعداد تلقائيًا).
    K6 (زمن الأصدقاء) وK7 (يوم العمل) مأخوذان حرفيًا من صور المستخدم
    1.jpeg + 2.jpeg و4.jpeg + 3.jpeg على الترتيب.
    ملف client/flash-book-vocab.js (K1–K6، 981 صفًا) محفوظ كبيانات
@@ -1193,6 +1193,271 @@ const RAW_K7 = [
 ["wem","-","مَن (تسأل عن الداتيف)","","أداة","General"],
 ["wohin","-","إلى أين","","أداة","General"]
 ];
+/* Kapitel 8 — Fit und gesund (images 18–20). The repeated body-part recap
+   on image 20 is represented once per word/sense in this chapter. Highlighted
+   example sentences are attached to their vocabulary cards, never standalone. */
+const RAW_K8 = [
+["Auge","das","عين","","اسم","Body"],
+["Bein","das","ساق","","اسم","Body"],
+["Blut","das","دم","","اسم","Body"],
+["Erbrechen","das","قيء","","اسم","Health"],
+["Fieber","das","حمى - سخنية","","اسم","Health"],
+["Gehirn","das","مخ","","اسم","Body"],
+["Gelenk","das","مفصل","","اسم","Body"],
+["Gewebe","das","نسيج","","اسم","Body"],
+["Herz","das","قلب","","اسم","Body"],
+["Immunsystem","das","الجهاز المناعي","","اسم","Health"],
+["Krankenhaus","das","مستشفى","","اسم","Health"],
+["Ohr","das","أذن","","اسم","Body"],
+["Organ","das","عضو","","اسم","Body"],
+["Symptom","das","عَرَض (أعراض)","","اسم","Health"],
+["Virus","das/der","فيروس","","اسم","Health"],
+["Arm","der","ذراع","","اسم","Body"],
+["Arzt","der","طبيب","","اسم","Health"],
+["Blutdruck","der","ضغط الدم","","اسم","Health"],
+["Darm","der","أمعاء","","اسم","Body"],
+["Durchfall","der","إسهال","","اسم","Health"],
+["Finger","der","إصبع","","اسم","Body"],
+["Fuß","der","قدم","","اسم","Body"],
+["Herzinfarkt","der","نوبة قلبية","","اسم","Health"],
+["Husten","der","سعال","","اسم","Health"],
+["Knochen","der","عظم","","اسم","Body"],
+["Körper","der","جسم","","اسم","Body"],
+["Krankenwagen","der","سيارة إسعاف","","اسم","Health"],
+["Magen","der","معدة","","اسم","Body"],
+["Mund","der","فم","","اسم","Body"],
+["Muskel","der","عضلة","","اسم","Body"],
+["Nerv","der","عصب","","اسم","Body"],
+["Notfall","der","حالة طوارئ","","اسم","Health"],
+["Patient","der","مريض","","اسم","Health"],
+["Rücken","der","ظهر","","اسم","Body"],
+["Schlaganfall","der","سكتة دماغية","","اسم","Health"],
+["Schmerz","der","ألم","","اسم","Health"],
+["Schnupfen","der","زكام - رشح","","اسم","Health"],
+["Stoffwechsel","der","التمثيل الغذائي","","اسم","Health"],
+["Stress","der","إجهاد","","اسم","Health"],
+["Tod","der","الموت","","اسم","Health"],
+["Tumor","der","ورم (حميد أو خبيث)","","اسم","Health"],
+["Ultraschall","der","موجات فوق صوتية","","اسم","Health"],
+["Zahn","der","سِنّ","","اسم","Body"],
+["Zeh","der","إصبع القدم","","اسم","Body"],
+["Allergie","die","حساسية","","اسم","Health"],
+["Angst","die","خوف","","اسم","Health"],
+["Ansteckung","die","عدوى","","اسم","Health"],
+["Arterie","die","شريان","","اسم","Body"],
+["Ärztin","die","طبيبة","","اسم","Health"],
+["Asthma","das","ربو","","اسم","Health"],
+["Atmung","die","تنفس","","اسم","Health"],
+["Bakterie","die","بكتيريا","","اسم","Health"],
+["Bandscheibe","die","غضروف","","اسم","Body"],
+["Behandlung","die","علاج (عام)","","اسم","Health"],
+["Blutung","die","نزيف","","اسم","Health"],
+["Blutuntersuchung","die","فحص الدم","","اسم","Health"],
+["Depression","die","اكتئاب","","اسم","Health"],
+["Desinfektion","die","تعقيم","","اسم","Health"],
+["Diabetes","der","مرض السكري","","اسم","Health"],
+["Diagnose","die","تشخيص","","اسم","Health"],
+["Entzündung","die","التهاب","","اسم","Health"],
+["Epidemie","die","وباء","","اسم","Health"],
+["Erkältung","die","نزلة برد (خفيفة)","","اسم","Health"],
+["Grippe","die","إنفلونزا (شديدة جدًا)","","اسم","Health"],
+["Hand","die","يد","","اسم","Body"],
+["Genesung","die","تعافٍ - تحسن (تدريجي)","","اسم","Health"],
+["Heilung","die","شفاء (كامل)","","اسم","Health"],
+["Haut","die","جلد","","اسم","Body"],
+["Immunität","die","مناعة","","اسم","Health"],
+["Impfung","die","تطعيم","","اسم","Health"],
+["Infektion","die","عدوى","","اسم","Health"],
+["Klinik","die","عيادة","","اسم","Health"],
+["Krankenversicherung","die","التأمين الصحي","","اسم","Health"],
+["Krankheit","die","مرض","","اسم","Health"],
+["Krebs","der","سرطان","","اسم","Health"],
+["Leber","die","كبد","","اسم","Body"],
+["Lumbalbandscheibe","die","انزلاق غضروفي قطني","","اسم","Body"],
+["Lunge","die","رئة","","اسم","Body"],
+["Medizin","die","دواء / طب","","اسم","Health"],
+["Migräne","die","صداع نصفي","","اسم","Health"],
+["Müdigkeit","die","تعب","","اسم","Health"],
+["Narbe","die","ندبة (أثر جرح)","","اسم","Health"],
+["Narkose","die","تخدير","","اسم","Health"],
+["Nase","die","أنف","","اسم","Body"],
+["Nebenwirkung","die","آثار جانبية","","اسم","Health"],
+["Niere","die","كلية","","اسم","Body"],
+["Operation","die","عملية جراحية","","اسم","Health"],
+["Pandemie","die","جائحة","","اسم","Health"],
+["Physiotherapie","die","علاج طبيعي","","اسم","Health"],
+["Psychotherapie","die","علاج نفسي","","اسم","Health"],
+["Quarantäne","die","حجر صحي","","اسم","Health"],
+["Rehabilitation","die","إعادة تأهيل","","اسم","Health"],
+["Röntgenaufnahme","die","صورة إشعاعية","","اسم","Health"],
+["Schulter","die","كتف","","اسم","Body"],
+["Schwellung","die","تورم (عام)","","اسم","Health"],
+["Sehne","die","وتر","","اسم","Body"],
+["Spritze","die","حقنة","","اسم","Health"],
+["Tablette","die","قرص دواء","","اسم","Health"],
+["Therapie","die","علاج","","اسم","Health"],
+["Übelkeit","die","غثيان","","اسم","Health"],
+["Überdosierung","die","جرعة زائدة","","اسم","Health"],
+["Untersuchung","die","فحص - كشف","","اسم","Health"],
+["Urinprobe","die","عينة بول","","اسم","Health"],
+["Vene","die","وريد","","اسم","Body"],
+["Verdauung","die","هضم","","اسم","Health"],
+["Verstopfung","die","إمساك (انسداد)","","اسم","Health"],
+["Wirbelsäule","die","عمود فقري","","اسم","Body"],
+["Wunde","die","جرح","","اسم","Health"],
+["Zelle","die","خلية","","اسم","Body"],
+["Zunge","die","لسان","","اسم","Body"],
+["Prävention","die","وقاية (صحية ورسمية أكثر)","","اسم","Health"],
+["Vorsorge","die","وقاية - احتياط (عامة أكثر)","","اسم","Health"],
+["anmachen","-","يشغل (نار أو نور)","","فعل","Common Verbs"],
+["ausmachen","-","يطفئ (نار أو نور)","","فعل","Common Verbs"],
+["aufmachen","-","يفتح (شيء له جانبين: باب ...) ","","فعل","Common Verbs"],
+["zumachen","-","يغلق (شيء له جانبين: باب ...) ","","فعل","Common Verbs"],
+["abwechseln","-","يغيّر - يبدّل","","فعل","Common Verbs"],
+["anziehen","-","يرتدي - يلبس","","فعل","Common Verbs"],
+["aufhängen","-","يعلّق - ينشر (غسيل) - يشنق","","فعل","Common Verbs"],
+["aufschreiben","-","يسجل - يدون","","فعل","Common Verbs"],
+["ausdrücken","-","يعبّر عن","","فعل","Common Verbs"],
+["baden","-","يستحم","","فعل","Common Verbs"],
+["bekommen","-","يستلم - يحصل على","","فعل","Common Verbs"],
+["bewegen","-","يحرّك","","فعل","Common Verbs"],
+["dazugehören","-","يتبع ذلك","","فعل","Common Verbs"],
+["dürfen","-","يُسمح له بأن","","فعل","Common Verbs"],
+["einschlafen","-","يدخل في النوم - يغفو","","فعل","Common Verbs"],
+["erschließen","-","يستنتج - يستخرج","","فعل","Common Verbs"],
+["geben","-","يعطي","","فعل","Common Verbs","Der Arzt gibt Anweisungen.","الطبيب يعطي إرشادات."],
+["sich hinlegen","-","يرقد - يضطجع","","فعل","Common Verbs"],
+["holen","-","يجلب - يحضر","","فعل","Common Verbs","Hol ein Glas Wasser.","أحضر كوبًا من الماء."],
+["husten","-","يكح - يسعل","","فعل","Common Verbs"],
+["kontrollieren","-","يفحص - يفتش","","فعل","Common Verbs"],
+["leben","-","يعيش","","فعل","Common Verbs"],
+["losgehen","-","يبدأ - ينصرف","","فعل","Common Verbs"],
+["nehmen","-","يأخذ","","فعل","Common Verbs","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً."],
+["rauchen","-","يدخن","","فعل","Common Verbs"],
+["rausgehen","-","يذهب خارجًا","","فعل","Common Verbs"],
+["riechen","-","يفوح برائحة - يشم","","فعل","Common Verbs"],
+["saubermachen","-","ينظف","","فعل","Common Verbs"],
+["schaffen","-","ينجز - يتم","","فعل","Common Verbs"],
+["sollen","-","ينبغي أن","","فعل","Common Verbs"],
+["untersuchen","-","يفحص","","فعل","Common Verbs"],
+["vergessen","-","ينسى","","فعل","Common Verbs"],
+["vermissen","-","يفتقد - يشتاق","","فعل","Common Verbs"],
+["vermuten","-","يخمن","","فعل","Common Verbs"],
+["versuchen","-","يحاول","","فعل","Common Verbs"],
+["vorlesen","-","يقرأ - يتلو (أمام أحد)","","فعل","Common Verbs"],
+["wegräumen","-","يزيل - يبعد","","فعل","Common Verbs"],
+["weh tun","-","يوجع - يؤلم","","فعل","Common Verbs"],
+["weitermachen","-","يواصل","","فعل","Common Verbs"],
+["wiedergeben","-","ينقل - يوضح","","فعل","Common Verbs"],
+["wiederholen","-","يكرر","","فعل","Common Verbs"],
+["wiegen","-","يزن","","فعل","Common Verbs"],
+["zerlegen","-","يُجزّئ - يفكك","","فعل","Common Verbs"],
+["Alter","das","العمر","","اسم","Health"],
+["Bett","das","سرير","","اسم","Home"],
+["Ergebnis","das","نتيجة","","اسم","General"],
+["Experiment","das","تجربة","","اسم","General"],
+["Fenster","das","شباك","","اسم","Home"],
+["Gebot","das","أمر - وصية","","اسم","General"],
+["Gesicht","das","وجه","","اسم","Body"],
+["Gewicht","das","وزن","","اسم","Health"],
+["Haar","das","شعر","","اسم","Body"],
+["Hausmittel","das","علاج منزلي - طب شعبي","","اسم","Health"],
+["Knie","das","ركبة","","اسم","Body"],
+["Kompositum","das","كلمات مركبة","","اسم","School"],
+["Labor","das","معمل","","اسم","Health"],
+["Pflaster","das","بلاستر","","اسم","Health"],
+["Rezept","das","روشتة","","اسم","Health"],
+["Suppenhuhn","das","دجاجة للشوربة","","اسم","Food"],
+["Verbot","das","منع - حظر - تحريم","","اسم","General"],
+["Arztbesuch","der","زيارة الطبيب","","اسم","Health"],
+["Ausdruck","der","تعبير - مصطلح","","اسم","General"],
+["Comic","der","قصص مصورة (كوميكس)","","اسم","Media"],
+["Doktor","der","دكتور","","اسم","Health"],
+["Forumsbeitrag","der","مشاركة في منتدى","","اسم","Media"],
+["Honig","der","عسل","","اسم","Food"],
+["Hustensaft","der","دواء الكحة","","اسم","Health","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً."],
+["Kontext","der","السياق","","اسم","School"],
+["Kopf","der","رأس","","اسم","Body"],
+["Körperteil","der","عضو في الجسم","","اسم","Body"],
+["Laborant","der","فني معمل","","اسم","Work"],
+["Notarzt","der","طبيب طوارئ","","اسم","Health"],
+["Physiotherapeut","der","أخصائي علاج طبيعي","","اسم","Health"],
+["Saft","der","عصير / دواء شراب","","اسم","Food","Nehmen Sie einen Saft gegen den Husten.","خذ شرابًا لعلاج السعال."],
+["Sportler","der","رياضي","","اسم","People"],
+["Sportschuh","der","حذاء رياضي","","اسم","Clothes"],
+["Therapeut","der","المعالج - طبيب معالج","","اسم","Health"],
+["Tipp","der","نصيحة","","اسم","General"],
+["Tropfen","der","قطرة (دواء - ماء - مطر)","","اسم","Health"],
+["Unfall","der","حادثة","","اسم","Health"],
+["Verband","der","ضمادة (على جرح)","","اسم","Health"],
+["Zettel","der","قطعة ورق","","اسم","General"],
+["Verletzte","der/die","المجروح - المصاب","","اسم","Health"],
+["Anweisung","die","إرشاد - توجيه","","اسم","Work"],
+["Apotheke","die","صيدلية","","اسم","Health"],
+["App","die","تطبيق","","اسم","Tech"],
+["Aufforderung","die","طلب","","اسم","General"],
+["Bauchschmerzen","die","ألم في البطن (مغص)","","اسم","Health"],
+["Bitte","die","طلب","","اسم","General","Ich habe eine Bitte: ...","لدي طلب: ..."],
+["Chips","die","شيبسي","","اسم","Food"],
+["Erlaubnis","die","تصريح - إذن - سماح","","اسم","General"],
+["Fitness-App","die","تطبيق لياقة بدنية","","اسم","Health"],
+["Freizeit","die","وقت الفراغ","","اسم","Daily"],
+["Größe","die","الحجم","","اسم","General"],
+["Halsschmerzen","die","ألم في الحلق","","اسم","Health"],
+["Hilfe","die","مساعدة","","اسم","General","Danke für Ihre Hilfe.","شكرًا لمساعدتكم."],
+["Hühnersuppe","die","شوربة دجاج","","اسم","Food"],
+["Kontrolle","die","مراقبة - تفتيش - تحكم / فحص","","اسم","General"],
+["Kopfschmerzen","die","ألم في الرأس (صداع)","","اسم","Health"],
+["Nelke","die","قرنفل","","اسم","Food"],
+["Rolle","die","دور (للشخص)","","اسم","General","Tauschen Sie die Rollen.","تبادلوا الأدوار."],
+["Rückenschmerzen","die","آلام في الظهر","","اسم","Health"],
+["Salbe","die","مرهم","","اسم","Health"],
+["Schlaftablette","die","قرص منوم","","اسم","Health"],
+["Sprachnachricht","die","رسالة صوتية (هاتف، واتساب)","","اسم","Tech"],
+["Strategie","die","استراتيجية - خطة","","اسم","General"],
+["Süßigkeit","die","حلوى","","اسم","Food"],
+["Tafel","die","سبورة","","اسم","School","Schreiben Sie den Satz an die Tafel.","اكتبوا الجملة على السبورة."],
+["Übung","die","تدريب - تمرين","","اسم","School"],
+["Zahnschmerzen","die","آلام الأسنان","","اسم","Health"],
+["aktiv","-","نشيط","","صفة","Adjectives"],
+["anstrengend","-","مرهق - مجهد - متعب","","صفة","Adjectives"],
+["strengend","-","مرهق - مجهد - متعب","","صفة","Adjectives"],
+["streng","-","صارم - قاسي","","صفة","Adjectives"],
+["egal","-","سيان - سواء","","صفة","Adjectives"],
+["erkältet","-","مصاب بالبرد","","صفة","Adjectives"],
+["erlaubt","-","مسموح","","صفة","Adjectives"],
+["faul","-","كسول","","صفة","Adjectives"],
+["fit","-","بصحة جيدة","","صفة","Adjectives"],
+["gefährlich","-","خطير","","صفة","Adjectives"],
+["gegen","-","ضد (مع الدواء)","","أداة","General"],
+["gerade","-","للتو - حالًا","","مفردات","General"],
+["glücklich","-","سعيد - محظوظ","","صفة","Adjectives"],
+["Gute Besserung!","-","أتمنى لك الشفاء (ألف سلامة)","","مفردات","Health"],
+["hungrig","-","جوعان","","صفة","Adjectives","Morgens bin ich richtig hungrig.","أكون جائعًا جدًا في الصباح."],
+["hurra","-","هتاف تشجيع","","مفردات","General"],
+["inhalieren","-","يستنشق بخارًا","","فعل","Common Verbs"],
+["jemand","-","شخص ما","","ضمير","General"],
+["leise","-","بصوت منخفض","","صفة","Adjectives"],
+["mindestens","-","على الأقل","","مفردات","General"],
+["müde","-","مجهد","","صفة","Adjectives"],
+["perfekt","-","ممتاز","","صفة","Adjectives"],
+["regelmäßig","-","بانتظام - منتظم","","صفة","Adjectives"],
+["richtig","-","صحيح","","صفة","Adjectives"],
+["ruhig","-","هادئ","","صفة","Adjectives","Seid bitte ruhig!","كونوا هادئين من فضلكم."],
+["schlecht","-","سيئ","","صفة","Adjectives","Mir ist so schlecht.","أشعر بسوء شديد."],
+["schwer","-","ثقيل","","صفة","Adjectives","Wie groß und wie schwer bist du?","كم طولك وكم وزنك؟"],
+["sicher","-","أكيد / آمن","","صفة","Adjectives"],
+["sofort","-","حالًا - فورًا","","مفردات","General"],
+["sportlich","-","رياضي","","صفة","Adjectives"],
+["täglich","-","يوميًا","","مفردات","Time"],
+["total","-","تمامًا - كليًا","","مفردات","General"],
+["verletzt","-","مجروح","","صفة","Health"],
+["zweimal","-","مرتين","","مفردات","General"],
+["Bauch","der","بطن","","اسم","Body"],
+["Hals","der","الرقبة - الحلق","","اسم","Body"],
+["Mond","der","قمر","","اسم","General"]
+];
+
 /* ============ الجمع الكامل لكل اسم "De|art" -> الجمع ============ */
 const PLURAL_A = {
 "Freund|der":"Freunde","Straße|die":"Straßen","Land|das":"Länder","Arbeiter|der":"Arbeiter","Information|die":"Informationen","Mädchen|das":"Mädchen","Name|der":"Namen","Karte|die":"Karten","Bus|der":"Busse","Klub|der":"Klubs","Kurs|der":"Kurse","Krokodil|das":"Krokodile","Wolf|der":"Wölfe","Thema|das":"Themen","Läufer|der":"Läufer","Tür|die":"Türen","Mann|der":"Männer","Wort|das":"Wörter","Apfel|der":"Äpfel","Kollege|der":"Kollegen","Tomate|die":"Tomaten","Student|der":"Studenten","Schule|die":"Schulen","Buch|das":"Bücher","Räuber|der":"Räuber","Bett|das":"Betten","Öl|das":"Öle","Morgen|der":"Morgen",
@@ -1233,7 +1498,16 @@ const PLURAL_K67 = {
 "Pause|die":"Pausen","Politik|die":"","Post|die":"","Präsentation|die":"Präsentationen","Reihenfolge|die":"Reihenfolgen","Religion|die":"Religionen",
 "Serie|die":"Serien","Spezialität|die":"Spezialitäten","Unterschrift|die":"Unterschriften","Zahnärztin|die":"Zahnärztinnen"
 };
-const PLURAL = Object.assign({},PLURAL_A,PLURAL_B,PLURAL_K67);
+/* Kapitel 8 plurals printed on the health vocabulary sheets. */
+const PLURAL_K8 = {
+"Auge|das":"Augen","Bein|das":"Beine","Gehirn|das":"Gehirne","Gelenk|das":"Gelenke","Gewebe|das":"Gewebe","Herz|das":"Herzen","Immunsystem|das":"Immunsysteme","Krankenhaus|das":"Krankenhäuser","Ohr|das":"Ohren","Organ|das":"Organe","Symptom|das":"Symptome","Virus|das/der":"Viren",
+"Arm|der":"Arme","Arzt|der":"Ärzte","Blutdruck|der":"Blutdrücke","Darm|der":"Därme","Durchfall|der":"Durchfälle","Finger|der":"Finger","Fuß|der":"Füße","Herzinfarkt|der":"Herzinfarkte","Husten|der":"Husten","Knochen|der":"Knochen","Körper|der":"Körper","Krankenwagen|der":"Krankenwagen","Magen|der":"Mägen","Mund|der":"Münder","Muskel|der":"Muskeln","Nerv|der":"Nerven","Notfall|der":"Notfälle","Patient|der":"Patienten","Rücken|der":"Rücken","Schlaganfall|der":"Schlaganfälle","Schmerz|der":"Schmerzen","Tumor|der":"Tumoren","Ultraschall|der":"Ultraschalle","Zahn|der":"Zähne","Zeh|der":"Zehen",
+"Allergie|die":"Allergien","Angst|die":"Ängste","Ansteckung|die":"Ansteckungen","Arterie|die":"Arterien","Ärztin|die":"Ärztinnen","Bakterie|die":"Bakterien","Bandscheibe|die":"Bandscheiben","Behandlung|die":"Behandlungen","Blutuntersuchung|die":"Blutuntersuchungen","Depression|die":"Depressionen","Desinfektion|die":"Desinfektionen","Diagnose|die":"Diagnosen","Entzündung|die":"Entzündungen","Epidemie|die":"Epidemien","Erkältung|die":"Erkältungen","Grippe|die":"Grippen","Hand|die":"Hände","Haut|die":"Häute","Impfung|die":"Impfungen","Infektion|die":"Infektionen","Klinik|die":"Kliniken","Krankheit|die":"Krankheiten","Leber|die":"Lebern","Lumbalbandscheibe|die":"Lumbalbandscheiben","Lunge|die":"Lungen","Narbe|die":"Narben","Nase|die":"Nasen","Niere|die":"Nieren","Operation|die":"Operationen","Pandemie|die":"Pandemien","Physiotherapie|die":"Physiotherapien","Psychotherapie|die":"Psychotherapien","Röntgenaufnahme|die":"Röntgenaufnahmen","Schulter|die":"Schultern","Schwellung|die":"Schwellungen","Sehne|die":"Sehnen","Spritze|die":"Spritzen","Tablette|die":"Tabletten","Therapie|die":"Therapien","Überdosierung|die":"Überdosierungen","Urinprobe|die":"Urinproben","Vene|die":"Venen","Wunde|die":"Wunden","Zelle|die":"Zellen","Zunge|die":"Zungen","Prävention|die":"Präventionen",
+"Bett|das":"Betten","Ergebnis|das":"Ergebnisse","Experiment|das":"Experimente","Fenster|das":"Fenster","Gebot|das":"Gebote","Gesicht|das":"Gesichter","Haar|das":"Haare","Hausmittel|das":"Hausmittel","Knie|das":"Knie","Kompositum|das":"Komposita","Labor|das":"Labore","Pflaster|das":"Pflaster","Rezept|das":"Rezepte","Suppenhuhn|das":"Suppenhühner","Verbot|das":"Verbote",
+"Arztbesuch|der":"Arztbesuche","Ausdruck|der":"Ausdrücke","Comic|der":"Comics","Doktor|der":"Doktoren","Forumsbeitrag|der":"Forumsbeiträge","Hustensaft|der":"Hustensäfte","Kontext|der":"Kontexte","Kopf|der":"Köpfe","Körperteil|der":"Körperteile","Laborant|der":"Laboranten","Notarzt|der":"Notärzte","Physiotherapeut|der":"Physiotherapeuten","Saft|der":"Säfte","Sportler|der":"Sportler","Sportschuh|der":"Sportschuhe","Therapeut|der":"Therapeuten","Tipp|der":"Tipps","Tropfen|der":"Tropfen","Unfall|der":"Unfälle","Verband|der":"Verbände","Zettel|der":"Zettel","Verletzte|der/die":"Verletzten","Bauch|der":"Bäuche","Hals|der":"Hälse","Mond|der":"Monde",
+"Anweisung|die":"Anweisungen","Apotheke|die":"Apotheken","App|die":"Apps","Aufforderung|die":"Aufforderungen","Bauchschmerzen|die":"Bauchschmerzen","Bitte|die":"Bitten","Chips|die":"Chips","Erlaubnis|die":"Erlaubnisse","Fitness-App|die":"Fitness-Apps","Größe|die":"Größen","Halsschmerzen|die":"Halsschmerzen","Hilfe|die":"Hilfen","Hühnersuppe|die":"Hühnersuppen","Kontrolle|die":"Kontrollen","Kopfschmerzen|die":"Kopfschmerzen","Nelke|die":"Nelken","Rolle|die":"Rollen","Rückenschmerzen|die":"Rückenschmerzen","Salbe|die":"Salben","Schlaftablette|die":"Schlaftabletten","Sprachnachricht|die":"Sprachnachrichten","Strategie|die":"Strategien","Süßigkeit|die":"Süßigkeiten","Tafel|die":"Tafeln","Übung|die":"Übungen","Zahnschmerzen|die":"Zahnschmerzen"
+};
+const PLURAL = Object.assign({},PLURAL_A,PLURAL_B,PLURAL_K67,PLURAL_K8);
 /* Word -> sheet image (only for words added from the doutsch sheets; others have none) */
 const WORD_IMG = {
 "gut|-":"img/words/6.jpeg","langsam|-":"img/words/6.jpeg","minus|-":"img/words/6.jpeg",
@@ -1258,6 +1532,7 @@ const KAPITEL = [
 {id:"K5",name:"Kapitel 5 – Alltag und Familie",icon:"🏠"},
 {id:"K6",name:"Kapitel 6 – Zeit mit Freunden",icon:"🎉"},
 {id:"K7",name:"Kapitel 7 – Arbeitsalltag",icon:"💼"},
+{id:"K8",name:"Kapitel 8 – Fit und gesund",icon:"💪"},
 {id:"KX",name:"➕ كلماتي المضافة",icon:"⭐"}
 ];
 function kapName(k){
@@ -1469,21 +1744,21 @@ function autoExample(de,art,type,cat,ar,n){
 }
 function simplePick(frames,de,ar,H){const f=frames[H%frames.length];return [f.de.split("{de}").join(de).split("{ar}").join(ar),f.ar.split("{de}").join(de).split("{ar}").join(ar)];}
 function buildVocab(){
-  const blocks=[["K0",RAW_K0],["K1",RAW_K1],["K2",RAW_K2],["K3",RAW_K3],["K4",RAW_K4],["K5",RAW_K5],["K6",RAW_K6],["K7",RAW_K7]];
+  const blocks=[["K0",RAW_K0],["K1",RAW_K1],["K2",RAW_K2],["K3",RAW_K3],["K4",RAW_K4],["K5",RAW_K5],["K6",RAW_K6],["K7",RAW_K7],["K8",RAW_K8]];
   const out=[],seen={};let n=0;
   blocks.forEach(function(b){
     const kap=b[0];
-    /* K1-K5 keep the historical de+article dedupe. K6/K7 are new image
+    /* K1-K5 keep the historical de+article dedupe. K6-K8 are new image
        packets whose printed lists intentionally repeat a few words from
        earlier chapters (gehen, Karte, zeigen ...). Scope their dedupe to the
        chapter + Arabic meaning so every printed row survives and the two
        different "die Bank" meanings stay distinct. */
-    const scoped=kap==="K6"||kap==="K7";
+    const scoped=kap==="K6"||kap==="K7"||kap==="K8";
     b[1].forEach(function(r){
       const key=scoped?kap+"|"+r[0]+"|"+r[1]+"|"+r[2]:r[0]+"|"+r[1];
       if(seen[key])return;seen[key]=1;n++;
       const auto=autoExample(r[0],r[1],r[4],r[5],r[2],n);
-      /* RAW_K0..RAW_K7 is the explicit image-sourced bank (see the data
+      /* RAW_K0..RAW_K8 is the explicit image-sourced bank (see the data
          comment above). flashSource is the deck-scoping marker: generated,
          curriculum, library and user-added rows never receive it. */
       out.push({id:"k"+kap.toLowerCase()+"w"+n,de:r[0],art:r[1],ar:r[2],pron:r[3],type:r[4],cat:r[5],ex:r[6]||auto[0],exAr:r[7]||auto[1],kap:kap,level:"A1",plural:r[8]||PLURAL[r[0]+"|"+r[1]]||"",img:WORD_IMG[r[0]+"|"+r[1]]||"",flashSource:"image"});
@@ -3260,11 +3535,11 @@ function flashTypeMatch(w,ft){
 function flashAdvancedMatch(w,c,k,lv){
   return (!c||w.cat===c)&&(!k||(w.kap||"KX")===k)&&(!lv||(w.level||"A1")===lv);
 }
-/* Default deck: ONLY the explicitly image-sourced bank (RAW_K0..RAW_K7).
+/* Default deck: ONLY the explicitly image-sourced bank (RAW_K0..RAW_K8).
    Generated/curriculum/library rows and S.customWords never enter it. The
    Kapitel filter "KX" is an explicit, separate deck for the user's own added
    words, so they stay practiceable without being mixed into the image deck. */
-const FLASH_CHAPTERS=["K0","K1","K2","K3","K4","K5","K6","K7"];
+const FLASH_CHAPTERS=["K0","K1","K2","K3","K4","K5","K6","K7","K8"];
 const FLASH_CHAPTER_KEY="dm_flash_chapter_v1";
 function flashImageBase(){
   const seen={};
