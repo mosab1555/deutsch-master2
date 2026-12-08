@@ -56,6 +56,69 @@ existKeys.forEach(k => seen.set(k, "A1"));
 let nW = 0, nG = 0, nS = 0, nEx = 0;
 const dupW = [], dupEx = [], missEn = [], missEx = [], missPl = [], missPron = [], badLv = [], badKap = [], badType = [], gramBad = [];
 const exSeen = new Set();
+/* K11 image deck (30.jpeg/31.jpeg) intentionally repeats words that are
+   already taught in earlier chapters. Only the exact word|article keys below
+   are exempt, and only for rows whose chapter is K11. Every other duplicate
+   still fails normally; this is not a global disable. */
+const K11_IMAGE_DUP_EXEMPT = new Set([
+  "abendkleidung|die", "also|-", "ankommen|-", "anprobieren|-", "anzug|der", "architektur|die",
+  "atelier|das", "attraktiv|-", "auf jeden fall|-", "auf|-", "ausgehen|-", "ausziehen|-",
+  "bademode|die", "bequem|-", "besser|-", "betont|-", "betonung|die", "bleistift|der",
+  "bluse|die", "buchladen|der", "böse|-", "cd|die", "damenmode|die", "daneben|-",
+  "danken|-", "deckel|der", "decke|die", "demonstrativartikel|der", "designer|der", "designfan|der",
+  "design|das", "doof|-", "duschgel|das", "einfach|-", "elektrogerät|das", "empfehlen|-",
+  "eng|-", "entdecken|-", "erfindung|die", "fernsehproduktion|die", "filmproduktion|die", "fitnessgerät|das",
+  "flagship-store|der", "fotograf|der", "fotozubehör|das", "freizeitkleidung|die", "gadget|das", "geschichte|die",
+  "geschlossen|-", "gleich|-", "hauptstadt|die", "haushaltswaren|die", "haushalt|der", "hemd|das",
+  "herrenmode|die", "hof|der", "hose|die", "hut|der", "individualist|der", "individuell|-",
+  "infotext|der", "interrogativartikel|der", "jacke|die", "jeans|die", "jugendliche|der", "kamera|die",
+  "kaputt|-", "kasse|die", "klamotten|die", "kleidergeschäft|das", "kleiderkauf|der", "kleidung|die",
+  "kleid|das", "kosmetik|die", "krawatte|die", "kriegen|-", "kugelschreiber|der", "label|das",
+  "laden|der", "lebendig|-", "mantel|der", "meinen|-", "modedesigner|der", "modefan|der",
+  "modell|das", "modeschule|die", "mode|die", "musikproduktion|die", "mütze|die", "nerven|-",
+  "nicht nur|-", "ohne|-", "online|-", "originell|-", "papier|das", "parfümerie|die",
+  "parfüm|das", "passen|-", "praktisch|-", "produkt|das", "präfix|das", "pulli|der",
+  "pullover|der", "quatsch|der", "reaktion|die", "rock|der", "rund|-", "sache|die",
+  "saison|die", "schal|der", "schauen|-", "schild|das", "schließen|-", "schmuck|der",
+  "schreibwaren|die", "schuhfan|der", "schuhladen|der", "schuh|der", "secondhand-laden|der", "shoppen|-",
+  "shop|der", "sich orientieren|-", "souvenir|das", "spielwaren|die", "sportkleidung|die", "stehen|-",
+  "stichpunkt|der", "stiefel|der", "sweatshirt|das", "szene|die", "t-shirt|das", "tafel|die",
+  "tasche|die", "technik|die", "topaktuell|-", "tragen|-", "trendstadt|die", "tuch|das",
+  "uhr|die", "umtauschen|-", "untergeschoss|das", "unterwegs|-", "usb-stick|der", "variation|die",
+  "viel zu|-", "vorgestern|-", "weiterhören|-", "weit|-", "wortteil|der", "zeitschrift|die",
+  "zuhaben|-", "zurückschicken|-", "zu|-", "öffnen|-", "öffnungszeiten|die",
+]);
+const k11DupSeen = new Map();
+let k11ExemptRows = 0;
+/* Build the duplicate baseline from every non-exempt row first. K11 image
+   rows are checked separately afterwards, so the result is independent of
+   whether K11 is visited before or after the chapter it repeats. */
+for (const DK of Object.keys(levels)) {
+  const D = levels[DK];
+  if (!D) continue;
+  const L = D.level || "A1";
+  (D.words || []).forEach((w) => {
+    const key = (w[0] + "|" + w[1]).toLowerCase();
+    if (L === "B1" && w[7] === "K11" && K11_IMAGE_DUP_EXEMPT.has(key)) return;
+    if (seen.has(key)) dupW.push(w[0] + " (" + L + " dup of " + seen.get(key) + ")");
+    else seen.set(key, L);
+  });
+}
+for (const DK of Object.keys(levels)) {
+  const D = levels[DK];
+  if (!D) continue;
+  const L = D.level || "A1";
+  (D.words || []).forEach((w) => {
+    const key = (w[0] + "|" + w[1]).toLowerCase();
+    if (!(L === "B1" && w[7] === "K11" && K11_IMAGE_DUP_EXEMPT.has(key))) return;
+    const n = (k11DupSeen.get(key) || 0) + 1;
+    k11DupSeen.set(key, n);
+    const cap = key === "ausziehen|-" ? 2 : 1;
+    if (n <= cap) k11ExemptRows++;
+    else dupW.push(w[0] + " (" + L + " dup of K11 image deck)");
+  });
+}
+info("K11 image-deck cross-chapter duplicate exemptions: " + k11ExemptRows + " rows / " + k11DupSeen.size + " keys");
 
 const perLevel = { A1: { w: 0, g: 0, s: 0, r: 0 }, A2: { w: 0, g: 0, s: 0, r: 0 }, B1: { w: 0, g: 0, s: 0, r: 0 }, B2: { w: 0, g: 0, s: 0, r: 0 } };
 for (const DK of Object.keys(levels)) {
@@ -70,9 +133,6 @@ for (const DK of Object.keys(levels)) {
     nW++; perLevel[L].w++;
     const tag = DK + "#" + (i + 1) + " " + w[0];
     if (w.length < 12) bad("short word row " + tag + " len=" + w.length);
-    const key = (w[0] + "|" + w[1]).toLowerCase();
-    if (seen.has(key)) dupW.push(w[0] + " (" + L + " dup of " + seen.get(key) + ")");
-    else seen.set(key, L);
     if (!w[2]) missEx.push(tag + " (ar)");
     if (!w[3]) missEn.push(tag);
     if (!w[9]) missEx.push(tag + " (example)");

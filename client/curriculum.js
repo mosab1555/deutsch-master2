@@ -218,10 +218,24 @@ function mergeDataset(key){
       try{if(!CAT_AR[c[0]])CAT_AR[c[0]]=c[1];}catch(e){}
     });
     var seen={};
-    try{VOCAB.forEach(function(w){seen[w.de+"|"+w.art]=1;});}catch(e){}
+    try{VOCAB.forEach(function(w){
+      var wk=w.de+"|"+w.art;
+      /* Keep K11 deck rows out of the normal cross-chapter baseline so they
+         cannot block the A1/A2 word that was loaded later. Their own scoped
+         key still prevents duplicate K11 rows across the two image packs. */
+      if((w.level||"A1")==="B1"&&w.kap==="K11")seen[wk+"|K11|"+w.ar]=1;
+      else seen[wk]=1;
+    });}catch(e){}
     (D.words||[]).forEach(function(r,i){
+      /* The K11 deck is transcribed from the printed image sheets, which
+         intentionally repeat vocabulary from earlier chapters. Scope only
+         those two B1 image packs by chapter (like the A1 image bank); the
+         Arabic gloss keeps the printed "ausziehen" senses apart. K1-K10 and
+         every non-K11 row keep the strict cross-chapter dedupe. */
+      var k11=(key==="B1"||key==="B1B")&&r[7]==="K11";
       var kk=r[0]+"|"+r[1];
-      if(seen[kk])return;seen[kk]=1;added++;
+      var mk=k11?kk+"|K11|"+r[2]:kk;
+      if(seen[mk])return;seen[mk]=1;added++;
       VOCAB.push({id:"c"+key.toLowerCase()+"w"+(i+1),de:r[0],art:r[1],ar:r[2],en:r[3]||"",pron:r[4]||"",type:r[5],pos:POS_OF[r[5]]||"",cat:r[6],kap:r[7],level:L,plural:r[8]||"",ex:r[9]||"",exAr:r[10]||"",exEn:r[11]||"",img:""});
     });
     var assigned=[];
@@ -714,10 +728,18 @@ window.CurrAudit=function(){
   var rep={dupWords:[],dupExamples:[],missingEn:0,missingEx:0,missingPlural:0,missingPron:0,badLevel:[],badKap:[],gramIssues:[],empty:0,words:0,grammar:0,sentences:0};
   try{
     var seen={},exSeen={};
+    var isK11Deck=function(w){return (w.level||"A1")==="B1"&&w.kap==="K11";};
     allWords().forEach(function(w){
       rep.words++;
       var k=(w.de+"|"+w.art).toLowerCase();
-      if(seen[k])rep.dupWords.push(w.de+" ["+(w.level||"?")+"]");else seen[k]=1;
+      /* The K11 image deck repeats earlier vocabulary on purpose. The Node
+         audit still validates its exact 155-key duplicate whitelist; here we
+         only avoid re-reporting those intended cross-chapter repeats. Every
+         other duplicate (including K1-K10 and within-chapter repeats) is
+         still reported. */
+      if(seen[k]){
+        if(!(isK11Deck(w)||isK11Deck(seen[k])))rep.dupWords.push(w.de+" ["+(w.level||"?")+"]");
+      }else seen[k]=w;
       if(!w.ar||!w.de)rep.empty++;
       var isCurr=(w.level||"A1")!=="A1";
       if(isCurr&&!w.en)rep.missingEn++;

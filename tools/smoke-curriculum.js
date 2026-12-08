@@ -53,6 +53,7 @@ const C = vm.runInContext(`(function(){
   return {
     vocab: VOCAB.length, gram: GRAMMAR.length, sent: SENTENCES.length,
     fills: SENT_FILL.length, reading: CURR_READING.length,
+    k11Words: VOCAB.filter(function(w){return w.level==="B1"&&w.kap==="K11";}).length,
     eoLen: EXPLAIN_ORDER.length, exKeys: Object.keys(EXPLAIN).length,
     dupG: dupG, gmax: Math.max.apply(null,gids.map(function(g){return parseInt(g.slice(1),10);})),
     kaps: KAPITEL.map(function(k){return k.id;}),
@@ -66,7 +67,8 @@ const C = vm.runInContext(`(function(){
   };
 })()`, ctx);
 
-ok("S1 vocab = 1 + 1883 + 120 B2C (K15-K17) + 160 B2D (K18-K21) + 160 B2E (K22-K25)", C.vocab === 2324, "got " + C.vocab);
+ok("S1 vocab = 2324 - 74 old K11 + 160 image-deck K11", C.vocab === 2410, "got " + C.vocab);
+ok("S1b K11 image deck keeps all 160 rows", C.k11Words === 160, "got " + C.k11Words);
 ok("S2 grammar = 58 + 12 B2C + 16 B2D + 16 B2E", C.gram === 102, "got " + C.gram);
 ok("S3 grammar ids unique", C.dupG.length === 0, JSON.stringify(C.dupG));
 ok("S4 explain entries = 58 + 12 B2C + 16 B2D + 16 B2E encyclopedia", C.exKeys === 102 && C.eoLen === 102, C.exKeys + "/" + C.eoLen);
