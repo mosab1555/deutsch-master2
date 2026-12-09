@@ -1,9 +1,22 @@
 /* Deutsch Master - App Logic (Vanilla JS) */
 "use strict";
+/* DM-006/007 Phase 1 content quarantine. Unreviewed generated library packs
+   stay OFF every default learner path. Archive/debug opt-in only: add ?gen=1
+   to the page URL, or set window.DM_PUBLISH_GENERATED=true BEFORE this script
+   runs. No generated pack or row is deleted, renamed, or rewritten. */
+(function () {
+  var on = false;
+  try {
+    var f = window.DM_PUBLISH_GENERATED;
+    on = (f === true || f === 1 || f === "1" || f === "true");
+    if (!on) on = /[?&]gen=1(?:[&#]|$)/.test(window.location.search || "");
+  } catch (e) {}
+  try { window.DM_GENERATED_ENABLED = on; } catch (e) {}
+})();
 /* ---------- interface language keys (same I18N system; queued: this file loads
    before study.js, merged there once - see __earlyI18N) ---------- */
 try{
-(window.__earlyI18N=window.__earlyI18N||[]).push({ar:{sc_detail_title:"اضغط للتفاصيل والنطق 🔊",sc_say:"نطق",sc_say_pl:"نطق الجمع",sc_fav:"مفضلة",sc_pron:"النطق: ",sc_card_known:"✅ أعرفها",sc_card_hard:"🔴 صعبة",sc_card_review:"🔁 مراجعة",sc_card_later:"⏳ لاحقًا",sc_card_ex:"🔊 المثال",sc_card_quiz:"❓ اختبرني",sc_status_saved:"أحسنت! كلمة محفوظة ✅",sc_status_updated:"تم تحديث حالة الكلمة 📌",sc_fav_added:"أُضيفت للمفضلة ❤️",sc_fav_removed:"أُزيلت من المفضلة",sc_kap_my:"➕ كلماتي المضافة",sc_sent_listen:"🔊 استماع",sc_sent_more:"عرض المزيد (",sc_q_article:"ما الأداة الصحيحة؟ — ",sc_q_article_ex:"احفظ الأداة مع الكلمة!",sc_q_meaning:"اختر المعنى الصحيح: ",sc_q_translate:"اختر الكلمة الألمانية الصحيحة: ",sc_q_plural:"ما جمع الكلمة؟ — ",sc_q_plural_ex:"الجمع: ",sc_q_write:"اكتب الأداة الصحيحة: ___ ",sc_q_write_ex:"الإجابة: ",sc_q_listen:"🎧 استمع واختر الكلمة التي سمعتها",sc_q_listen_ex:"سمعت: ",sc_q_sentence:"أكمل الجملة: ",sc_q_order:"🔀 رتّب الكلمات لتكوين جملة صحيحة: (",sc_q_order_ex:"الجملة الصحيحة: ",sc_q_listen1:"🎧 استمع للكلمة (١) — ما الكلمة التي سمعتها؟",sc_q_listen2:"🎧 (٢) ما أداة الكلمة التي سمعتها؟",sc_fb_ok:"صحيح ✅ ",sc_fb_no:"خطأ ❌ ",sc_qt_mist:"❌ أخطائي",sc_quiz_done:"🎉 اختبار مكتمل — ",sc_quiz_your:"إجابتك:",sc_quiz_right:"الصحيحة:",sc_quiz_noerr:"ممتاز — بلا أخطاء! 🎉",sc_u_sent:"جملة",sc_u_rule:"قاعدة",sc_u_word:"كلمة",sc_u_err:"خطأ",sc_u_due:"مستحقة",sc_practice:"🎯 تدريب"},en:{sc_detail_title:"Tap for details and pronunciation 🔊",sc_say:"Pronounce 🔊",sc_say_pl:"Pronounce plural 🔊",sc_fav:"Favorite ❤️",sc_pron:"Pronunciation: ",sc_card_known:"✅ I know it",sc_card_hard:"🔴 Hard",sc_card_review:"🔁 Review",sc_card_later:"⏳ Later",sc_card_ex:"🔊 Example",sc_card_quiz:"❓ Quiz me",sc_status_saved:"Well done! Word saved ✅",sc_status_updated:"Word status updated 📌",sc_fav_added:"Added to favorites ❤️",sc_fav_removed:"Removed from favorites",sc_kap_my:"➕ My added words",sc_sent_listen:"🔊 Listen",sc_sent_more:"Show more (",sc_q_article:"What is the correct article? — ",sc_q_article_ex:"Always learn the article with the word!",sc_q_meaning:"Choose the correct meaning: ",sc_q_translate:"Choose the correct German word: ",sc_q_plural:"What is the plural? — ",sc_q_plural_ex:"Plural: ",sc_q_write:"Type the correct article: ___ ",sc_q_write_ex:"Answer: ",sc_q_listen:"🎧 Listen and pick the word you heard",sc_q_listen_ex:"You heard: ",sc_q_sentence:"Complete the sentence: ",sc_q_order:"🔀 Order the words to build a correct sentence: (",sc_q_order_ex:"Correct sentence: ",sc_q_listen1:"🎧 Listen to the word (1) — which word did you hear?",sc_q_listen2:"🎧 (2) What is the article of the word you heard?",sc_fb_ok:"Correct ✅ ",sc_fb_no:"Wrong ❌ ",sc_qt_mist:"❌ My mistakes",sc_quiz_done:"🎉 Quiz complete — ",sc_quiz_your:"Your answer:",sc_quiz_right:"Correct:",sc_quiz_noerr:"Excellent — no mistakes! 🎉",sc_u_sent:"sentences",sc_u_rule:"rules",sc_u_word:"word",sc_u_err:"mistake",sc_u_due:"due",sc_practice:"🎯 Practice"},de:{sc_detail_title:"Für Details und Aussprache tippen 🔊",sc_say:"Anhören 🔊",sc_say_pl:"Plural anhören 🔊",sc_fav:"Favorit ❤️",sc_pron:"Aussprache: ",sc_card_known:"✅ Ich kann es",sc_card_hard:"🔴 Schwer",sc_card_review:"🔁 Wiederholen",sc_card_later:"⏳ Später",sc_card_ex:"🔊 Beispiel",sc_card_quiz:"❓ Teste mich",sc_status_saved:"Gut gemacht! Wort gespeichert ✅",sc_status_updated:"Wortstatus aktualisiert 📌",sc_fav_added:"Zu Favoriten hinzugefügt ❤️",sc_fav_removed:"Aus Favoriten entfernt",sc_kap_my:"➕ Meine Wörter",sc_sent_listen:"🔊 Anhören",sc_sent_more:"Mehr anzeigen (",sc_q_article:"Welcher Artikel ist richtig? — ",sc_q_article_ex:"Lerne den Artikel immer mit!",sc_q_meaning:"Wähle die richtige Bedeutung: ",sc_q_translate:"Wähle das richtige deutsche Wort: ",sc_q_plural:"Wie lautet der Plural? — ",sc_q_plural_ex:"Plural: ",sc_q_write:"Schreibe den richtigen Artikel: ___ ",sc_q_write_ex:"Antwort: ",sc_q_listen:"🎧 Höre zu und wähle das gehörte Wort",sc_q_listen_ex:"Gehört: ",sc_q_sentence:"Vervollständige den Satz: ",sc_q_order:"🔀 Ordne die Wörter zu einem richtigen Satz: (",sc_q_order_ex:"Richtiger Satz: ",sc_q_listen1:"🎧 Höre das Wort (1) — welches Wort hast du gehört?",sc_q_listen2:"🎧 (2) Welchen Artikel hat das gehörte Wort?",sc_fb_ok:"Richtig ✅ ",sc_fb_no:"Falsch ❌ ",sc_qt_mist:"❌ Meine Fehler",sc_quiz_done:"🎉 Test beendet — ",sc_quiz_your:"Deine Antwort:",sc_quiz_right:"Richtig:",sc_quiz_noerr:"Ausgezeichnet — keine Fehler! 🎉",sc_u_sent:"Sätze",sc_u_rule:"Regeln",sc_u_word:"Wort",sc_u_err:"Fehler",sc_u_due:"fällig",sc_practice:"🎯 Üben"}});
+(window.__earlyI18N=window.__earlyI18N||[]).push({ar:{sc_detail_title:"اضغط للتفاصيل والنطق 🔊",sc_say:"نطق",sc_say_pl:"نطق الجمع",sc_fav:"مفضلة",sc_copy:"نسخ",sc_copy_ok:"تم نسخ الكلمة ✅",sc_copy_fail:"تعذّر النسخ ❌",sc_pron:"النطق: ",sc_card_known:"✅ أعرفها",sc_card_hard:"🔴 صعبة",sc_card_review:"🔁 مراجعة",sc_card_later:"⏳ لاحقًا",sc_card_ex:"🔊 المثال",sc_card_quiz:"❓ اختبرني",sc_status_saved:"أحسنت! كلمة محفوظة ✅",sc_status_updated:"تم تحديث حالة الكلمة 📌",sc_fav_added:"أُضيفت للمفضلة ❤️",sc_fav_removed:"أُزيلت من المفضلة",sc_kap_my:"➕ كلماتي المضافة",sc_sent_listen:"🔊 استماع",sc_sent_more:"عرض المزيد (",sc_q_article:"ما الأداة الصحيحة؟ — ",sc_q_article_ex:"احفظ الأداة مع الكلمة!",sc_q_meaning:"اختر المعنى الصحيح: ",sc_q_translate:"اختر الكلمة الألمانية الصحيحة: ",sc_q_plural:"ما جمع الكلمة؟ — ",sc_q_plural_ex:"الجمع: ",sc_q_write:"اكتب الأداة الصحيحة: ___ ",sc_q_write_ex:"الإجابة: ",sc_q_listen:"🎧 استمع واختر الكلمة التي سمعتها",sc_q_listen_ex:"سمعت: ",sc_q_sentence:"أكمل الجملة: ",sc_q_order:"🔀 رتّب الكلمات لتكوين جملة صحيحة: (",sc_q_order_ex:"الجملة الصحيحة: ",sc_q_listen1:"🎧 استمع للكلمة (١) — ما الكلمة التي سمعتها؟",sc_q_listen2:"🎧 (٢) ما أداة الكلمة التي سمعتها؟",sc_fb_ok:"صحيح ✅ ",sc_fb_no:"خطأ ❌ ",sc_qt_mist:"❌ أخطائي",sc_quiz_done:"🎉 اختبار مكتمل — ",sc_quiz_your:"إجابتك:",sc_quiz_right:"الصحيحة:",sc_quiz_noerr:"ممتاز — بلا أخطاء! 🎉",sc_u_sent:"جملة",sc_u_rule:"قاعدة",sc_u_word:"كلمة",sc_u_err:"خطأ",sc_u_due:"مستحقة",sc_practice:"🎯 تدريب"},en:{sc_detail_title:"Tap for details and pronunciation 🔊",sc_say:"Pronounce 🔊",sc_say_pl:"Pronounce plural 🔊",sc_fav:"Favorite ❤️",sc_copy:"Copy",sc_copy_ok:"Word copied ✅",sc_copy_fail:"Could not copy ❌",sc_pron:"Pronunciation: ",sc_card_known:"✅ I know it",sc_card_hard:"🔴 Hard",sc_card_review:"🔁 Review",sc_card_later:"⏳ Later",sc_card_ex:"🔊 Example",sc_card_quiz:"❓ Quiz me",sc_status_saved:"Well done! Word saved ✅",sc_status_updated:"Word status updated 📌",sc_fav_added:"Added to favorites ❤️",sc_fav_removed:"Removed from favorites",sc_kap_my:"➕ My added words",sc_sent_listen:"🔊 Listen",sc_sent_more:"Show more (",sc_q_article:"What is the correct article? — ",sc_q_article_ex:"Always learn the article with the word!",sc_q_meaning:"Choose the correct meaning: ",sc_q_translate:"Choose the correct German word: ",sc_q_plural:"What is the plural? — ",sc_q_plural_ex:"Plural: ",sc_q_write:"Type the correct article: ___ ",sc_q_write_ex:"Answer: ",sc_q_listen:"🎧 Listen and pick the word you heard",sc_q_listen_ex:"You heard: ",sc_q_sentence:"Complete the sentence: ",sc_q_order:"🔀 Order the words to build a correct sentence: (",sc_q_order_ex:"Correct sentence: ",sc_q_listen1:"🎧 Listen to the word (1) — which word did you hear?",sc_q_listen2:"🎧 (2) What is the article of the word you heard?",sc_fb_ok:"Correct ✅ ",sc_fb_no:"Wrong ❌ ",sc_qt_mist:"❌ My mistakes",sc_quiz_done:"🎉 Quiz complete — ",sc_quiz_your:"Your answer:",sc_quiz_right:"Correct:",sc_quiz_noerr:"Excellent — no mistakes! 🎉",sc_u_sent:"sentences",sc_u_rule:"rules",sc_u_word:"word",sc_u_err:"mistake",sc_u_due:"due",sc_practice:"🎯 Practice"},de:{sc_detail_title:"Für Details und Aussprache tippen 🔊",sc_say:"Anhören 🔊",sc_say_pl:"Plural anhören 🔊",sc_fav:"Favorit ❤️",sc_copy:"Kopieren",sc_copy_ok:"Wort kopiert ✅",sc_copy_fail:"Kopieren fehlgeschlagen ❌",sc_pron:"Aussprache: ",sc_card_known:"✅ Ich kann es",sc_card_hard:"🔴 Schwer",sc_card_review:"🔁 Wiederholen",sc_card_later:"⏳ Später",sc_card_ex:"🔊 Beispiel",sc_card_quiz:"❓ Teste mich",sc_status_saved:"Gut gemacht! Wort gespeichert ✅",sc_status_updated:"Wortstatus aktualisiert 📌",sc_fav_added:"Zu Favoriten hinzugefügt ❤️",sc_fav_removed:"Aus Favoriten entfernt",sc_kap_my:"➕ Meine Wörter",sc_sent_listen:"🔊 Anhören",sc_sent_more:"Mehr anzeigen (",sc_q_article:"Welcher Artikel ist richtig? — ",sc_q_article_ex:"Lerne den Artikel immer mit!",sc_q_meaning:"Wähle die richtige Bedeutung: ",sc_q_translate:"Wähle das richtige deutsche Wort: ",sc_q_plural:"Wie lautet der Plural? — ",sc_q_plural_ex:"Plural: ",sc_q_write:"Schreibe den richtigen Artikel: ___ ",sc_q_write_ex:"Antwort: ",sc_q_listen:"🎧 Höre zu und wähle das gehörte Wort",sc_q_listen_ex:"Gehört: ",sc_q_sentence:"Vervollständige den Satz: ",sc_q_order:"🔀 Ordne die Wörter zu einem richtigen Satz: (",sc_q_order_ex:"Richtiger Satz: ",sc_q_listen1:"🎧 Höre das Wort (1) — welches Wort hast du gehört?",sc_q_listen2:"🎧 (2) Welchen Artikel hat das gehörte Wort?",sc_fb_ok:"Richtig ✅ ",sc_fb_no:"Falsch ❌ ",sc_qt_mist:"❌ Meine Fehler",sc_quiz_done:"🎉 Test beendet — ",sc_quiz_your:"Deine Antwort:",sc_quiz_right:"Richtig:",sc_quiz_noerr:"Ausgezeichnet — keine Fehler! 🎉",sc_u_sent:"Sätze",sc_u_rule:"Regeln",sc_u_word:"Wort",sc_u_err:"Fehler",sc_u_due:"fällig",sc_practice:"🎯 Üben"}});
 }catch(__sc_i18n_e){}
 /* ---------- interface language keys batch 2 (same I18N system; queued) ---------- */
 try{
@@ -39,1424 +52,1635 @@ function wordTypeLang(ty){try{var m={"اسم":"t_noun","فعل":"t_verb","صفة
 const CATEGORIES = ["Family","Food","Drinks","Home","School","University","Work","Travel","Shopping","Body","Health","Time","Days","Months","Numbers","Colors","Animals","Clothes","Languages","Media","Tech","People","Daily","General","Common Verbs","Adjectives"];
 const CAT_AR = {Family:"العائلة",Food:"الطعام",Drinks:"المشروبات",Home:"البيت",School:"المدرسة",University:"الجامعة",Work:"العمل",Travel:"السفر",Shopping:"التسوق",Body:"الجسم",Health:"الصحة",Time:"الوقت",Days:"الأيام",Months:"الشهور",Numbers:"الأرقام",Colors:"الألوان",Animals:"الحيوانات",Clothes:"الملابس",Languages:"اللغات",Media:"الإعلام",Tech:"التقنية",People:"الأشخاص",Daily:"يومي",General:"عام","Common Verbs":"أفعال شائعة",Adjectives:"صفات"};
 
+/* ===== DM-ACTIVE-BANK-START (generated by tools/build-flash-book-vocab.js) ===== */
 /* ============================================================
    بيانات الكلمات النشطة - ACTIVE BANK
-   المصدر النشط للبطاقات هو RAW_K0..RAW_K8 أدناه (تُحسب الأعداد تلقائيًا).
-   K6 (زمن الأصدقاء) وK7 (يوم العمل) مأخوذان حرفيًا من صور المستخدم
-   1.jpeg + 2.jpeg و4.jpeg + 3.jpeg على الترتيب.
-   ملف client/flash-book-vocab.js (K1–K6، 981 صفًا) محفوظ كبيانات
-   مرشحة للمراجعة فقط: غير محمّل في أي صفحة ولا يدخل بطاقات SRS.
-   الصيغة: [الكلمة, الأداة, المعنى, النطق, النوع, التصنيف, (مثال), (ترجمته), (الجمع)]
+   المصدر النشط للبطاقات هو RAW_K1..RAW_K10 أدناه، مأخوذة حرفيًا من
+   صور المستخدم 1,2,3,4,8,9,10,11 (2),12,13,16,17,18,19,20,21,22,23,25,26,29.
+   ملف client/flash-book-vocab.js محفوظ كبيانات مرشحة للمراجعة فقط:
+   غير محمّل في أي صفحة ولا يدخل بطاقات SRS.
+   الصيغة: [الكلمة, الأداة, المعنى, النطق, النوع, التصنيف,
+            (مثال), (ترجمته), (الجمع), (المعرّف الثابت)]
    ============================================================ */
-const RAW_K0 = [
-["Freund","der","الصديق","فرويند","اسم","General"],
-["Straße","die","الشارع","شتراسه","اسم","Travel"],
-["Land","das","البلد","لانت","اسم","Travel"],
-["Arbeiter","der","العامل","أربايتر","اسم","Work"],
-["Information","die","المعلومة","إنفورماتسيون","اسم","School"],
-["Mädchen","das","الفتاة","ميتشن","اسم","Family"],
-["Name","der","الاسم","نامه","اسم","School"],
-["Karte","die","الكارت","كارته","اسم","Travel"],
-["Bus","der","الأتوبيس","بوس","اسم","Travel"],
-["Klub","der","النادي","كلوب","اسم","School"],
-["Kurs","der","الكورس","كورس","اسم","School"],
-["Krokodil","das","التمساح","كروكوديل","اسم","Animals"],
-["Wolf","der","الذئب","فولف","اسم","Animals"],
-["Thema","das","الموضوع","تيما","اسم","School"],
-["Läufer","der","العدّاء","لويفر","اسم","Work"],
-["Tür","die","الباب","تور","اسم","Home"],
-["Mann","der","الرجل","مان","اسم","Family"],
-["Wort","das","الكلمة","فورت","اسم","School"],
-["Apfel","der","التفاحة","أبفل","اسم","Food"],
-["Kollege","der","الزميل","كوليجه","اسم","Work"],
-["Tomate","die","الطماطم","توماته","اسم","Food"],
-["Student","der","الطالب","شتودنت","اسم","University"],
-["Schule","die","المدرسة","شوله","اسم","School"],
-["Buch","das","الكتاب","بوخ","اسم","School"],
-["Räuber","der","السارق","رويبر","اسم","General"],
-["Bett","das","السرير","بت","اسم","Home"],
-["Öl","das","الزيت","أول","اسم","Food"],
-["Morgen","der","الصباح","مورجن","اسم","Time"],
-["allein","-","وحيد","ألاين","صفة","Adjectives","Ich bin allein.","أنا وحيد."],
-["äußerlich","-","خارجي","أوسرليش","صفة","Adjectives","Er ist äußerlich ruhig.","هو هادئ ظاهريًا."]
-];
 const RAW_K1 = [
-["kommen","-","يأتي","كومن","فعل","Common Verbs","Er kommt morgen.","هو يأتي غدًا."],
-["fragen","-","يسأل","فراجن","فعل","Common Verbs","Er fragt mich.","هو يسألني."],
-["leben","-","يعيش","ليبن","فعل","Common Verbs","Er lebt in England.","هو يعيش في إنجلترا."],
-["lieben","-","يحب","ليبن","فعل","Common Verbs","Ich liebe dich.","أنا أحبك."],
-["hören","-","يسمع","هورن","فعل","Common Verbs","Wir hören gut.","نحن نسمع جيدًا."],
-["wohnen","-","يسكن","فونن","فعل","Common Verbs","Ich wohne in Frankfurt.","أنا أسكن في فرانكفورت."],
-["sein","-","يكون","زاين","فعل","Common Verbs","Ich bin Mohammad.","أنا محمد."],
-["haben","-","يمتلك","هابن","فعل","Common Verbs","Ich habe einen Laptop.","لدي لابتوب."],
-["sprechen","-","يتحدث","شبريشن","فعل","Common Verbs","Ich spreche Deutsch.","أنا أتحدث الألمانية."],
-["sehen","-","يرى","زين","فعل","Common Verbs","Ich sehe dich.","أنا أراك."],
-["buchstabieren","-","يتهجى","بوخشتابيرن","فعل","Common Verbs","Ich buchstabiere meinen Namen.","أنا أتهجى اسمي."],
-["ergänzen","-","يُكمل","إرجينتسن","فعل","Common Verbs","Er ergänzt den Text.","هو يُكمل النص."],
-["gehen","-","يذهب","جين","فعل","Common Verbs","Ich gehe nach Hause.","أنا أذهب إلى البيت."],
-["grüßen","-","يُحيي","جروسن","فعل","Common Verbs","Ich grüße dich.","أنا أحييك."],
-["heißen","-","يُسمى","هايسن","فعل","Common Verbs","Ich heiße Niklas.","اسمي نيكلاس."],
-["kennen","-","يعرف","كنن","فعل","Common Verbs","Ich kenne ihn.","أنا أعرفه."],
-["lernen","-","يتعلم","ليرنن","فعل","Common Verbs","Ich lerne Deutsch.","أنا أتعلم الألمانية."],
-["lesen","-","يقرأ","ليزن","فعل","Common Verbs","Ich lese ein Buch.","أنا أقرأ كتابًا."],
-["machen","-","يفعل / يصنع","ماخن","فعل","Common Verbs","Ich mache Hausaufgaben.","أنا أعمل الواجب المنزلي."],
-["reagieren","-","يرد / يتفاعل","رياجيرن","فعل","Common Verbs","Er reagiert schnell.","هو يرد بسرعة."],
-["sagen","-","يقول","زاجن","فعل","Common Verbs","Er sagt Hallo.","هو يقول مرحبًا."],
-["schreiben","-","يكتب","شرايبن","فعل","Common Verbs","Ich schreibe einen Brief.","أنا أكتب رسالة."],
-["spielen","-","يلعب","شبيلن","فعل","Common Verbs","Er spielt Fußball.","هو يلعب كرة القدم."],
-["variieren","-","يُغيّر","فريرن","فعل","Common Verbs","Er variiert die Übung.","هو يُغيّر التمرين."],
-["verabschieden","-","يُودّع","فيرأبشيدن","فعل","Common Verbs","Ich verabschiede mich.","أنا أودع."],
-["verstehen","-","يفهم","فيرشتين","فعل","Common Verbs","Ich verstehe das nicht.","أنا لا أفهم هذا."],
-["zuordnen","-","يُرتّب","تسو أوردنن","فعل","Common Verbs","Ich ordne die Wörter zu.","أنا أرتب الكلمات."],
-["Befinden","das","الحال","بفيندن","اسم","General"],
-["Butterbrot","das","ساندوتش الزبدة","بوتربروت","اسم","Food"],
-["Gespräch","das","المحادثة","جشبريش","اسم","School"],
-["Handtuch","das","الفوطة","هانتوخ","اسم","Home"],
-["Interview","das","المقابلة","إنترفيو","اسم","Work"],
-["Kursplakat","das","ملصق الكورس","كورس بلاكات","اسم","School"],
-["Redemittel","das","طريقة الحديث","ريده متل","اسم","School"],
-["Telefon","das","التليفون","تيليفون","اسم","Home"],
-["Verb","das","الفعل","فيرب","اسم","School"],
-["Würstchen","das","السجق الصغير","فورستشن","اسم","Food"],
-["Würstel","das","النقانق النمساوية","فورستل","اسم","Food"],
-["W-Wort","das","أداة الاستفهام","فيه فورت","اسم","School"],
-["Dialog","der","المحادثة","ديالوج","اسم","School"],
-["Kindergarten","der","الحضانة","كندر جارتن","اسم","School"],
-["Koffer","der","حقيبة السفر","كوفر","اسم","Travel"],
-["Nachname","der","اسم العائلة","ناخ نامه","اسم","Family"],
-["Punkt","der","النقطة","بونكت","اسم","School"],
-["Reiseführer","der","المرشد السياحي","رايزه فورر","اسم","Travel"],
-["Text","der","النص","تكست","اسم","School"],
-["Unterstrich","der","شرطة سفلية","أونتر شتريش","اسم","School"],
-["Vorname","der","الاسم الأول","فور نامه","اسم","Family"],
-["Kranke","der","المريض","كرانكه","اسم","General"],
-["Antwort","die","الإجابة","أنتفورت","اسم","School"],
-["Autobahn","die","الطريق السريع","أوتوبان","اسم","Travel"],
-["E-Mail-Adresse","die","البريد الإلكتروني","إيميل أدرسه","اسم","School"],
-["Entschuldigung","die","المعذرة","إنتشولديجونج","اسم","General"],
-["Flasche","die","الزجاجة","فلاشه","اسم","Home"],
-["Nudel","die","المكرونة","نودل","اسم","Food"],
-["Person","die","الشخص","بيرزون","اسم","General"],
-["Reiseführerin","die","المرشدة السياحية","رايزه فوررين","اسم","Travel"],
-["Situation","die","الموقف","زيتواتسيون","اسم","General"],
-["Sprache","die","اللغة","شبراخه","اسم","Languages"],
-["Stadt","die","المدينة","شتات","اسم","Travel"],
-["Universität","die","الجامعة","أونيفيرزيتيت","اسم","University"],
-["Tabelle","die","الجدول","تابله","اسم","School"],
-["Herkunft","die","الموطن","هيركونفت","اسم","Travel"],
-["Österreich","-","النمسا","أوسترايش","اسم","Travel"],
-["Frankreich","-","فرنسا","فرانكرايش","اسم","Travel"],
-["Griechenland","-","اليونان","جريشن لانت","اسم","Travel"],
-["Finnland","-","فنلندا","فنلانت","اسم","Travel"],
-["Algerien","-","الجزائر","ألجيرين","اسم","Travel"],
-["Brasilien","-","البرازيل","برازيلين","اسم","Travel"],
-["Deutschland","-","ألمانيا","دويتش لانت","اسم","Travel"],
-["Italien","-","إيطاليا","إتالين","اسم","Travel"],
-["Japan","-","اليابان","يابان","اسم","Travel"],
-["Marokko","-","المغرب","ماروكو","اسم","Travel"],
-["Mexiko","-","المكسيك","ميكسيكو","اسم","Travel"],
-["Polen","-","بولندا","بولن","اسم","Travel"],
-["Portugal","-","البرتغال","بور/forتوغال","اسم","Travel"],
-["Russland","-","روسيا","روسلانت","اسم","Travel"],
-["Spanien","-","إسبانيا","شبانيِن","اسم","Travel"],
-["Thailand","-","تايلاند","تايلانت","اسم","Travel"],
-["Schweiz","die","سويسرا","شفايتز","اسم","Travel"],
-["Türkei","die","تركيا","توركاي","اسم","Travel"],
-["Ukraine","die","أوكرانيا","أوكراينه","اسم","Travel"],
-["USA","die","أمريكا","أو إس آي","اسم","Travel","Ich komme aus den USA.","أنا من أمريكا."],
-["Arabisch","-","العربية","أرابش","اسم","Languages"],
-["Bulgarisch","-","البلغارية","بولجاريش","اسم","Languages"],
-["Deutsch","-","الألمانية","دويتش","اسم","Languages"],
-["Englisch","-","الإنجليزية","إنجليش","اسم","Languages"],
-["Französisch","-","الفرنسية","فرانتسوزش","اسم","Languages"],
-["Indonesisch","-","الإندونيسية","إندونيزِش","اسم","Languages"],
-["Italienisch","-","الإيطالية","إتالينِش","اسم","Languages"],
-["Japanisch","-","اليابانية","يابانِش","اسم","Languages"],
-["Polnisch","-","البولندية","بولنِش","اسم","Languages"],
-["Portugiesisch","-","البرتغالية","بورتوجيزِش","اسم","Languages"],
-["Rätoromanisch","-","الرومانية القديمة","ريتورومانِش","اسم","Languages"],
-["Russisch","-","الروسية","روسِش","اسم","Languages"],
-["Serbisch","-","الصربية","زيربِش","اسم","Languages"],
-["Spanisch","-","الإسبانية","شبانيش","اسم","Languages"],
-["Türkisch","-","التركية","توركِش","اسم","Languages"],
-["Ungarisch","-","المجرية","أونجاريش","اسم","Languages"],
-["Griechisch","-","اليونانية","جريخِش","اسم","Languages"],
-["Finnisch","-","الفنلندية","فنِش","اسم","Languages"],
-["null","-","صفر (0)","نول","مفردات","Numbers"],
-["eins","-","واحد (1)","آينس","مفردات","Numbers","Ich habe einen Apfel.","لدي تفاحة واحدة."],
-["zwei","-","اثنان (2)","تسفاي","مفردات","Numbers"],
-["drei","-","ثلاثة (3)","دراي","مفردات","Numbers"],
-["vier","-","أربعة (4)","فير","مفردات","Numbers"],
-["fünf","-","خمسة (5)","فونف","مفردات","Numbers"],
-["sechs","-","ستة (6)","زكس","مفردات","Numbers"],
-["sieben","-","سبعة (7)","زيبن","مفردات","Numbers"],
-["acht","-","ثمانية (8)","أخت","مفردات","Numbers"],
-["neun","-","تسعة (9)","نوين","مفردات","Numbers"],
-["zehn","-","عشرة (10)","تسين","مفردات","Numbers"],
-["elf","-","أحد عشر (11)","إلف","مفردات","Numbers"],
-["zwölf","-","اثنا عشر (12)","تسفولف","مفردات","Numbers"],
-["dreizehn","-","ثلاثة عشر (13)","دراي تسين","مفردات","Numbers"],
-["vierzehn","-","أربعة عشر (14)","فير تسين","مفردات","Numbers"],
-["fünfzehn","-","خمسة عشر (15)","فونف تسين","مفردات","Numbers"],
-["sechzehn","-","ستة عشر (16)","زختسين","مفردات","Numbers"],
-["siebzehn","-","سبعة عشر (17)","زيب تسين","مفردات","Numbers"],
-["achtzehn","-","ثمانية عشر (18)","أخت تسين","مفردات","Numbers"],
-["neunzehn","-","تسعة عشر (19)","نوين تسين","مفردات","Numbers"],
-["zwanzig","-","عشرون (20)","تسفانتسيش","مفردات","Numbers"],
-["hundert","-","مائة","هوندرت","مفردات","Numbers"],
-["tausend","-","ألف","تاوزنت","مفردات","Numbers"],
-["Telefonnummer","die","رقم التليفون","تيليفون نومر","اسم","Home"],
-["Handynummer","die","رقم الموبايل","هاندي نومر","اسم","Home"],
-["Frau","die","السيدة","فراو","اسم","Family"],
-["Wörter","die","كلمات الدرس","فورتر","اسم","School","Die Wörter sind neu.","كلمات الدرس جديدة."],
-["Kursbuch","das","كتاب الكورس","كورس بوخ","اسم","School"],
-["Übungsbuch","das","كتاب التمرينات","أوبونجس بوخ","اسم","School"],
-["Testheft","das","كتيب الامتحانات","تست هفت","اسم","School"],
-["Aufsatz","der","البرجراف","أوف زاتز","اسم","School"],
-["offiziell","-","رسمي","أوفيتسيِل","صفة","Adjectives"],
-["inoffiziell","-","غير رسمي","إن أوفيتسيِل","صفة","Adjectives"],
-["bekannt","-","معروف","بكانت","صفة","Adjectives"],
-["deutsch","-","ألماني","دويتش","صفة","Adjectives"],
-["formell","-","رسمي","فورمِل","صفة","Adjectives"],
-["informell","-","غير رسمي","إن فورمِل","صفة","Adjectives"],
-["international","-","عالمي","إنترناتسيونال","صفة","Adjectives"],
-["kurz","-","قصير","كورتس","صفة","Adjectives"],
-["Portugiese","-","برتغالي","بورتوجيزه","صفة","Adjectives"],
-["ich","-","أنا","إش","ضمير","General","Ich bin Schüler.","أنا تلميذ."],
-["man","-","المرء","مان","ضمير","General","Man lernt Deutsch.","المرء يتعلم الألمانية."],
-["das","-","هذا / هذه","داس","ضمير","General","Das ist Ali.","هذا علي."],
-["ander-","-","آخر","أندر","مفردات","General","Ein anderes Mal.","مرة أخرى."],
-["auch","-","أيضًا","أوخ","مفردات","General","Ich wohne auch in Berlin.","أنا أسكن في برلين أيضًا."],
-["aus","-","من","أوس","أداة","General","Ich komme aus Ägypten.","أنا من مصر."],
-["bitte","-","من فضلك / عفوًا","بته","مفردات","General","Ein bisschen langsamer, bitte.","أبطأ قليلًا من فضلك."],
-["danke","-","شكرًا","دانكه","مفردات","General","Danke, gut.","شكرًا، بخير."],
-["ein bisschen","-","قليلًا","آين بسشن","مفردات","General","Ich spreche ein bisschen Deutsch.","أتحدث القليل من الألمانية."],
-["ganz","-","تمامًا","جانتس","مفردات","General","Ganz gut, danke.","بخير تمامًا، شكرًا."],
-["in","-","في","إن","أداة","General","Ich bin in Berlin.","أنا في برلين."],
-["nicht","-","لا / أداة نفي","نيشت","أداة","General","Ich komme heute nicht.","لن آتي اليوم."],
-["noch einmal","-","مرة أخرى","نوخ آينمال","مفردات","General","Noch einmal, bitte.","مرة أخرى من فضلك."],
-["oder","-","أو","أودر","أداة","General","Tee oder Kaffee?","شاي أم قهوة؟"],
-["sehr","-","جدًا","زير","مفردات","General","Danke, sehr gut.","شكرًا، بخير جدًا."],
-["und","-","و","أونت","أداة","General","Brot und Milch.","خبز وحليب."],
-["zu","-","إلى","تسو","أداة","General","Zu Hause.","في البيت."],
-["zu zweit","-","كل اثنين معًا","تسو تسفايت","مفردات","General","Wir lernen zu zweit.","نتعلم كل اثنين معًا."],
-["auf Deutsch","-","بالألمانية","أوف دويتش","مفردات","Languages","Ich spreche auf Deutsch.","أنا أتحدث بالألمانية."],
-["was","-","ماذا","فاس","أداة","General","Was sprechen Sie?","ماذا تتحدث؟"],
-["wer","-","مَن","فير","أداة","General","Wer ist das?","من هذا؟"],
-["wie","-","كيف","في","أداة","General","Wie geht's?","كيف الحال؟"],
-["wo","-","أين","فو","أداة","General","Wo wohnen Sie?","أين تسكن؟"],
-["woher","-","من أين","فوهير","أداة","General","Woher kommen Sie?","من أين أنت؟"],
-["welch-","-","أي","فلش","أداة","General","Welche Sprachen sprechen Sie?","أي لغات تتحدث؟"],
-["gut","-","جيد","جوت","صفة","Adjectives"],
-["langsam","-","بطيء - ببطء","لانجسام","صفة","Adjectives"],
-["minus","-","سالب","مينوس","مفردات","Numbers"],
-["guten Morgen","-","صباح الخير","جوتن مورجن","مفردات","General","Guten Morgen, Frau Weber!","صباح الخير سيدة فيبر!"],
-["guten Tag","-","طاب يومك","جوتن تاج","مفردات","General","Guten Tag, Herr Schmidt!","طاب يومك سيد شميدت!"],
-["guten Abend","-","مساء الخير","جوتن آبند","مفردات","General","Guten Abend! Wie geht es Ihnen?","مساء الخير! كيف حالك؟"],
-["hallo","-","أهلًا","هالو","مفردات","General","Hallo! Ich heiße Ali.","أهلًا! اسمي علي."],
-["auf Wiedersehen","-","إلى اللقاء","أوف فيدر زين","مفردات","General","Tschüs! Auf Wiedersehen!","مع السلامة! إلى اللقاء!"],
-["gute Nacht","-","تصبح على خير","جوته ناخت","مفردات","General","Gute Nacht! Bis morgen!","تصبح على خير! إلى الغد!"],
-["tschüs","-","مع السلامة","تشوس","مفردات","General","Tschüs! Bis bald!","مع السلامة! إلى اللقاء قريبًا!"],
-["ciao","-","وداعًا","تشاو","مفردات","General","Ciao! Wir sehen uns!","وداعًا! نراك!"],
-["bis bald","-","إلى اللقاء","بيس بالد","مفردات","General","Bis bald! Tschüs!","إلى اللقاء قريبًا! مع السلامة!"],
-["wie geht's?","-","كيف الحال","في جيتس","مفردات","General","Hallo! Wie geht's?","أهلًا! كيف الحال؟"]
+["buchstabieren","-","يتهجى","بوخشتابيرن","فعل","Common Verbs","Ich buchstabiere meinen Namen.","أنا أتهجى اسمي.","","kk1w41"],
+["ergänzen","-","يُكمل","إرجينتسن","فعل","Common Verbs","Er ergänzt den Text.","هو يُكمل النص.","","kk1w42"],
+["gehen","-","يذهب","جين","فعل","Common Verbs","Ich gehe nach Hause.","أنا أذهب إلى البيت.","","kk1w43"],
+["grüßen","-","يُحيي","جروسن","فعل","Common Verbs","Ich grüße dich.","أنا أحييك.","","kk1w44"],
+["heißen","-","يُسمى","هايسن","فعل","Common Verbs","Ich heiße Niklas.","اسمي نيكلاس.","","kk1w45"],
+["hören","-","يسمع","هورن","فعل","Common Verbs","Wir hören gut.","نحن نسمع جيدًا.","","kk1w35"],
+["kennen","-","يعرف","كنن","فعل","Common Verbs","Ich kenne ihn.","أنا أعرفه.","","kk1w46"],
+["kommen","-","يأتي","كومن","فعل","Common Verbs","Er kommt morgen.","هو يأتي غدًا.","","kk1w31"],
+["lernen","-","يتعلم","ليرنن","فعل","Common Verbs","Ich lerne Deutsch.","أنا أتعلم الألمانية.","","kk1w47"],
+["lesen","-","يقرأ","ليزن","فعل","Common Verbs","Ich lese ein Buch.","أنا أقرأ كتابًا.","","kk1w48"],
+["machen","-","يفعل / يصنع","ماخن","فعل","Common Verbs","Ich mache Hausaufgaben.","أنا أعمل الواجب المنزلي.","","kk1w49"],
+["reagieren","-","يرد - يتفاعل","رياجيرن","فعل","Common Verbs","Er reagiert schnell.","هو يرد بسرعة.","","kk1w50"],
+["sagen","-","يقول","زاجن","فعل","Common Verbs","Er sagt Hallo.","هو يقول مرحبًا.","","kk1w51"],
+["schreiben","-","يكتب","شرايبن","فعل","Common Verbs","Ich schreibe einen Brief.","أنا أكتب رسالة.","","kk1w52"],
+["sein","-","يكون","زاين","فعل","Common Verbs","Ich bin Mohammad.","أنا محمد.","","kk1w37"],
+["spielen","-","يلعب","شبيلن","فعل","Common Verbs","Er spielt Fußball.","هو يلعب كرة القدم.","","kk1w53"],
+["sprechen","-","يتحدث","شبريشن","فعل","Common Verbs","Ich spreche Deutsch.","أنا أتحدث الألمانية.","","kk1w39"],
+["variieren","-","يُغيّر","فريرن","فعل","Common Verbs","Er variiert die Übung.","هو يُغيّر التمرين.","","kk1w54"],
+["verabschieden","-","يُودّع","فيرأبشيدن","فعل","Common Verbs","Ich verabschiede mich.","أنا أودع.","","kk1w55"],
+["verstehen","-","يفهم","فيرشتين","فعل","Common Verbs","Ich verstehe das nicht.","أنا لا أفهم هذا.","","kk1w56"],
+["wohnen","-","يسكن","فونن","فعل","Common Verbs","Ich wohne in Frankfurt.","أنا أسكن في فرانكفورت.","","kk1w36"],
+["zuordnen","-","يُرتّب","تسو أوردنن","فعل","Common Verbs","Ich ordne die Wörter zu.","أنا أرتب الكلمات.","","kk1w57"],
+["Befinden","das","الحال","بفيندن","اسم","General","","","Befinden","kk1w58"],
+["Butterbrot","das","ساندوتش الزبدة","بوتربروت","اسم","Food","","","Butterbrote","kk1w59"],
+["Gespräch","das","المحادثة","جشبريش","اسم","General","","","Gespräche","kk1w60"],
+["Handtuch","das","الفوطة","هانتوخ","اسم","Home","","","Handtücher","kk1w61"],
+["Interview","das","المقابلة","إنترفيو","اسم","Work","","","Interviews","kk1w62"],
+["Kursplakat","das","ملصق الكورس","كورس بلاكات","اسم","School","","","Kursplakate","kk1w63"],
+["Land","das","البلد","لانت","اسم","Travel","","","Länder","kk0w3"],
+["Redemittel","das","طريقة الحديث","ريده متل","اسم","School","","","Redemittel","kk1w64"],
+["Telefon","das","التليفون","تيليفون","اسم","General","","","Telefone","kk1w65"],
+["Verb","das","الفعل","فيرب","اسم","School","","","Verben","kk1w66"],
+["Wort","das","الكلمة","فورت","اسم","School","","","Wörter","kk0w18"],
+["Würstchen","das","السجق الصغير","فورستشن","اسم","Food","","","Würstchen","kk1w67"],
+["Würstel","das","النقانق النمساوية","فورستل","اسم","Food","","","Würstel","kk1w68"],
+["W-Wort","das","أداة الاستفهام","فيه فورت","اسم","School","","","W-Wörter","kk1w69"],
+["Dialog","der","المحادثة","ديالوج","اسم","General","","","Dialoge","kk1w70"],
+["Kindergarten","der","الحضانة","كندر جارتن","اسم","Family","","","Kindergärten","kk1w71"],
+["Koffer","der","حقيبة السفر","كوفر","اسم","Travel","","","Koffer","kk1w72"],
+["Nachname","der","اسم العائلة","ناخ نامه","اسم","General","","","Nachnamen","kk1w73"],
+["Name","der","الاسم","نامه","اسم","General","","","Namen","kk0w7"],
+["Punkt","der","النقطة","بونكت","اسم","General","","","Punkte","kk1w74"],
+["Reiseführer","der","المرشد السياحي","رايزه فورر","اسم","Travel","","","Reiseführer","kk1w75"],
+["Text","der","النص","تكست","اسم","School","","","Texte","kk1w76"],
+["Unterstrich","der","شرطة سفلية","أونتر شتريش","اسم","School","","","Unterstriche","kk1w77"],
+["Vorname","der","الاسم الأول","فور نامه","اسم","General","","","Vornamen","kk1w78"],
+["Kranke","der","المريض","كرانكه","اسم","Family","","","Kranken","kk1w79"],
+["Kranke","die","المريضة","","اسم","Family","","","Kranken","kbk1-001"],
+["Antwort","die","الإجابة","أنتفورت","اسم","School","","","Antworten","kk1w80"],
+["Autobahn","die","الطريق السريع","أوتوبان","اسم","Travel","","","Autobahnen","kk1w81"],
+["E-Mail-Adresse","die","البريد الإلكتروني","إيميل أدرسه","اسم","General","","","E-Mail-Adressen","kk1w82"],
+["Entschuldigung","die","المعذرة","إنتشولديجونج","اسم","General","","","Entschuldigungen","kk1w83"],
+["Flasche","die","الزجاجة","فلاشه","اسم","Food","","","Flaschen","kk1w84"],
+["Nudel","die","المكرونة","نودل","اسم","Food","","","Nudeln","kk1w85"],
+["Person","die","الشخص","بيرزون","اسم","General","","","Personen","kk1w86"],
+["Reiseführerin","die","المرشدة السياحية","رايزه فوررين","اسم","Travel","","","Reiseführerinnen","kk1w87"],
+["Situation","die","الموقف","زيتواتسيون","اسم","General","","","Situationen","kk1w88"],
+["Sprache","die","اللغة","شبراخه","اسم","Languages","","","Sprachen","kk1w89"],
+["Stadt","die","المدينة","شتات","اسم","Travel","","","Städte","kk1w90"],
+["Universität","die","الجامعة","أونيفيرزيتيت","اسم","University","","","Universitäten","kk1w91"],
+["Tabelle","die","الجدول","تابله","اسم","School","","","Tabellen","kk1w92"],
+["Uni","die","الجامعة","أوني","اسم","University","","","Unis","kk5w818"],
+["Portugiese","-","برتغالي","بورتوجيزه","اسم","Languages","","","","kk1w171"],
+["auf Deutsch","-","باللغة الألمانية","أوف دويتش","مفردات","Languages","Ich spreche auf Deutsch.","أنا أتحدث بالألمانية.","","kk1w190"],
+["ander-","-","آخر","أندر","صفة","Adjectives","Ein anderes Mal.","مرة أخرى.","","kk1w175"],
+["auch","-","أيضًا","أوخ","مفردات","General","Ich wohne auch in Berlin.","أنا أسكن في برلين أيضًا.","","kk1w176"],
+["aus","-","من","أوس","أداة","General","Ich komme aus Ägypten.","أنا من مصر.","","kk1w177"],
+["bekannt","-","معروف","بكانت","صفة","Adjectives","","","","kk1w165"],
+["bitte","-","من فضلك / عفوًا","بته","مفردات","General","Ein bisschen langsamer, bitte.","أبطأ قليلًا من فضلك.","","kk1w178"],
+["danke","-","شكرًا","دانكه","مفردات","General","Danke, gut.","شكرًا، بخير.","","kk1w179"],
+["das","-","هذا / هذه","داس","أداة","General","Das ist Ali.","هذا علي.","","kk1w174"],
+["deutsch","-","ألماني","دويتش","صفة","Languages","","","","kk1w166"],
+["ein bisschen","-","قليلًا","آين بسشن","مفردات","General","Ich spreche ein bisschen Deutsch.","أتحدث القليل من الألمانية.","","kk1w180"],
+["formell","-","رسمي","فورمِل","صفة","Adjectives","","","","kk1w167"],
+["ganz","-","تمامًا","جانتس","مفردات","General","Ganz gut, danke.","بخير تمامًا، شكرًا.","","kk1w181"],
+["gut","-","جيد","جوت","صفة","Adjectives","","","","kk1w197"],
+["Herr","-","السيد ...","","مفردات","General","","","","kbk1-002"],
+["Frau","-","السيدة ...","","مفردات","General","","","","kbk1-003"],
+["in","-","في","إن","أداة","General","Ich bin in Berlin.","أنا في برلين.","","kk1w182"],
+["informell","-","غير رسمي","إن فورمِل","صفة","Adjectives","","","","kk1w168"],
+["international","-","عالمي","إنترناتسيونال","صفة","Adjectives","","","","kk1w169"],
+["kurz","-","قصير","كورتس","صفة","Adjectives","","","","kk1w170"],
+["langsam","-","بطيء - ببطء","لانجسام","صفة","Adjectives","","","","kk1w198"],
+["man","-","المرء","مان","مفردات","General","Man lernt Deutsch.","المرء يتعلم الألمانية.","","kk1w173"],
+["minus","-","سالب","مينوس","مفردات","Numbers","","","","kk1w199"],
+["nicht","-","لا / أداة نفي","نيشت","أداة","General","Ich komme heute nicht.","لن آتي اليوم.","","kk1w183"],
+["noch einmal","-","مرة أخرى","نوخ آينمال","مفردات","General","Noch einmal, bitte.","مرة أخرى من فضلك.","","kk1w184"],
+["oder","-","أو","أودر","أداة","General","Tee oder Kaffee?","شاي أم قهوة؟","","kk1w185"],
+["sehr","-","جدًا","زير","مفردات","General","Danke, sehr gut.","شكرًا، بخير جدًا.","","kk1w186"],
+["und","-","و","أونت","أداة","General","Brot und Milch.","خبز وحليب.","","kk1w187"],
+["zu","-","إلى","تسو","أداة","General","Zu Hause.","في البيت.","","kk1w188"],
+["zu zweit","-","كل اثنين معًا","تسو تسفايت","مفردات","General","Wir lernen zu zweit.","نتعلم كل اثنين معًا.","","kk1w189"],
+["guten Morgen","-","صباح الخير","جوتن مورجن","مفردات","General","Guten Morgen, Frau Weber!","صباح الخير سيدة فيبر!","","kk1w200"],
+["guten Tag","-","طاب يومك","جوتن تاج","مفردات","General","Guten Tag, Herr Schmidt!","طاب يومك سيد شميدت!","","kk1w201"],
+["guten Abend","-","مساء الخير","جوتن آبند","مفردات","General","Guten Abend! Wie geht es Ihnen?","مساء الخير! كيف حالك؟","","kk1w202"],
+["hallo","-","أهلًا","هالو","مفردات","General","Hallo! Ich heiße Ali.","أهلًا! اسمي علي.","","kk1w203"],
+["auf Wiedersehen","-","إلى اللقاء","أوف فيدر زين","مفردات","General","Tschüs! Auf Wiedersehen!","مع السلامة! إلى اللقاء!","","kk1w204"],
+["gute Nacht","-","تصبح على خير","جوته ناخت","مفردات","General","Gute Nacht! Bis morgen!","تصبح على خير! إلى الغد!","","kk1w205"],
+["tschüs","-","مع السلامة","تشوس","مفردات","General","Tschüs! Bis bald!","مع السلامة! إلى اللقاء قريبًا!","","kk1w206"],
+["ciao","-","وداعًا","تشاو","مفردات","General","Ciao! Wir sehen uns!","وداعًا! نراك!","","kk1w207"],
+["bis bald","-","إلى اللقاء","بيس بالد","مفردات","General","Bis bald! Tschüs!","إلى اللقاء قريبًا! مع السلامة!","","kk1w208"],
+["was?","-","ما - ماذا؟","","أداة","General","","","","kbk1-004"],
+["wer?","-","مَن؟ (تسأل عن الفاعل العاقل)","","أداة","General","","","","kbk1-005"],
+["wie?","-","كيف؟","","أداة","General","","","","kbk1-006"],
+["wie geht's?","-","كيف الحال","في جيتس","مفردات","General","Hallo! Wie geht's?","أهلًا! كيف الحال؟","","kk1w209"],
+["wo?","-","أين؟","","أداة","General","","","","kbk1-007"],
+["woher?","-","من أين؟","","أداة","General","","","","kbk1-008"],
+["welch-?","-","أيّ؟","","أداة","General","","","","kbk1-009"],
+["Arabisch","-","العربية","أرابش","اسم","Languages","","","","kk1w114"],
+["Bulgarisch","-","البلغارية","بولجاريش","اسم","Languages","","","","kk1w115"],
+["Deutsch","-","الألمانية","دويتش","اسم","Languages","","","","kk1w116"],
+["Englisch","-","الإنجليزية","إنجليش","اسم","Languages","","","","kk1w117"],
+["Französisch","-","الفرنسية","فرانتسوزش","اسم","Languages","","","","kk1w118"],
+["Indonesisch","-","الإندونيسية","إندونيزِش","اسم","Languages","","","","kk1w119"],
+["Italienisch","-","الإيطالية","إتالينِش","اسم","Languages","","","","kk1w120"],
+["Japanisch","-","اليابانية","يابانِش","اسم","Languages","","","","kk1w121"],
+["Polnisch","-","البولندية","بولنِش","اسم","Languages","","","","kk1w122"],
+["Portugiesisch","-","البرتغالية","بورتوجيزِش","اسم","Languages","","","","kk1w123"],
+["Rätoromanisch","-","الرومانية القديمة","ريتورومانِش","اسم","Languages","","","","kk1w124"],
+["Russisch","-","الروسية","روسِش","اسم","Languages","","","","kk1w125"],
+["Serbisch","-","الصربية","زيربِش","اسم","Languages","","","","kk1w126"],
+["Spanisch","-","الإسبانية","شبانيش","اسم","Languages","","","","kk1w127"],
+["Türkisch","-","التركية","توركِش","اسم","Languages","","","","kk1w128"],
+["Ungarisch","-","المجرية","أونجاريش","اسم","Languages","","","","kk1w129"],
+["Schweiz","die","سويسرا","شفايتز","اسم","Travel","","","","kk1w110"],
+["Türkei","die","تركيا","توركاي","اسم","Travel","","","","kk1w111"],
+["Ukraine","die","أوكرانيا","أوكراينه","اسم","Travel","","","","kk1w112"],
+["USA","die","الولايات المتحدة الأمريكية","أو إس آي","اسم","Travel","Ich komme aus den USA.","أنا من أمريكا.","USA","kk1w113"],
+["Algerien","-","الجزائر","ألجيرين","اسم","Travel","","","","kk1w98"],
+["Brasilien","-","البرازيل","برازيلين","اسم","Travel","","","","kk1w99"],
+["Deutschland","-","ألمانيا","دويتش لانت","اسم","Travel","","","","kk1w100"],
+["Frankreich","-","فرنسا","فرانكرايش","اسم","Travel","","","","kk1w95"],
+["Griechenland","-","اليونان","جريشن لانت","اسم","Travel","","","","kk1w96"],
+["Italien","-","إيطاليا","إتالين","اسم","Travel","","","","kk1w101"],
+["Japan","-","اليابان","يابان","اسم","Travel","","","","kk1w102"],
+["Marokko","-","المغرب","ماروكو","اسم","Travel","","","","kk1w103"],
+["Mexiko","-","المكسيك","ميكسيكو","اسم","Travel","","","","kk1w104"],
+["Österreich","-","النمسا","أوسترايش","اسم","Travel","","","","kk1w94"],
+["Polen","-","بولندا","بولن","اسم","Travel","","","","kk1w105"],
+["Portugal","-","البرتغال","بور/forتوغال","اسم","Travel","","","","kk1w106"],
+["Russland","-","روسيا","روسلانت","اسم","Travel","","","","kk1w107"],
+["Spanien","-","إسبانيا","شبانيِن","اسم","Travel","","","","kk1w108"],
+["Thailand","-","تايلاند","تايلانت","اسم","Travel","","","","kk1w109"]
 ];
 
 const RAW_K2 = [
-["achten","-","يُراعي / يلاحظ","أختن","فعل","Common Verbs","Er achtet auf die Regel.","هو يراعي القاعدة."],
-["ankreuzen","-","يضع علامة ✓","آن كرويتسن","فعل","Common Verbs","Ich kreuze die Antwort an.","أضع علامة على الإجابة."],
-["ansehen","-","يُشاهد","آن زين","فعل","Common Verbs","Ich sehe den Film an.","أنا أشاهد الفيلم."],
-["antworten","-","يُجيب","أنتفورتن","فعل","Common Verbs","Ich antworte dir.","أنا أجيبك."],
-["arbeiten","-","يعمل","أربايتن","فعل","Common Verbs","Mein Freund arbeitet von 6 bis 9 Uhr.","صديقي يعمل من 6 إلى 9."],
-["berichten","-","يُخبر / يحكي","بريشتن","فعل","Common Verbs","Er berichtet über Berlin.","هو يحكي عن برلين."],
-["fahren","-","يسافر / يقود","فارن","فعل","Common Verbs","Ich fahre nach Kairo.","أنا أسافر إلى القاهرة."],
-["fotografieren","-","يُصور","فوتوجرافيرن","فعل","Common Verbs","Er fotografiert die Stadt.","هو يُصور المدينة."],
-["freihaben","-","يأخذ راحة","فراي هابن","فعل","Common Verbs","Ich habe morgen frei.","لدي راحة غدًا."],
-["joggen","-","يركض","يوجن","فعل","Common Verbs","Er joggt im Park.","هو يركض في الحديقة."],
-["kochen","-","يُطبخ","كوخن","فعل","Common Verbs","Ich koche gern.","أنا أحب الطبخ."],
-["markieren","-","يُعلّم على","ماركيرن","فعل","Common Verbs","Ich markiere das Wort.","أنا أُعلّم على الكلمة."],
-["merken","-","يُلاحظ","ميركن","فعل","Common Verbs","Ich merke das.","أنا أُلاحظ هذا."],
-["nachsprechen","-","يُردد خلف","ناخ شبريشن","فعل","Common Verbs","Sprich bitte nach!","ردد من فضلك!"],
-["nennen","-","يذكر / يُسمي","ننن","فعل","Common Verbs","Er nennt seinen Namen.","هو يذكر اسمه."],
-["passen","-","يُناسب","باسن","فعل","Common Verbs","Das passt gut.","هذا يُناسب جيدًا."],
-["präsentieren","-","يعرض","بريزنتيرن","فعل","Common Verbs","Er präsentiert das Projekt.","هو يعرض المشروع."],
-["reisen","-","يُسافر","رايزن","فعل","Common Verbs","Ich reise gern.","أنا أحب السفر."],
-["schwimmen","-","يسبح","شفمن","فعل","Common Verbs","Er schwimmt gut.","هو يسبح جيدًا."],
-["singen","-","يُغني","زنجن","فعل","Common Verbs","Sie singt schön.","هي تُغني بشكل جميل."],
-["stehen","-","يقف","شتين","فعل","Common Verbs","Er steht hier.","هو يقف هنا."],
-["studieren","-","يدرس (جامعة)","شتوديرن","فعل","Common Verbs","Ich studiere Medizin.","أنا أدرس الطب."],
-["suchen","-","يبحث عن","زوخن","فعل","Common Verbs","Ich suche mein Buch.","أنا أبحث عن كتابي."],
-["tanzen","-","يرقص","تانتسن","فعل","Common Verbs","Sie tanzt gern.","هي تحب الرقص."],
-["tauschen","-","يتبادل","تاوشن","فعل","Common Verbs","Wir tauschen die Bücher.","نتبادل الكتب."],
-["unterstreichen","-","يضع خطًا تحت","أونتر شترايشن","فعل","Common Verbs","Ich unterstreiche das Wort.","أضع خطًا تحت الكلمة."],
-["sich verabreden","-","يتفق على موعد","فيرأبريدن","فعل","Common Verbs","Wir haben einen Termin vereinbart.","اتفقنا على موعد."],
-["vergleichen","-","يُقارن","فيرجلايشن","فعل","Common Verbs","Er vergleicht die Preise.","هو يُقارن الأسعار."],
-["wählen","-","يختار","فيلن","فعل","Common Verbs","Ich wähle die Antwort.","أنا أختار الإجابة."],
-["warten","-","ينتظر","فارتن","فعل","Common Verbs","Ich warte hier.","أنا أنتظر هنا."],
-["zusammenpassen","-","يتناسب","تسوزامن باسن","فعل","Common Verbs","Das passt zusammen.","هذا يتناسب معًا."],
-["es gibt","-","يوجد","إس جيبت","فعل","Common Verbs","Es gibt viele Wörter.","يوجد كلمات كثيرة."],
-["eine Frage stellen","-","يطرح سؤالًا","آينه فراجه شتِلن","فعل","Common Verbs","Ich stelle eine Frage.","أنا أطرح سؤالًا."],
-["Auto","das","السيارة","أوتو","اسم","Travel"],
-["Beispiel","das","المثال","باي شبيل","اسم","School"],
-["Café","das","المقهى","كافيه","اسم","Food"],
-["Formular","das","الاستمارة","فورمولار","اسم","School"],
-["Foto","das","الصورة","فوتو","اسم","General"],
-["Geburtsdatum","das","تاريخ الميلاد","جيبورتس داتوم","اسم","General"],
-["Geld","das","المال","جلت","اسم","Shopping"],
-["Glas","das","الكوب / الزجاج","جلاس","اسم","Home"],
-["Hobby","das","الهواية","هوبي","اسم","General"],
-["Jahr","das","العام","يار","اسم","Time"],
-["Kapitel","das","الفصل (في كتاب)","كابيتل","اسم","School"],
-["Kino","das","السينما","كينو","اسم","General"],
-["Krankenhaus","das","المستشفى","كرانكن هاوس","اسم","General"],
-["Medikament","das","الدواء","ميديكامنت","اسم","General"],
-["Museum","das","المتحف","موزيوم","اسم","Travel"],
-["Restaurant","das","المطعم","رستوران","اسم","Food"],
-["Schwimmbad","das","حمام السباحة","شفمبات","اسم","General"],
-["Seminar","das","الحلقة الدراسية","زيمينار","اسم","University"],
-["Stadion","das","الإستاد","شتاديون","اسم","General"],
-["Taxi","das","التاكسي","تاكسي","اسم","Travel"],
-["Theater","das","المسرح","تياتر","اسم","General"],
-["Wochenende","das","نهاية الأسبوع","فوخن إنده","اسم","Time"],
-["Wörterbuch","das","القاموس","فورتر بوخ","اسم","School"],
-["Zimmer","das","الحجرة","تسيمر","اسم","Home"],
-["Abend","der","المساء","آبنت","اسم","Time"],
-["Beruf","der","المهنة","بيروف","اسم","Work"],
-["Club","der","النادي","كلوب","اسم","General"],
-["Familienname","der","اسم العائلة","فاميليِن نامه","اسم","Family"],
-["Geburtsort","der","مكان الميلاد","جيبورتس أورت","اسم","General"],
-["Kollege","der","الزميل","كوليجه","اسم","Work"],
-["Kommentar","der","التعليق","كومنتار","اسم","School"],
-["Kursraum","der","قاعة الدراسة","كورس راوم","اسم","School"],
-["Lernwortschatz","der","المفردات اللغوية","ليرن فورت شاتز","اسم","School"],
-["Moment","der","اللحظة","مومنت","اسم","Time"],
-["Nachmittag","der","بعد الظهر","ناخ متاج","اسم","Time"],
-["Patient","der","المريض","باتسيِنت","اسم","General"],
-["Platz","der","المكان","بلاتز","اسم","General"],
-["Schlüssel","der","المفتاح","شلوسل","اسم","Home"],
-["Sportclub","der","النادي الرياضي","شبورت كلوب","اسم","General"],
-["Stift","der","القلم الجاف","شتيفت","اسم","School"],
-["Tag","der","اليوم","تاج","اسم","Time"],
-["Termin","der","الموعد","تيرمين","اسم","General"],
-["Wochentag","der","يوم الأسبوع","فوخن تاج","اسم","Days"],
-["Wohnort","der","محل الإقامة","فون أورت","اسم","Home"],
-["Sport","der","الرياضة","شبورت","اسم","General"],
-["Arzt","der","الطبيب","آرتست","اسم","Work"],
-["Koch","der","الطباخ","كوخ","اسم","Work"],
-["Architekt","der","المهندس المعماري","أرخيتكت","اسم","Work"],
-["Elektriker","der","فني الكهرباء","إليكتريكر","اسم","Work"],
-["Erzieher","der","المربي","إرتسيِر","اسم","Work"],
-["Friseur","der","الحلاق","فريزور","اسم","Work"],
-["Handwerker","der","العامل اليدوي","هانت فيركر","اسم","Work"],
-["Informatiker","der","متخصص الحاسوب","إنفورماتيكر","اسم","Work"],
-["Ingenieur","der","المهندس","إنجينيور","اسم","Work"],
-["Journalist","der","الصحفي","يورنالست","اسم","Work"],
-["Jurist","der","القانوني","يورست","اسم","Work"],
-["Kellner","der","الجرسون","كلنر","اسم","Work"],
-["Krankenpfleger","der","الممرض","كرانكن فليجر","اسم","Work"],
-["Lehrer","der","المعلم","ليرر","اسم","School"],
-["Mechaniker","der","الميكانيكي","ميشانيكر","اسم","Work"],
-["Polizist","der","الشرطي","بوليتسست","اسم","Work"],
-["Taxifahrer","der","سائق التاكسي","تاكسي فارر","اسم","Work"],
-["Verkäufer","der","البائع","فيركويفر","اسم","Work"],
-["Fußball","der","كرة القدم","فوس بال","اسم","General"],
-["Basketball","der","كرة السلة","باسكت بال","اسم","General"],
-["Yoga","das","اليوجا","يوجا","اسم","General"],
-["Karate","das","الكاراتيه","كاراته","اسم","General"],
-["Tennis","das","التنس","تنس","اسم","General"],
-["Zumba","das","الزومبا","زومبا","اسم","General"],
-["Samstag","der","السبت","زامستاج","اسم","Days"],
-["Sonntag","der","الأحد","زونتاج","اسم","Days"],
-["Montag","der","الاثنين","مونتاج","اسم","Days"],
-["Dienstag","der","الثلاثاء","دينستاج","اسم","Days"],
-["Mittwoch","der","الأربعاء","متفوخ","اسم","Days"],
-["Donnerstag","der","الخميس","دونرستاج","اسم","Days"],
-["Freitag","der","الجمعة","فرايتاج","اسم","Days"],
-["Frühling","der","الربيع","فرولنج","اسم","Time"],
-["Sommer","der","الصيف","زومر","اسم","Time"],
-["Herbst","der","الخريف","هيربست","اسم","Time"],
-["Winter","der","الشتاء","فينتر","اسم","Time"],
-["Januar","-","يناير","يَنوار","مفردات","Months"],
-["Februar","-","فبراير","فيبروار","مفردات","Months"],
-["März","-","مارس","ميرتس","مفردات","Months"],
-["April","-","أبريل","أبريل","مفردات","Months"],
-["Mai","-","مايو","ماي","مفردات","Months"],
-["Juni","-","يونيو","يوني","مفردات","Months"],
-["Juli","-","يوليو","يولي","مفردات","Months"],
-["August","-","أغسطس","أوجست","مفردات","Months"],
-["September","-","سبتمبر","زبتيمبر","مفردات","Months"],
-["Oktober","-","أكتوبر","أوكتوبر","مفردات","Months"],
-["November","-","نوفمبر","نوفمبر","مفردات","Months"],
-["Dezember","-","ديسمبر","ديتسيمبر","مفردات","Months"],
-["Fahrrad","das","الدراجة","فار رات","اسم","Travel"],
-["Flugzeug","das","الطائرة","فلوك تسويج","اسم","Travel"],
-["Motorrad","das","الدراجة النارية","موتور رات","اسم","Travel"],
-["Schiff","das","السفينة","شيف","اسم","Travel"],
-["Straßenbahn","die","الترام","شتراسن بان","اسم","Travel"],
-["S-Bahn","die","قطار الضواحي","إس بان","اسم","Travel"],
-["U-Bahn","die","المترو","أو بان","اسم","Travel"],
-["Adresse","die","العنوان","أدرسه","اسم","Home"],
-["Angabe","die","البيانات","آنجابه","اسم","General"],
-["Anmeldung","die","التسجيل","آن ملدونج","اسم","School"],
-["E-Mail","die","الإيميل","إيميل","اسم","School"],
-["Farbe","die","اللون","فاربه","اسم","General"],
-["Firma","die","الشركة","فيرما","اسم","Work"],
-["Form","die","الشكل","فورم","اسم","General"],
-["Frage","die","السؤال","فراجه","اسم","School"],
-["Freundin","die","الصديقة","فرويندين","اسم","Family"],
-["Hausnummer","die","رقم المنزل","هاوس نومر","اسم","Home"],
-["Lernkarte","die","البطاقة التعليمية","ليرن كارته","اسم","School"],
-["Leute","die","الناس","لويته","اسم","General","Die Leute sind nett.","الناس لطفاء."],
-["Möglichkeit","die","الإمكانية","موجليش كايت","اسم","General"],
-["Musik","die","الموسيقى","موزيك","اسم","General"],
-["Notiz","die","الملاحظة","نوتيتز","اسم","School"],
-["Postleitzahl","die","الرقم البريدي","بوست لايت تسال","اسم","Home"],
-["Rechnung","die","الفاتورة","ريشنونج","اسم","Shopping"],
-["Seite","die","الصفحة","زايته","اسم","School"],
-["Sensation","die","خبر مثير","زينزاتسيون","اسم","General"],
-["Spaghetti","die","السباجيتي","شباجيتي","اسم","Food","Die Spaghetti sind lecker.","السباجيتي لذيذة."],
-["Spritze","die","الحقنة","شبرتسه","اسم","General"],
-["Stunde","die","الساعة / الحصة","شتونده","اسم","Time"],
-["Tablette","die","قرص الدواء","تابلته","اسم","General"],
-["Verabredung","die","الاتفاق على موعد","فيرأبريدونج","اسم","General"],
-["Woche","die","الأسبوع","فوخه","اسم","Time"],
-["Zeichnung","die","الرسم","تسايشنونج","اسم","School"],
-["Million","die","المليون","ميليون","اسم","Numbers"],
-["Milliarde","die","المليار","ميليارده","اسم","Numbers"],
-["Satzmelodie","die","نغمة الجملة","زاتز ميلودي","اسم","School"],
-["Endung","die","النهاية","إندونج","اسم","School"],
-["Kollegin","die","الزميلة","كوليجِن","اسم","Work"],
-["Artikelbild","das","شكل الأداة","أرتيكل بلت","اسم","School"],
-["ab","-","ابتداءً من","آب","أداة","General","Ab Montag.","ابتداءً من الاثنين."],
-["aber","-","لكن","آبر","أداة","General","Aber ich lerne.","لكنني أتعلم."],
-["alle","-","كل","أله","مفردات","General","Alle lernen.","الجميع يتعلم."],
-["alt","-","قديم / كبير في السن","آلت","صفة","Adjectives"],
-["bei","-","لدى / عند","باي","أداة","General","Ich bin bei dir.","أنا عندك."],
-["bestimmt","-","بالتأكيد","بشتمت","مفردات","General","Bestimmt!","بالتأكيد!"],
-["durch","-","من خلال","دورش","أداة","General","Durch die Stadt.","من خلال المدينة."],
-["für","-","من أجل","فور","أداة","General","Für dich.","من أجلك."],
-["gegenseitig","-","متبادل","جيجن زايتِش","صفة","Adjectives"],
-["gern","-","بسرور","جيرن","مفردات","General","Ich lerne gern.","أنا أتعلم بسرور."],
-["groß","-","كبير","جروس","صفة","Adjectives"],
-["hier","-","هنا","هير","مفردات","General","Ich bin hier.","أنا هنا."],
-["immer","-","دائمًا","إمر","مفردات","General","Immer gut.","دائمًا بخير."],
-["ja","-","نعم","يا","مفردات","General","Ja, gern.","نعم، بسرور."],
-["nein","-","لا","ناين","مفردات","General","Nein, danke.","لا، شكرًا."],
-["jede","-","كل (مفرد)","يده","مفردات","General","Jede Woche.","كل أسبوع."],
-["leider","-","للأسف","لايدر","مفردات","General","Leider nicht.","للأسف لا."],
-["lustig","-","مضحك","لوستِش","صفة","Adjectives"],
-["männlich","-","مذكر","مينلِش","صفة","Adjectives"],
-["weiblich","-","مؤنث","فايبلِش","صفة","Adjectives"],
-["mehrere","-","عدة","ميرره","مفردات","General","Mehrere Tage.","عدة أيام."],
-["meistens","-","غالبًا","مايستنس","مفردات","General","Meistens gut.","غالبًا بخير."],
-["mit","-","مع","مت","أداة","General","Ich komme mit dir.","أنا آتٍ معك."],
-["morgen","-","غدًا","مورجن","مفردات","Time","Bis morgen!","إلى الغد!"],
-["neu","-","جديد","نوي","صفة","Adjectives"],
-["noch","-","ما زال","نوخ","مفردات","General","Noch nicht.","ليس بعد."],
-["oft","-","غالبًا","أوفت","مفردات","General","Ich lerne oft.","أنا أتعلم غالبًا."],
-["persönlich","-","شخصي","بيرزونلِش","صفة","Adjectives"],
-["so","-","هكذا / جدًا","زو","مفردات","General","So gut!","جيد جدًا!"],
-["super","-","رائع","زوبر","صفة","Adjectives"],
-["toll","-","رائع","تول","صفة","Adjectives"],
-["viel","-","كثير","فيل","مفردات","General","Viel Glück!","حظًا سعيدًا!"],
-["von","-","من","فون","أداة","General","Von mir.","مني."],
-["wirklich","-","حقًا","فيركلِش","مفردات","General","Wirklich?","حقًا؟"],
-["blau","-","أزرق","بلاو","صفة","Colors"],
-["grün","-","أخضر","جرون","صفة","Colors"],
-["rot","-","أحمر","روت","صفة","Colors"],
-["ledig","-","أعزب","ليدِش","صفة","Adjectives"],
-["verheiratet","-","متزوج","فيرهايراتت","صفة","Adjectives"],
-["geschieden","-","منفصل","جِشيدن","صفة","Adjectives"],
-["verwitwet","-","أرمل","فيرفتفت","صفة","Adjectives"],
-["verlobt","-","خاطب","فيرلوبت","صفة","Adjectives"],
-["schwanger","-","حامل","شفانجر","صفة","Adjectives"],
-["eigene","-","خاص","أيجنه","صفة","Adjectives"],
-["pro","-","لكل","برو","أداة","General"],
-["von ... bis","-","من ... حتى","فون ... بيس","مفردات","General"],
-["einhundert","-","مائة","أين هوندرت","مفردات","Numbers"],
-["eintausend","-","ألف","أين تاوزنت","مفردات","Numbers"]
+["achten","-","يُراعي / يلاحظ","أختن","فعل","Common Verbs","Er achtet auf die Regel.","هو يراعي القاعدة.","","kk2w210"],
+["ankreuzen","-","يضع علامة ✓","آن كرويتسن","فعل","Common Verbs","Ich kreuze die Antwort an.","أضع علامة على الإجابة.","","kk2w211"],
+["ansehen","-","يُشاهد","آن زين","فعل","Common Verbs","Ich sehe den Film an.","أنا أشاهد الفيلم.","","kk2w212"],
+["antworten","-","يُجيب","أنتفورتن","فعل","Common Verbs","Ich antworte dir.","أنا أجيبك.","","kk2w213"],
+["arbeiten","-","يعمل","أربايتن","فعل","Common Verbs","Mein Freund arbeitet von 6 bis 9 Uhr.","صديقي يعمل من 6 إلى 9.","","kk2w214"],
+["berichten","-","يُخبر / يحكي","بريشتن","فعل","Common Verbs","Er berichtet über Berlin.","هو يحكي عن برلين.","","kk2w215"],
+["es gibt","-","يوجد","إس جيبت","فعل","Common Verbs","Es gibt viele Wörter.","يوجد كلمات كثيرة.","","kk2w241"],
+["fahren","-","يسافر / يقود","فارن","فعل","Common Verbs","Ich fahre nach Kairo.","أنا أسافر إلى القاهرة.","","kk2w216"],
+["fotografieren","-","يُصور","فوتوجرافيرن","فعل","Common Verbs","Er fotografiert die Stadt.","هو يُصور المدينة.","","kk2w217"],
+["freihaben","-","يأخذ راحة","فراي هابن","فعل","Common Verbs","Ich habe morgen frei.","لدي راحة غدًا.","","kk2w218"],
+["gehen","-","يذهب","جين","فعل","Common Verbs","Ich gehe nach Hause.","أنا أذهب إلى البيت.","","kbk2-001"],
+["haben","-","يمتلك","هابن","فعل","Common Verbs","Ich habe einen Laptop.","لدي لابتوب.","","kk1w38"],
+["joggen","-","يركض","يوجن","فعل","Common Verbs","Er joggt im Park.","هو يركض في الحديقة.","","kk2w219"],
+["kochen","-","يُطبخ","كوخن","فعل","Common Verbs","Ich koche gern.","أنا أحب الطبخ.","","kk2w220"],
+["lieben","-","يحب","ليبن","فعل","Common Verbs","Ich liebe dich.","أنا أحبك.","","kk1w34"],
+["markieren","-","يُعلّم على","ماركيرن","فعل","Common Verbs","Ich markiere das Wort.","أنا أُعلّم على الكلمة.","","kk2w221"],
+["merken","-","يُلاحظ","ميركن","فعل","Common Verbs","Ich merke das.","أنا أُلاحظ هذا.","","kk2w222"],
+["nachsprechen","-","يُردد خلف","ناخ شبريشن","فعل","Common Verbs","Sprich bitte nach!","ردد من فضلك!","","kk2w223"],
+["nennen","-","يذكر / يُسمي","ننن","فعل","Common Verbs","Er nennt seinen Namen.","هو يذكر اسمه.","","kk2w224"],
+["passen","-","يُناسب","باسن","فعل","Common Verbs","Das passt gut.","هذا يُناسب جيدًا.","","kk2w225"],
+["präsentieren","-","يعرض","بريزنتيرن","فعل","Common Verbs","Er präsentiert das Projekt.","هو يعرض المشروع.","","kk2w226"],
+["reisen","-","يُسافر","رايزن","فعل","Common Verbs","Ich reise gern.","أنا أحب السفر.","","kk2w227"],
+["schwimmen","-","يسبح","شفمن","فعل","Common Verbs","Er schwimmt gut.","هو يسبح جيدًا.","","kk2w228"],
+["singen","-","يُغني","زنجن","فعل","Common Verbs","Sie singt schön.","هي تُغني بشكل جميل.","","kk2w229"],
+["stehen","-","يقف","شتين","فعل","Common Verbs","Er steht hier.","هو يقف هنا.","","kk2w230"],
+["studieren","-","يدرس (جامعة)","شتوديرن","فعل","Common Verbs","Ich studiere Medizin.","أنا أدرس الطب.","","kk2w231"],
+["suchen","-","يبحث عن","زوخن","فعل","Common Verbs","Ich suche mein Buch.","أنا أبحث عن كتابي.","","kk2w232"],
+["tanzen","-","يرقص","تانتسن","فعل","Common Verbs","Sie tanzt gern.","هي تحب الرقص.","","kk2w233"],
+["tauschen","-","يتبادل","تاوشن","فعل","Common Verbs","Wir tauschen die Bücher.","نتبادل الكتب.","","kk2w234"],
+["unterstreichen","-","يضع خطًا تحت","أونتر شترايشن","فعل","Common Verbs","Ich unterstreiche das Wort.","أضع خطًا تحت الكلمة.","","kk2w235"],
+["sich verabreden","-","يتفق على موعد","فيرأبريدن","فعل","Common Verbs","Wir haben einen Termin vereinbart.","اتفقنا على موعد.","","kk2w236"],
+["vergleichen","-","يُقارن","فيرجلايشن","فعل","Common Verbs","Er vergleicht die Preise.","هو يُقارن الأسعار.","","kk2w237"],
+["wählen","-","يختار","فيلن","فعل","Common Verbs","Ich wähle die Antwort.","أنا أختار الإجابة.","","kk2w238"],
+["warten","-","ينتظر","فارتن","فعل","Common Verbs","Ich warte hier.","أنا أنتظر هنا.","","kk2w239"],
+["zusammenpassen","-","يتناسب","تسوزامن باسن","فعل","Common Verbs","Das passt zusammen.","هذا يتناسب معًا.","","kk2w240"],
+["Auto","das","السيارة","أوتو","اسم","Travel","","","Autos","kk2w243"],
+["Beispiel","das","المثال","باي شبيل","اسم","School","","","Beispiele","kk2w244"],
+["Buch","das","الكتاب","بوخ","اسم","School","","","Bücher","kk0w24"],
+["Café","das","المقهى","كافيه","اسم","Food","","","Cafés","kk2w245"],
+["Formular","das","الاستمارة","فورمولار","اسم","General","","","Formulare","kk2w246"],
+["Foto","das","الصورة","فوتو","اسم","General","","","Fotos","kk2w247"],
+["Geburtsdatum","das","تاريخ الميلاد","جيبورتس داتوم","اسم","General","","","Geburtsdaten","kk2w248"],
+["Geld","das","المال","جلت","اسم","Shopping","","","Gelder","kk2w249"],
+["Glas","das","الكوب / الزجاج","جلاس","اسم","Food","","","Gläser","kk2w250"],
+["Hobby","das","الهواية","هوبي","اسم","General","","","Hobbys","kk2w251"],
+["Jahr","das","العام","يار","اسم","Time","","","Jahre","kk2w252"],
+["Kapitel","das","الفصل (في كتاب)","كابيتل","اسم","School","","","Kapitel","kk2w253"],
+["Kino","das","السينما","كينو","اسم","General","","","Kinos","kk2w254"],
+["Krankenhaus","das","المستشفى","كرانكن هاوس","اسم","General","","","Krankenhäuser","kk2w255"],
+["Medikament","das","الدواء","ميديكامنت","اسم","General","","","Medikamente","kk2w256"],
+["Museum","das","المتحف","موزيوم","اسم","Travel","","","Museen","kk2w257"],
+["Restaurant","das","المطعم","رستوران","اسم","Food","","","Restaurants","kk2w258"],
+["Schwimmbad","das","حمام السباحة","شفمبات","اسم","General","","","Schwimmbäder","kk2w259"],
+["Seminar","das","الحلقة الدراسية","زيمينار","اسم","University","","","Seminare","kk2w260"],
+["Stadion","das","الإستاد","شتاديون","اسم","General","","","Stadien","kk2w261"],
+["Taxi","das","التاكسي","تاكسي","اسم","Travel","","","Taxis","kk2w262"],
+["Theater","das","المسرح","تياتر","اسم","General","","","Theater","kk2w263"],
+["Übungsbuch","das","كتاب التمرينات","أوبونجس بوخ","اسم","School","","","Übungsbücher","kk1w160"],
+["Wochenende","das","نهاية الأسبوع","فوخن إنده","اسم","Time","","","Wochenenden","kk2w264"],
+["Wörterbuch","das","القاموس","فورتر بوخ","اسم","School","","","Wörterbücher","kk2w265"],
+["Zimmer","das","الحجرة","تسيمر","اسم","Home","","","Zimmer","kk2w266"],
+["Abend","der","المساء","آبنت","اسم","Time","","","Abende","kk2w267"],
+["Beruf","der","المهنة","بيروف","اسم","Work","","","Berufe","kk2w268"],
+["Club","der","النادي","كلوب","اسم","General","","","Clubs","kk2w269"],
+["Familienname","der","اسم العائلة","فاميليِن نامه","اسم","General","","","Familiennamen","kk2w270"],
+["Freund","der","الصديق","فرويند","اسم","Family","","","Freunde","kk0w1"],
+["Geburtsort","der","مكان الميلاد","جيبورتس أورت","اسم","General","","","Geburtsorte","kk2w271"],
+["Kollege","der","زميل","كوليجه","اسم","Work","","","Kollegen","kk0w20"],
+["Kommentar","der","التعليق","كومنتار","اسم","General","","","Kommentare","kk2w272"],
+["Kurs","der","الكورس","كورس","اسم","School","","","Kurse","kk0w11"],
+["Kursraum","der","قاعة الدراسة","كورس راوم","اسم","School","","","Kursräume","kk2w273"],
+["Lernwortschatz","der","المفردات اللغوية","ليرن فورت شاتز","اسم","School","","","Lernwortschätze","kk2w274"],
+["Moment","der","اللحظة","مومنت","اسم","Time","","","Momente","kk2w275"],
+["Nachmittag","der","بعد الظهر","ناخ متاج","اسم","Time","","","Nachmittage","kk2w276"],
+["Patient","der","المريض","باتسيِنت","اسم","General","","","Patienten","kk2w277"],
+["Platz","der","المكان","بلاتز","اسم","General","","","Plätze","kk2w278"],
+["Schlüssel","der","المفتاح","شلوسل","اسم","Home","","","Schlüssel","kk2w279"],
+["Sportclub","der","النادي الرياضي","شبورت كلوب","اسم","General","","","Sportclubs","kk2w280"],
+["Stift","der","القلم الجاف","شتيفت","اسم","School","","","Stifte","kk2w281"],
+["Student","der","الطالب","شتودنت","اسم","University","","","Studenten","kk0w22"],
+["Tag","der","اليوم","تاج","اسم","Time","","","Tage","kk2w282"],
+["Termin","der","الموعد","تيرمين","اسم","Time","","","Termine","kk2w283"],
+["Wochentag","der","يوم الأسبوع","فوخن تاج","اسم","Time","","","Wochentage","kk2w284"],
+["Wohnort","der","محل الإقامة","فون أورت","اسم","Home","","","Wohnorte","kk2w285"],
+["Adresse","die","العنوان","أدرسه","اسم","General","","","Adressen","kk2w341"],
+["Angabe","die","البيانات","آنجابه","اسم","General","","","Angaben","kk2w342"],
+["Anmeldung","die","التسجيل","آن ملدونج","اسم","General","","","Anmeldungen","kk2w343"],
+["E-Mail","die","الإيميل","إيميل","اسم","General","","","E-Mails","kk2w344"],
+["Kollegin","die","زميلة","كوليجِن","اسم","Work","","","Kolleginnen","kk2w371"],
+["Farbe","die","اللون","فاربه","اسم","General","","","Farben","kk2w345"],
+["Firma","die","الشركة","فيرما","اسم","Work","","","Firmen","kk2w346"],
+["Form","die","الشكل","فورم","اسم","School","","","Formen","kk2w347"],
+["Frage","die","السؤال","فراجه","اسم","School","","","Fragen","kk2w348"],
+["Freundin","die","الصديقة","فرويندين","اسم","Family","","","Freundinnen","kk2w349"],
+["Hausnummer","die","رقم المنزل","هاوس نومر","اسم","Home","","","Hausnummern","kk2w350"],
+["Information","die","المعلومة","إنفورماتسيون","اسم","General","","","Informationen","kk0w5"],
+["Lernkarte","die","البطاقة التعليمية","ليرن كارته","اسم","School","","","Lernkarten","kk2w351"],
+["Leute","die","الناس","لويته","اسم","General","Die Leute sind nett.","الناس لطفاء.","Leute","kk2w352"],
+["Möglichkeit","die","الإمكانية","موجليش كايت","اسم","General","","","Möglichkeiten","kk2w353"],
+["Musik","die","الموسيقى","موزيك","اسم","General","","","Musik","kk2w354"],
+["Notiz","die","الملاحظة","نوتيتز","اسم","School","","","Notizen","kk2w355"],
+["Postleitzahl","die","الرقم البريدي","بوست لايت تسال","اسم","General","","","Postleitzahlen","kk2w356"],
+["Rechnung","die","الفاتورة","ريشنونج","اسم","Shopping","","","Rechnungen","kk2w357"],
+["Schule","die","المدرسة","شوله","اسم","School","","","Schulen","kk0w23"],
+["Seite","die","الصفحة","زايته","اسم","School","","","Seiten","kk2w358"],
+["Sensation","die","خبر مثير","زينزاتسيون","اسم","General","","","Sensationen","kk2w359"],
+["Spaghetti","die","السباجيتي","شباجيتي","اسم","Food","Die Spaghetti sind lecker.","السباجيتي لذيذة.","Spaghetti","kk2w360"],
+["Spritze","die","الحقنة","شبرتسه","اسم","General","","","Spritzen","kk2w361"],
+["Straße","die","الشارع","شتراسه","اسم","Travel","","","Straßen","kk0w2"],
+["Stunde","die","الساعة / الحصة","شتونده","اسم","Time","","","Stunden","kk2w362"],
+["Tablette","die","قرص الدواء","تابلته","اسم","General","","","Tabletten","kk2w363"],
+["Universität","die","الجامعة","أونيفيرزيتيت","اسم","University","","","Universitäten","kbk2-002"],
+["Verabredung","die","الاتفاق على موعد","فيرأبريدونج","اسم","General","","","Verabredungen","kk2w364"],
+["Woche","die","الأسبوع","فوخه","اسم","Time","","","Wochen","kk2w365"],
+["Zeichnung","die","الرسم","تسايشنونج","اسم","General","","","Zeichnungen","kk2w366"],
+["ab","-","ابتداءً من","آب","أداة","General","Ab Montag.","ابتداءً من الاثنين.","","kk2w373"],
+["aber","-","لكن","آبر","أداة","General","Aber ich lerne.","لكنني أتعلم.","","kk2w374"],
+["alle","-","كل","أله","مفردات","General","Alle lernen.","الجميع يتعلم.","","kk2w375"],
+["alt","-","قديم / كبير في السن","آلت","صفة","Adjectives","","","","kk2w376"],
+["bei","-","لدى / عند","باي","أداة","General","Ich bin bei dir.","أنا عندك.","","kk2w377"],
+["bestimmt","-","بالتأكيد","بشتمت","مفردات","General","Bestimmt!","بالتأكيد!","","kk2w378"],
+["durch","-","من خلال","دورش","أداة","General","Durch die Stadt.","من خلال المدينة.","","kk2w379"],
+["eigene","-","خاص","أيجنه","صفة","Adjectives","","","","kk2w416"],
+["eigener","-","خاص","","صفة","Adjectives","","","","kbk2-003"],
+["für","-","من أجل","فور","أداة","General","Für dich.","من أجلك.","","kk2w380"],
+["gegenseitig","-","متبادل","جيجن زايتِش","صفة","Adjectives","","","","kk2w381"],
+["gern","-","بسرور","جيرن","مفردات","General","Ich lerne gern.","أنا أتعلم بسرور.","","kk2w382"],
+["groß","-","كبير","جروس","صفة","Adjectives","","","","kk2w383"],
+["hier","-","هنا","هير","مفردات","General","Ich bin hier.","أنا هنا.","","kk2w384"],
+["immer","-","دائمًا","إمر","مفردات","Time","Immer gut.","دائمًا بخير.","","kk2w385"],
+["ja","-","نعم","يا","مفردات","General","Ja, gern.","نعم، بسرور.","","kk2w386"],
+["nein","-","لا","ناين","مفردات","General","Nein, danke.","لا، شكرًا.","","kk2w387"],
+["jede","-","كل (مفرد)","يده","مفردات","General","Jede Woche.","كل أسبوع.","","kk2w388"],
+["jeder","-","كل","","مفردات","General","","","","kbk2-004"],
+["leider","-","للأسف","لايدر","مفردات","General","Leider nicht.","للأسف لا.","","kk2w389"],
+["lustig","-","مضحك","لوستِش","صفة","Adjectives","","","","kk2w390"],
+["männlich","-","مذكر","مينلِش","صفة","Adjectives","","","","kk2w391"],
+["weiblich","-","أنثوي","فايبلِش","صفة","Adjectives","","","","kk2w392"],
+["mehrere","-","عدة","ميرره","مفردات","General","Mehrere Tage.","عدة أيام.","","kk2w393"],
+["meistens","-","غالبًا","مايستنس","مفردات","Time","Meistens gut.","غالبًا بخير.","","kk2w394"],
+["mit","-","مع","مت","أداة","General","Ich komme mit dir.","أنا آتٍ معك.","","kk2w395"],
+["morgen","-","غدًا","مورجن","مفردات","Time","Bis morgen!","إلى الغد!","","kk2w396"],
+["neu","-","جديد","نوي","صفة","Adjectives","","","","kk2w397"],
+["noch","-","ما زال","نوخ","مفردات","General","Noch nicht.","ليس بعد.","","kk2w398"],
+["oft","-","غالبًا","أوفت","مفردات","Time","Ich lerne oft.","أنا أتعلم غالبًا.","","kk2w399"],
+["persönlich","-","شخصي","بيرزونلِش","صفة","Adjectives","","","","kk2w400"],
+["pro","-","لكل","برو","أداة","General","","","","kk2w417"],
+["so","-","هكذا / جدًا","زو","مفردات","General","So gut!","جيد جدًا!","","kk2w401"],
+["super","-","رائع","زوبر","صفة","Adjectives","","","","kk2w402"],
+["toll","-","رائع","تول","صفة","Adjectives","","","","kk2w403"],
+["viel","-","كثير","فيل","مفردات","General","Viel Glück!","حظًا سعيدًا!","","kk2w404"],
+["viele","-","كثير","","مفردات","General","","","","kbk2-005"],
+["von","-","من","فون","أداة","General","Von mir.","مني.","","kk2w405"],
+["von ... bis ...","-","من ... إلى ...","","مفردات","General","","","","kbk2-006"],
+["wirklich","-","حقًا","فيركلِش","مفردات","General","Wirklich?","حقًا؟","","kk2w406"],
+["zu","-","إلى","تسو","أداة","General","Zu Hause.","في البيت.","","kbk2-007"],
+["blau","-","أزرق","بلاو","صفة","Colors","","","","kk2w407"],
+["grün","-","أخضر","جرون","صفة","Colors","","","","kk2w408"],
+["rot","-","أحمر","روت","صفة","Colors","","","","kk2w409"],
+["Arzt","der","الطبيب","آرتست","اسم","Work","","","Ärzte","kk2w287"],
+["Koch","der","الطباخ","كوخ","اسم","Work","","","Köche","kk2w288"],
+["Architekt","der","المهندس المعماري","أرخيتكت","اسم","Work","","","Architekten","kk2w289"],
+["Elektriker","der","فني الكهرباء","إليكتريكر","اسم","Work","","","Elektriker","kk2w290"],
+["Erzieher","der","المربي","إرتسيِر","اسم","Work","","","Erzieher","kk2w291"],
+["Friseur","der","الحلاق","فريزور","اسم","Work","","","Friseure","kk2w292"],
+["Handwerker","der","العامل اليدوي","هانت فيركر","اسم","Work","","","Handwerker","kk2w293"],
+["Informatiker","der","متخصص الحاسوب","إنفورماتيكر","اسم","Work","","","Informatiker","kk2w294"],
+["Ingenieur","der","المهندس","إنجينيور","اسم","Work","","","Ingenieure","kk2w295"],
+["Journalist","der","الصحفي","يورنالست","اسم","Work","","","Journalisten","kk2w296"],
+["Jurist","der","القانوني","يورست","اسم","Work","","","Juristen","kk2w297"],
+["Kellner","der","الجرسون","كلنر","اسم","Work","","","Kellner","kk2w298"],
+["Krankenpfleger","der","الممرض","كرانكن فليجر","اسم","Work","","","Krankenpfleger","kk2w299"],
+["Lehrer","der","المعلم","ليرر","اسم","Work","","","Lehrer","kk2w300"],
+["Mechaniker","der","الميكانيكي","ميشانيكر","اسم","Work","","","Mechaniker","kk2w301"],
+["Polizist","der","الشرطي","بوليتسست","اسم","Work","","","Polizisten","kk2w302"],
+["Taxifahrer","der","سائق التاكسي","تاكسي فارر","اسم","Work","","","Taxifahrer","kk2w303"],
+["Verkäufer","der","البائع","فيركويفر","اسم","Work","","","Verkäufer","kk2w304"],
+["Basketball","der","كرة السلة","باسكت بال","اسم","General","","","Basketbälle","kk2w306"],
+["Fußball","der","كرة القدم","فوس بال","اسم","General","","","Fußbälle","kk2w305"],
+["Yoga","der","اليوغا","","اسم","General","","","Yoga","kbk2-008"],
+["Karate","das","الكاراتيه","كاراته","اسم","General","","","","kk2w308"],
+["Tennis","das","التنس","تنس","اسم","General","","","","kk2w309"],
+["Zumba","das","الزومبا","زومبا","اسم","General","","","","kk2w310"],
+["Samstag","der","السبت","زامستاج","اسم","Days","","","Samstage","kk2w311"],
+["Sonntag","der","الأحد","زونتاج","اسم","Days","","","Sonntage","kk2w312"],
+["Montag","der","الاثنين","مونتاج","اسم","Days","","","Montage","kk2w313"],
+["Dienstag","der","الثلاثاء","دينستاج","اسم","Days","","","Dienstage","kk2w314"],
+["Mittwoch","der","الأربعاء","متفوخ","اسم","Days","","","Mittwoche","kk2w315"],
+["Donnerstag","der","الخميس","دونرستاج","اسم","Days","","","Donnerstage","kk2w316"],
+["Freitag","der","الجمعة","فرايتاج","اسم","Days","","","Freitage","kk2w317"],
+["einhundert","-","مائة","أين هوندرت","مفردات","Numbers","","","","kk2w419"],
+["eintausend","-","ألف","أين تاوزنت","مفردات","Numbers","","","","kk2w420"],
+["Million","die","المليون","ميليون","اسم","Numbers","","","Millionen","kk2w367"],
+["Milliarde","die","المليار","ميليارده","اسم","Numbers","","","Milliarden","kk2w368"],
+["Satzmelodie","die","نغمة الجملة","زاتز ميلودي","اسم","School","","","Satzmelodien","kk2w369"],
+["Endung","die","النهاية","إندونج","اسم","School","","","Endungen","kk2w370"],
+["Artikelbild","das","شكل الأداة","أرتيكل بلت","اسم","School","","","Artikelbilder","kk2w372"]
 ];
+
 const RAW_K3 = [
-["aufstehen","-","يستيقظ","أوف شتين","فعل","Common Verbs","Ich stehe früh auf.","أنا أستيقظ مبكرًا."],
-["bilden","-","يُكوّن","بلدن","فعل","Common Verbs","Wir bilden Sätze.","نحن نُكوّن جملًا."],
-["dirigieren","-","يقود فرقة موسيقية","ديريجيرن","فعل","Common Verbs","Er dirigiert gut.","هو يقود الفرقة جيدًا."],
-["finden","-","يجد / يرى","فِندن","فعل","Common Verbs","Ich finde das gut.","أنا أرى هذا جيدًا."],
-["klopfen","-","يدق","كلوپفن","فعل","Common Verbs","Er klopft an die Tür.","هو يدق الباب."],
-["sehen","-","يرى","زين","فعل","Common Verbs","Siehst du den Film?","هل ترى الفيلم؟"],
-["würfeln","-","يرمي الزهر","فورفلن","فعل","Common Verbs","Wir würfeln gern.","نحب رمي الزهر."],
-["zeichnen","-","يرسم","تسايشنن","فعل","Common Verbs","Ich zeichne ein Haus.","أنا أرسم بيتًا."],
-["zeigen","-","يُري","تسايجن","فعل","Common Verbs","Ich zeige dir die Stadt.","أنا أُريك المدينة."],
-["Bild","das","الصورة","بلت","اسم","General"],
-["Ding","das","الشيء","دنج","اسم","General"],
-["Event","das","الحدث","إفنت","اسم","General"],
-["Glück","das","الحظ / السعادة","جلوك","اسم","General"],
-["Haus","das","البيت","هاوس","اسم","Home"],
-["Hotel","das","الفندق","هوتِل","اسم","Travel"],
-["Konzert","das","الحفلة الموسيقية","كونتسيرت","اسم","General"],
-["Konzerthaus","das","قاعة الحفلات","كونتسيرت هاوس","اسم","General"],
-["Mal","das","المرة","مال","اسم","Time"],
-["Meer","das","البحر","مير","اسم","Travel"],
-["Orchester","das","الأوركسترا","أوركستر","اسم","General"],
-["Plakat","das","الملصق","بلاكات","اسم","General"],
-["Publikum","das","الجمهور","بوبليكوم","اسم","General"],
-["Rathaus","das","مجلس البلدية","رات هاوس","اسم","Travel"],
-["Requiem","das","الترنيمة الجنائزية","ريكفيِم","اسم","General"],
-["Symbol","das","الرمز","زومبول","اسم","General"],
-["Ticket","das","التذكرة","تيكت","اسم","Travel"],
-["Ziel","das","الهدف","تسيل","اسم","General"],
-["Festival","das","المهرجان","فستيفال","اسم","General"],
-["Arm","der","الذراع","آرم","اسم","Body"],
-["Bahnhof","der","محطة القطار","بان هوف","اسم","Travel"],
-["Besucher","der","الزائر","بيزوخر","اسم","Travel"],
-["Chor","der","الكورال","كور","اسم","General"],
-["Dank","der","الشكر","دانك","اسم","General"],
-["Euro","der","اليورو","أويرو","اسم","Shopping"],
-["Film","der","الفيلم","فِلم","اسم","General"],
-["Filmfan","der","معجب الأفلام","فِلم فان","اسم","General"],
-["Fluss","der","النهر","فلوس","اسم","Travel"],
-["Gast","der","الضيف","جاست","اسم","General"],
-["Hafen","der","الميناء","هافن","اسم","Travel"],
-["Imperativ","der","صيغة الأمر","إمبيراتيف","اسم","School"],
-["Konsonant","der","الحرف الساكن","كونزونانت","اسم","School"],
-["Markt","der","السوق","ماركت","اسم","Shopping"],
-["Mensch","der","الإنسان","مينش","اسم","General"],
-["Meter","der","المتر","ميتر","اسم","General"],
-["Monat","der","الشهر","مونات","اسم","Time"],
-["Ort","der","المكان","أورت","اسم","General"],
-["Park","der","الحديقة العامة","بارك","اسم","Travel"],
-["Plan","der","الخريطة","بلان","اسم","Travel"],
-["Regisseur","der","المخرج","ريجيسور","اسم","Work"],
-["Satz","der","الجملة","زاتز","اسم","School"],
-["Schauspieler","der","الممثل","شاوشبيلر","اسم","Work"],
-["Solist","der","العازف المنفرد","زولست","اسم","General"],
-["Star","der","النجم","شتار","اسم","General"],
-["Start","der","البداية","شتارت","اسم","General"],
-["Test","der","الاختبار","تست","اسم","School"],
-["Tisch","der","المنضدة","تيش","اسم","Home"],
-["Lampe","die","المصباح","لامبه","اسم","Home"],
-["Turm","der","البرج","تورم","اسم","Travel"],
-["Vokal","der","الحرف المتحرك","فوكال","اسم","School"],
-["Weg","der","الطريق","فيج","اسم","Travel"],
-["Zug","der","القطار","تسوك","اسم","Travel"],
-["See","der","البحيرة","زيه","اسم","Travel"],
-["Ausstellung","die","المعرض","أوس شتيلونج","اسم","General"],
-["Bauzeit","die","وقت البناء","باو تسايت","اسم","Time"],
-["Bildgeschichte","die","قصة الصورة","بلت جِشِشته","اسم","School"],
-["Brücke","die","الجسر","بروكه","اسم","Travel"],
-["Fahrkarte","die","تذكرة السفر","فار كارته","اسم","Travel"],
-["Gruppe","die","المجموعة","جروبه","اسم","General"],
-["Jahreszeit","die","فصل السنة","يارس تسايت","اسم","Time"],
-["Kirche","die","الكنيسة","كيرشه","اسم","Travel"],
-["Konzertkarte","die","تذكرة الحفلة","كونتسيرت كارته","اسم","General"],
-["Kosten","die","التكاليف","كوستن","اسم","Shopping","Die Kosten sind hoch.","التكاليف مرتفعة."],
-["Kunsthalle","die","قاعة الفنون","كونست هاله","اسم","General"],
-["Lösung","die","الحل","لوزونج","اسم","School"],
-["Mitte","die","الوسط","مته","اسم","General"],
-["Position","die","الموضع","بوزيتسيون","اسم","General"],
-["Produktion","die","الإنتاج","برودوكتسيون","اسم","Work"],
-["Stadttour","die","جولة المدينة","شتات تور","اسم","Travel"],
-["Station","die","المحطة","شتاتسيون","اسم","Travel"],
-["Taxifahrt","die","ركوب التاكسي","تاكسي فارت","اسم","Travel"],
-["Wegbeschreibung","die","وصف الطريق","فيج بِشرايبونج","اسم","Travel"],
-["Welt","die","العالم","فلت","اسم","Travel"],
-["See","die","البحر","زيه","اسم","Travel"],
-["ähnlich","-","مشابه","إينلِش","صفة","Adjectives"],
-["breit","-","عريض","برايت","صفة","Adjectives"],
-["deutschsprachig","-","ناطق بالألمانية","دويتش شبراخِش","صفة","Adjectives"],
-["doppelt","-","مزدوج","دوبلت","صفة","Adjectives"],
-["einfach","-","بسيط","آينفاخ","صفة","Adjectives"],
-["genau","-","بالضبط","جِناو","مفردات","General","Genau!","بالضبط!"],
-["hoch","-","مرتفع","هوخ","صفة","Adjectives"],
-["interessant","-","شيق","إنترسانت","صفة","Adjectives"],
-["lang","-","طويل","لانج","صفة","Adjectives"],
-["passend","-","مناسب","باسنت","صفة","Adjectives"],
-["richtig","-","صحيح","ريشتِش","صفة","Adjectives"],
-["schnell","-","سريع","شنِل","صفة","Adjectives"],
-["schön","-","جميل","شون","صفة","Adjectives"],
-["circa","-","تقريبًا","تسيركا","مفردات","General","Circa 5 Euro.","حوالي 5 يورو."],
-["da","-","هنا / موجود","دا","مفردات","General","Da ist das Café.","ها هو المقهى."],
-["heute","-","اليوم","هويته","مفردات","Time","Heute ist Montag.","اليوم الاثنين."],
-["jetzt","-","الآن","يتست","مفردات","Time","Jetzt lerne ich.","الآن أتعلم."],
-["links","-","يسارًا","لينكس","مفردات","Travel","Gehen Sie links!","اذهب يسارًا!"],
-["rechts","-","يمينًا","ريشتس","مفردات","Travel","Gehen Sie rechts!","اذهب يمينًا!"],
-["geradeaus","-","للأمام مباشرة","جراده أوس","مفردات","Travel","Fahren Sie geradeaus!","سِر للأمام مباشرة!"],
-["zu Fuß","-","سيرًا على الأقدام","تسو فوس","مفردات","Travel","Ich gehe zu Fuß.","أنا أذهب سيرًا."],
-["nach","-","بعد / إلى","ناخ","أداة","General","Nach Hause.","إلى البيت."],
-["vor","-","قبل / أمام","فور","أداة","General","Vor dem Haus.","أمام البيت."],
-["bis","-","حتى","بس","أداة","General","Bis bald!","إلى قريب!"],
-["also","-","إذًا","آلزو","مفردات","General","Also, los!","إذًا، هيا!"],
-["schon","-","بالفعل","شون","مفردات","General","Schon gut.","لا بأس."],
-["vielen Dank","-","شكرًا جزيلًا","فيلن دانك","مفردات","General","Vielen Dank!","شكرًا جزيلًا!"],
-["grüß Gott","-","حياك الله (جنوب ألمانيا)","جروس جوت","مفردات","General","Grüß Gott!","حياك الله!"],
-["grüezi","-","مرحبًا (سويسرا)","جرويتسي","مفردات","General","Grüezi!","مرحبًا!"],
-["moin","-","صباح الخير (شمال ألمانيا)","موين","مفردات","General","Moin!","صباح الخير!"],
-["single","-","أعزب [سينجل]","سينجل","مفردات","General"],
-["kreisen über","-","يدور حول","كرايزن أوبا","فعل","Common Verbs"],
-["Theater-Festival","das","مهرجان مسرحي","تياتر فستيفال","اسم","General"],
-["bis zu","-","حتى","بيس تسو","مفردات","General"],
-["dies-","-","هذا - هذه - هؤلاء","ديز","مفردات","General"],
-["erst-","-","أول","إرست","صفة","Time"]
+["aufstehen","-","يستيقظ","أوف شتين","فعل","Common Verbs","Ich stehe früh auf.","أنا أستيقظ مبكرًا.","","kk3w421"],
+["bilden","-","يُكوّن","بلدن","فعل","Common Verbs","Wir bilden Sätze.","نحن نُكوّن جملًا.","","kk3w422"],
+["dirigieren","-","يقود فرقة موسيقية","ديريجيرن","فعل","Common Verbs","Er dirigiert gut.","هو يقود الفرقة جيدًا.","","kk3w423"],
+["eine Frage stellen","-","يطرح سؤالًا","آينه فراجه شتِلن","مفردات","School","Ich stelle eine Frage.","أنا أطرح سؤالًا.","","kk2w242"],
+["finden","-","يجد / يرى","فِندن","فعل","Common Verbs","Ich finde das gut.","أنا أرى هذا جيدًا.","","kk3w424"],
+["klopfen","-","يدق","كلوپفن","فعل","Common Verbs","Er klopft an die Tür.","هو يدق الباب.","","kk3w425"],
+["kreisen über","-","يدور حول","كرايزن أوبا","فعل","Common Verbs","","","","kk3w534"],
+["sehen","-","يرى","زين","فعل","Common Verbs","Ich sehe dich.","أنا أراك.","","kk1w40"],
+["würfeln","-","يرمي الزهر","فورفلن","فعل","Common Verbs","Wir würfeln gern.","نحب رمي الزهر.","","kk3w426"],
+["zeichnen","-","يرسم","تسايشنن","فعل","Common Verbs","Ich zeichne ein Haus.","أنا أرسم بيتًا.","","kk3w427"],
+["zeigen","-","يُري","تسايجن","فعل","Common Verbs","Ich zeige dir die Stadt.","أنا أُريك المدينة.","","kk3w428"],
+["Bild","das","الصورة","بلت","اسم","General","","","Bilder","kk3w429"],
+["Ding","das","الشيء","دنج","اسم","General","","","Dinge","kk3w430"],
+["Event","das","الحدث","إفنت","اسم","General","","","Events","kk3w431"],
+["Fahrrad","das","الدراجة","فار رات","اسم","Travel","","","Fahrräder","kk2w334"],
+["Festival","das","المهرجان","فستيفال","اسم","General","","","Festivals","kk3w447"],
+["Flugzeug","das","الطائرة","فلوك تسويج","اسم","Travel","","","Flugzeuge","kk2w335"],
+["Glück","das","الحظ / السعادة","جلوك","اسم","General","","","Glück","kk3w432"],
+["Haus","das","البيت","هاوس","اسم","Home","","","Häuser","kk3w433"],
+["Hotel","das","الفندق","هوتِل","اسم","Travel","","","Hotels","kk3w434"],
+["Konzert","das","الحفلة الموسيقية","كونتسيرت","اسم","General","","","Konzerte","kk3w435"],
+["Konzerthaus","das","قاعة الحفلات","كونتسيرت هاوس","اسم","General","","","Konzerthäuser","kk3w436"],
+["Mal","das","المرة","مال","اسم","General","","","Male","kk3w437"],
+["Meer","das","البحر","مير","اسم","Travel","","","Meere","kk3w438"],
+["Orchester","das","الأوركسترا","أوركستر","اسم","General","","","Orchester","kk3w439"],
+["Plakat","das","الملصق","بلاكات","اسم","General","","","Plakate","kk3w440"],
+["Publikum","das","الجمهور","بوبليكوم","اسم","General","","","Publikum","kk3w441"],
+["Rathaus","das","مجلس البلدية","رات هاوس","اسم","General","","","Rathäuser","kk3w442"],
+["Requiem","das","الترنيمة الجنائزية","ريكفيِم","اسم","General","","","Requiems","kk3w443"],
+["Schiff","das","السفينة","شيف","اسم","Travel","","","Schiffe","kk2w337"],
+["Symbol","das","الرمز","زومبول","اسم","School","","","Symbole","kk3w444"],
+["Theater-Festival","das","مهرجان مسرحي","تياتر فستيفال","اسم","General","","","Theater-Festivals","kk3w535"],
+["Ticket","das","التذكرة","تيكت","اسم","General","","","Tickets","kk3w445"],
+["Ziel","das","الهدف","تسيل","اسم","General","","","Ziele","kk3w446"],
+["Arm","der","الذراع","آرم","اسم","Body","","","Arme","kk3w448"],
+["Bahnhof","der","محطة القطار","بان هوف","اسم","Travel","","","Bahnhöfe","kk3w449"],
+["Besucher","der","الزائر","بيزوخر","اسم","General","","","Besucher","kk3w450"],
+["Bus","der","الأتوبيس","بوس","اسم","Travel","","","Busse","kk0w9"],
+["Chor","der","الكورال","كور","اسم","General","","","Chöre","kk3w451"],
+["Dank","der","الشكر","دانك","اسم","General","","","Dank","kk3w452"],
+["Euro","der","اليورو","أويرو","اسم","Shopping","","","Euros","kk3w453"],
+["Film","der","الفيلم","فِلم","اسم","General","","","Filme","kk3w454"],
+["Filmfan","der","معجب الأفلام","فِلم فان","اسم","General","","","Filmfans","kk3w455"],
+["Fluss","der","النهر","فلوس","اسم","Travel","","","Flüsse","kk3w456"],
+["Gast","der","الضيف","جاست","اسم","Food","","","Gäste","kk3w457"],
+["Hafen","der","الميناء","هافن","اسم","Travel","","","Häfen","kk3w458"],
+["Imperativ","der","صيغة الأمر","إمبيراتيف","اسم","School","","","Imperative","kk3w459"],
+["Konsonant","der","الحرف الساكن","كونزونانت","اسم","School","","","Konsonanten","kk3w460"],
+["Markt","der","السوق","ماركت","اسم","Shopping","","","Märkte","kk3w461"],
+["Mensch","der","الإنسان","مينش","اسم","General","","","Menschen","kk3w462"],
+["Meter","der","المتر","ميتر","اسم","General","","","Meter","kk3w463"],
+["Monat","der","الشهر","مونات","اسم","Time","","","Monate","kk3w464"],
+["Ort","der","المكان","أورت","اسم","Travel","","","Orte","kk3w465"],
+["Park","der","الحديقة العامة","بارك","اسم","Travel","","","Parks","kk3w466"],
+["Plan","der","الخريطة","بلان","اسم","Travel","","","Pläne","kk3w467"],
+["Regisseur","der","المخرج","ريجيسور","اسم","Work","","","Regisseure","kk3w468"],
+["Satz","der","الجملة","زاتز","اسم","School","","","Sätze","kk3w469"],
+["Schauspieler","der","الممثل","شاوشبيلر","اسم","Work","","","Schauspieler","kk3w470"],
+["See","der","بحيرة","زيه","اسم","Travel","","","Seen","kk3w481"],
+["Solist","der","العازف المنفرد","زولست","اسم","Work","","","Solisten","kk3w471"],
+["Star","der","النجم","شتار","اسم","General","","","Stars","kk3w472"],
+["Start","der","البداية","شتارت","اسم","General","","","Starts","kk3w473"],
+["Test","der","الاختبار","تست","اسم","School","","","Tests","kk3w474"],
+["Tisch","der","المنضدة","تيش","اسم","Home","","","Tische","kk3w475"],
+["Turm","der","البرج","تورم","اسم","Travel","","","Türme","kk3w477"],
+["Vokal","der","الحرف المتحرك","فوكال","اسم","School","","","Vokale","kk3w478"],
+["Weg","der","الطريق","فيج","اسم","Travel","","","Wege","kk3w479"],
+["Zug","der","القطار","تسوك","اسم","Travel","","","Züge","kk3w480"],
+["Ausstellung","die","المعرض","أوس شتيلونج","اسم","General","","","Ausstellungen","kk3w482"],
+["Bauzeit","die","وقت البناء","باو تسايت","اسم","General","","","Bauzeiten","kk3w483"],
+["Bildgeschichte","die","قصة الصورة","بلت جِشِشته","اسم","School","","","Bildgeschichten","kk3w484"],
+["Brücke","die","الجسر","بروكه","اسم","Travel","","","Brücken","kk3w485"],
+["Fahrkarte","die","تذكرة السفر","فار كارته","اسم","Travel","","","Fahrkarten","kk3w486"],
+["Gruppe","die","المجموعة","جروبه","اسم","General","","","Gruppen","kk3w487"],
+["Jahreszeit","die","فصل السنة","يارس تسايت","اسم","Months","","","Jahreszeiten","kk3w488"],
+["Kirche","die","الكنيسة","كيرشه","اسم","General","","","Kirchen","kk3w489"],
+["Konzertkarte","die","تذكرة الحفلة","كونتسيرت كارته","اسم","General","","","Konzertkarten","kk3w490"],
+["Kosten","die","التكاليف","كوستن","اسم","Shopping","Die Kosten sind hoch.","التكاليف مرتفعة.","Kosten","kk3w491"],
+["Kunsthalle","die","قاعة الفنون","كونست هاله","اسم","General","","","Kunsthallen","kk3w492"],
+["Lösung","die","الحل","لوزونج","اسم","School","","","Lösungen","kk3w493"],
+["Mitte","die","الوسط","مته","اسم","General","","","Mitte","kk3w494"],
+["Position","die","الموضع","بوزيتسيون","اسم","General","","","Positionen","kk3w495"],
+["Produktion","die","الإنتاج","برودوكتسيون","اسم","General","","","Produktionen","kk3w496"],
+["Stadttour","die","جولة المدينة","شتات تور","اسم","Travel","","","Stadttouren","kk3w497"],
+["Station","die","المحطة","شتاتسيون","اسم","Travel","","","Stationen","kk3w498"],
+["Taxifahrt","die","ركوب التاكسي","تاكسي فارت","اسم","Travel","","","Taxifahrten","kk3w499"],
+["Wegbeschreibung","die","وصف الطريق","فيج بِشرايبونج","اسم","Travel","","","Wegbeschreibungen","kk3w500"],
+["Welt","die","العالم","فلت","اسم","General","","","Welten","kk3w501"],
+["See","die","بحر","زيه","اسم","Travel","","","Seen","kk3w502"],
+["Straßenbahn","die","الترام","شتراسن بان","اسم","Travel","","","Straßenbahnen","kk2w338"],
+["S-Bahn","die","قطار الضواحي","إس بان","اسم","Travel","","","S-Bahnen","kk2w339"],
+["U-Bahn","die","المترو","أو بان","اسم","Travel","","","U-Bahnen","kk2w340"],
+["aber","-","لكن","آبر","أداة","General","Aber ich lerne.","لكنني أتعلم.","","kbk3-001"],
+["ähnlich","-","مشابه","إينلِش","صفة","Adjectives","","","","kk3w503"],
+["also","-","إذًا","آلزو","مفردات","General","Also, los!","إذًا، هيا!","","kk3w527"],
+["bis","-","حتى","بس","أداة","General","Bis bald!","إلى قريب!","","kk3w526"],
+["bis zu","-","حتى","بيس تسو","مفردات","General","","","","kk3w536"],
+["breit","-","عريض","برايت","صفة","Adjectives","","","","kk3w504"],
+["circa","-","تقريبًا","تسيركا","مفردات","Numbers","Circa 5 Euro.","حوالي 5 يورو.","","kk3w516"],
+["da","-","هنا / موجود","دا","مفردات","General","Da ist das Café.","ها هو المقهى.","","kk3w517"],
+["deutschsprachig","-","ناطق بالألمانية","دويتش شبراخِش","صفة","Languages","","","","kk3w505"],
+["dies-","-","هذا / هذه / هؤلاء","ديز","أداة","General","","","","kk3w537"],
+["doppelt","-","مزدوج","دوبلت","صفة","Adjectives","","","","kk3w506"],
+["einfach","-","بسيط","آينفاخ","صفة","Adjectives","","","","kk3w507"],
+["erst-","-","أول","إرست","صفة","Adjectives","","","","kk3w538"],
+["genau","-","بالضبط","جِناو","صفة","Adjectives","Genau!","بالضبط!","","kk3w508"],
+["geradeaus","-","للأمام مباشرة","جراده أوس","مفردات","Travel","Fahren Sie geradeaus!","سِر للأمام مباشرة!","","kk3w522"],
+["grüezi","-","مرحبًا (تستخدم في سويسرا)","جرويتسي","مفردات","General","Grüezi!","مرحبًا!","","kk3w531"],
+["grüß Gott","-","حياك الله (في جنوب ألمانيا)","جروس جوت","مفردات","General","Grüß Gott!","حياك الله!","","kk3w530"],
+["heute","-","اليوم","هويته","مفردات","Time","Heute ist Montag.","اليوم الاثنين.","","kk3w518"],
+["hoch","-","مرتفع","هوخ","صفة","Adjectives","","","","kk3w509"],
+["interessant","-","شيق","إنترسانت","صفة","Adjectives","","","","kk3w510"],
+["jetzt","-","الآن","يتست","مفردات","Time","Jetzt lerne ich.","الآن أتعلم.","","kk3w519"],
+["lang","-","طويل","لانج","صفة","Adjectives","","","","kk3w511"],
+["links","-","يسارًا","لينكس","مفردات","Travel","Gehen Sie links!","اذهب يسارًا!","","kk3w520"],
+["moin","-","صباح الخير (في شمال ألمانيا)","موين","مفردات","General","Moin!","صباح الخير!","","kk3w532"],
+["nach","-","بعد / إلى","ناخ","أداة","General","Nach Hause.","إلى البيت.","","kk3w524"],
+["passend","-","مناسب","باسنت","صفة","Adjectives","","","","kk3w512"],
+["rechts","-","يمينًا","ريشتس","مفردات","Travel","Gehen Sie rechts!","اذهب يمينًا!","","kk3w521"],
+["richtig","-","صحيح","ريشتِش","صفة","Adjectives","","","","kk3w513"],
+["schnell","-","سريع","شنِل","صفة","Adjectives","","","","kk3w514"],
+["schon","-","بالفعل","شون","مفردات","Time","Schon gut.","لا بأس.","","kk3w528"],
+["schön","-","جميل","شون","صفة","Adjectives","","","","kk3w515"],
+["so","-","هكذا / جدًا","زو","مفردات","General","So gut!","جيد جدًا!","","kbk3-002"],
+["vielen Dank","-","شكرًا جزيلًا","فيلن دانك","مفردات","General","Vielen Dank!","شكرًا جزيلًا!","","kk3w529"],
+["vor","-","قبل / أمام","فور","أداة","General","Vor dem Haus.","أمام البيت.","","kk3w525"],
+["zu Fuß","-","سيرًا على الأقدام","تسو فوس","مفردات","Travel","Ich gehe zu Fuß.","أنا أذهب سيرًا.","","kk3w523"],
+["Sommer","der","الصيف","زومر","اسم","Months","","","Sommer","kk2w319"],
+["Winter","der","الشتاء","فينتر","اسم","Months","","","Winter","kk2w321"],
+["Herbst","der","الخريف","هيربست","اسم","Months","","","Herbste","kk2w320"],
+["Frühling","der","الربيع","فرولنج","اسم","Months","","","Frühlinge","kk2w318"],
+["Januar","der","يناير","","اسم","Months","","","","kbk3-003"],
+["Februar","der","فبراير","","اسم","Months","","","","kbk3-004"],
+["März","der","مارس","","اسم","Months","","","","kbk3-005"],
+["April","der","أبريل","","اسم","Months","","","","kbk3-006"],
+["Mai","der","مايو","","اسم","Months","","","","kbk3-007"],
+["Juni","der","يونيو","","اسم","Months","","","","kbk3-008"],
+["Juli","der","يوليو","","اسم","Months","","","","kbk3-009"],
+["August","der","أغسطس","","اسم","Months","","","","kbk3-010"],
+["September","der","سبتمبر","","اسم","Months","","","","kbk3-011"],
+["Oktober","der","أكتوبر","","اسم","Months","","","","kbk3-012"],
+["November","der","نوفمبر","","اسم","Months","","","","kbk3-013"],
+["Dezember","der","ديسمبر","","اسم","Months","","","","kbk3-014"]
 ];
 
 const RAW_K4 = [
-["beantworten","-","يُجيب على","بيأنتفورتن","فعل","Common Verbs","Ich beantworte deine Frage.","أنا أُجيب على سؤالك."],
-["brauchen","-","يحتاج إلى","براوخن","فعل","Common Verbs","Ich brauche eine Tüte.","أنا أحتاج كيسًا."],
-["drankommen","-","يأتي عليه الدور","دران كومن","فعل","Common Verbs","Jetzt kommst du dran.","الآن دورك."],
-["einfallen","-","يخطر بباله","آين فالن","فعل","Common Verbs","Mir fällt nichts ein.","لا يخطر ببالي شيء."],
-["einkaufen","-","يتسوق","آين كاوفن","فعل","Common Verbs","Ich kaufe gern ein.","أنا أحب التسوق."],
-["erzählen","-","يحكي","إرتسيلن","فعل","Common Verbs","Er erzählt eine Geschichte.","هو يحكي قصة."],
-["essen","-","يأكل","إسن","فعل","Common Verbs","Ich esse einen Apfel.","أنا آكل تفاحة."],
-["frühstücken","-","يفطر","فرو شتوكن","فعل","Common Verbs","Ich frühstücke um 6 Uhr.","أنا أفطر السادسة."],
-["führen","-","يُجري / يقود","فورن","فعل","Common Verbs","Wir führen ein Gespräch.","نحن نُجري محادثة."],
-["grillen","-","يشوي","جرِلن","فعل","Common Verbs","Wir grillen heute.","نحن نشوي اليوم."],
-["helfen","-","يُساعد","هِلفن","فعل","Common Verbs","Er hilft mir.","هو يُساعدني."],
-["kaufen","-","يشتري","كاوفن","فعل","Common Verbs","Ich kaufe Brot.","أنا أشتري خبزًا."],
-["kosten","-","يتكلف / ما سعره؟","كوستن","فعل","Common Verbs","Was kostet das?","ما سعر هذا؟"],
-["möchten","-","يريد","موشتن","فعل","Common Verbs","Was möchten Sie?","ماذا تريد؟"],
-["mögen","-","يحب","موجن","فعل","Common Verbs","Ich mag Kaffee.","أنا أحب القهوة."],
-["nehmen","-","يأخذ","نيمِن","فعل","Common Verbs","Ich nehme den Bus.","أنا آخذ الأتوبيس."],
-["planen","-","يُخطط","بلانن","فعل","Common Verbs","Ich plane die Reise.","أنا أُخطط للرحلة."],
-["probieren","-","يُجرب","بروبيرن","فعل","Common Verbs","Probier mal!","جرب!"],
-["recherchieren","-","يبحث","ريشيرشيرن","فعل","Common Verbs","Ich recherchiere im Internet.","أبحث في الإنترنت."],
-["schälen","-","يُقشر","شيلن","فعل","Common Verbs","Ich schäle den Apfel.","أنا أُقشر التفاحة."],
-["schlafen","-","ينام","شلافن","فعل","Common Verbs","Er schläft gut.","هو ينام جيدًا."],
-["schmecken","-","يستطعم / طعمه","شمِكن","فعل","Common Verbs","Fleisch schmeckt sehr gut.","اللحم طعمه جيد جدًا."],
-["schneiden","-","يقطع","شنايدن","فعل","Common Verbs","Ich schneide das Brot.","أنا أقطع الخبز."],
-["stimmen","-","يصِح","شتمن","فعل","Common Verbs","Das stimmt.","هذا صحيح."],
-["trinken","-","يشرب","ترينكن","فعل","Common Verbs","Ich trinke Wasser.","أنا أشرب الماء."],
-["verbinden","-","يربط / يوصل","فيربندن","فعل","Common Verbs","Ich verbinde dich.","أنا أصلك بالهاتف."],
-["waschen","-","يغسل","فاشن","فعل","Common Verbs","Ich wasche die Äpfel.","أنا أغسل التفاح."],
-["wechseln","-","يُبدّل / يفك فلوس","فِكسلن","فعل","Common Verbs","Ich wechsle Geld.","أنا أفك نقودًا."],
-["zubereiten","-","يُجهز (الطعام)","تسو بِرايتن","فعل","Common Verbs","Ich bereite das Essen zu.","أنا أُجهز الطعام."],
-["werden","-","يُصبح","فيردن","فعل","Common Verbs","Er wird mein Mann.","هو سيُصبح زوجي."],
-["bleiben","-","يبقى","بلايبن","فعل","Common Verbs","Sie bleibt meine Freundin.","هي ستبقى صديقتي."],
-["Fleisch","das","اللحم","فلايش","اسم","Food"],
-["Obst","das","الفاكهة","أوبست","اسم","Food"],
-["Gemüse","das","الخضروات","جِموزه","اسم","Food"],
-["Abendessen","das","طعام العشاء","آبنت إسن","اسم","Food"],
-["Brot","das","الخبز","بروت","اسم","Food"],
-["Brötchen","das","الخبز الصغير","بروتشن","اسم","Food"],
-["Dessert","das","التحلية","ديسير","اسم","Food"],
-["Ei","das","البيضة","آي","اسم","Food"],
-["Essen","das","الأكل","إسن","اسم","Food"],
-["Fett","das","الدهون","فت","اسم","Food"],
-["Fischgericht","das","وجبة السمك","فِش جِريشت","اسم","Food"],
-["Frühstück","das","الإفطار","فرو شتوك","اسم","Food"],
-["Gericht","das","الوجبة","جِريشت","اسم","Food"],
-["Geschäft","das","المحل / التجارة","جِشيفت","اسم","Shopping"],
-["Getränk","das","المشروب","جِترينك","اسم","Drinks"],
-["Hähnchen","das","الدجاجة المشوية","هينشن","اسم","Food"],
-["Huhn","das","الفراخ","هون","اسم","Food"],
-["Lebensmittel","das","المواد الغذائية","ليبنس متل","اسم","Food"],
-["Maß","das","المقدار / المكيال","ماس","اسم","General"],
-["Mittagessen","das","الغداء","مِتاج إسن","اسم","Food"],
-["Müsli","das","الموسلي","موسلي","اسم","Food"],
-["Paar","das","الزوج","بار","اسم","General"],
-["Salz","das","الملح","زالتس","اسم","Food"],
-["Stück","das","القطعة","شتوك","اسم","General"],
-["Sushi","das","السوشي","سوشي","اسم","Food"],
-["Team","das","الفريق","تيم","اسم","General"],
-["Zucker","der","السكر","تسُوكر","اسم","Food"],
-["Joghurt","der","الزبادي","يوجورت","اسم","Food"],
-["Keks","der","البسكويت","كيكس","اسم","Food"],
-["Hahn","der","الديك","هان","اسم","Animals"],
-["Apfel","der","التفاحة","أبفل","اسم","Food"],
-["Becher","der","الكوب","بِشر","اسم","Home"],
-["Cent","der","السنت","سِنت","اسم","Shopping"],
-["Champignon","der","فطر عيش الغراب","شامبنيون","اسم","Food"],
-["Chef","der","الرئيس","شِف","اسم","Work"],
-["Döner","der","الشاورما التركية","دونر","اسم","Food"],
-["Einkauf","der","التسوق","آين كاوف","اسم","Shopping"],
-["Einkaufswagen","der","عربة التسوق","آين كاوفس فاجن","اسم","Shopping"],
-["Einkaufszettel","der","قائمة المشتريات","آين كاوفس تسيتل","اسم","Shopping"],
-["Kassenzettel","der","فاتورة الشراء","كاسن تسيتل","اسم","Shopping"],
-["Emmentaler","der","الجبن السويسري","إمنتالر","اسم","Food"],
-["Essig","der","الخل","إسِش","اسم","Food"],
-["Fisch","der","السمك","فِش","اسم","Food"],
-["Kaffee","der","القهوة","كافيه","اسم","Drinks"],
-["Käse","der","الجبنة","كيزه","اسم","Food"],
-["Kuchen","der","الكيكة","كوخن","اسم","Food"],
-["Mittag","der","الظهر","مِتاج","اسم","Time"],
-["Orangensaft","der","عصير البرتقال","أورانجن زافت","اسم","Drinks"],
-["Pfeffer","der","الفلفل","بفِفر","اسم","Food"],
-["Preis","der","السعر","برايس","اسم","Shopping"],
-["Reis","der","الأرز","رايس","اسم","Food"],
-["Saft","der","العصير","زافت","اسم","Drinks"],
-["Salat","der","السلطة","زالات","اسم","Food"],
-["Schinken","der","لحم الخنزير","شِنكن","اسم","Food"],
-["Spaß","der","المتعة","شباس","اسم","General"],
-["Supermarkt","der","السوبر ماركت","زوپر ماركت","اسم","Shopping"],
-["Tee","der","الشاي","تيه","اسم","Drinks"],
-["Altstadt","die","المدينة القديمة","آلت شتات","اسم","Travel"],
-["Arbeit","die","العمل","أربايت","اسم","Work"],
-["Arbeitszeit","die","وقت العمل","أربايتس تسايت","اسم","Work"],
-["Assoziation","die","ارتباط الأفكار","أسوتسياتسيون","اسم","School"],
-["Bäckerei","die","المخبز","بِكراي","اسم","Shopping"],
-["Banane","die","الموزة","بانانه","اسم","Food"],
-["Birne","die","الكمثرى","بيرنه","اسم","Food"],
-["Butter","die","الزبدة","بوتر","اسم","Food"],
-["Dose","die","العلبة / الكانز","دوزه","اسم","Food"],
-["Einladung","die","الدعوة","آين لادونج","اسم","General"],
-["Grillparty","die","حفلة الشواء","جريل بارتي","اسم","Food"],
-["Gurke","die","الخيار","جوركه","اسم","Food"],
-["Henne","die","الدجاجة","هِنه","اسم","Animals"],
-["Kantine","die","الكانتين","كانتينه","اسم","Food"],
-["Kartoffel","die","البطاطس","كارتوفل","اسم","Food"],
-["Limonade","die","عصير الليمون","ليموناده","اسم","Drinks"],
-["Mahlzeit","die","الوجبة","مال تسايت","اسم","Food"],
-["Marmelade","die","المربى","مارميلاده","اسم","Food"],
-["Methode","die","الطريقة","ميتوده","اسم","School"],
-["Metzgerei","die","محل الجزارة","ميتسجِراي","اسم","Shopping"],
-["Milch","die","اللبن","مِلش","اسم","Drinks"],
-["Mindmap","die","الخارطة الذهنية","مايند ماب","اسم","School"],
-["Muttersprache","die","اللغة الأم","موتر شبراخه","اسم","Languages"],
-["Nachricht","die","الخبر / الرسالة","ناخريشت","اسم","General"],
-["Olive","die","الزيتون","أوليفه","اسم","Food"],
-["Packung","die","العبوة","باكونج","اسم","Shopping"],
-["Pizza","die","البيتزا","بيتزا","اسم","Food"],
-["Pommes frites","die","البطاطس المقلية","بوم فريت","اسم","Food","Die Pommes frites sind lecker.","البطاطس المقلية لذيذة."],
-["Sahne","die","القشطة","زانه","اسم","Food"],
-["Schokolade","die","الشيكولاتة","شوكولاده","اسم","Food"],
-["Suppe","die","الشوربة","زوبه","اسم","Food"],
-["Tomate","die","الطماطم","توماته","اسم","Food"],
-["Tüte","die","الكيس","توته","اسم","Shopping"],
-["Uhr","die","الساعة (آلة)","أور","اسم","Time"],
-["Verpackung","die","التغليف","فيرباكونج","اسم","Shopping"],
-["Vorliebe","die","الميل / المُفضل","فورليبه","اسم","General"],
-["Wortgruppe","die","كلمات مترابطة","فورت جروبه","اسم","School"],
-["Wurst","die","السجق","فورست","اسم","Food"],
-["Zeit","die","الوقت","تسايت","اسم","Time"],
-["Zwiebel","die","البصل","تسفيبل","اسم","Food"],
-["Cola","die","الكولا","كولا","اسم","Drinks"],
-["abends","-","كل مساء","آبنتس","مفردات","Time","Abends lerne ich.","كل مساء أتعلم."],
-["alles","-","كل شيء","ألس","مفردات","General","Ist das alles?","هل هذا كل شيء؟"],
-["als","-","كـ","آلس","أداة","General","Als Lehrer.","كمعلم."],
-["asiatisch","-","آسيوي","أزياتِش","صفة","Adjectives"],
-["bis später","-","إلى اللقاء","بس شبيتر","مفردات","General","Bis später!","إلى اللقاء!"],
-["dort","-","هناك","دورت","مفردات","General","Dort ist der Markt.","هناك السوق."],
-["echt","-","حقيقي","إشت","صفة","Adjectives"],
-["etwas","-","شيئًا ما","إتفاس","مفردات","General","Sonst noch etwas?","هل ترغب في شيء آخر؟"],
-["fertig","-","مُنتهٍ","فيرتِش","صفة","Adjectives"],
-["frisch","-","طازج","فريش","صفة","Adjectives"],
-["gerne","-","بكل سرور","جيرنه","مفردات","General","Sehr gerne!","بكل سرور!"],
-["gesund","-","صحي","جِزونت","صفة","Adjectives"],
-["gleich","-","حالًا","جلايش","مفردات","Time","Ich komme gleich.","سآتي حالًا."],
-["gleichfalls","-","بالمثل","جلايش فالس","مفردات","General","Danke, gleichfalls!","شكرًا، وبالمثل!"],
-["guten Appetit","-","بالهناء والشفاء","جوتن أبيتيت","مفردات","Food","Guten Appetit!","بالهناء والشفاء!"],
-["halb","-","نصف","هالب","مفردات","Time","Es ist halb vier.","الساعة الثالثة والنصف."],
-["klein","-","صغير","كلاين","صفة","Adjectives"],
-["kreativ","-","مبدع","كرياتيف","صفة","Adjectives"],
-["länger","-","أطول","لينجر","صفة","Adjectives"],
-["lecker","-","لذيذ","لِكر","صفة","Adjectives"],
-["manchmal","-","أحيانًا","مانشمال","مفردات","Time","Manchmal koche ich.","أحيانًا أطبخ."],
-["mehr","-","أكثر","مير","مفردات","General","Noch mehr?","المزيد؟"],
-["natürlich","-","طبعًا","ناتورلِش","مفردات","General","Natürlich!","طبعًا!"],
-["nett","-","لطيف","نت","صفة","Adjectives"],
-["nichts","-","لا شيء","نيشتس","مفردات","General","Nichts!","لا شيء!"],
-["normalerweise","-","في العادة","نورمالر فايزه","مفردات","Time","Normalerweise frühstücke ich.","في العادة أفطر."],
-["nur","-","فقط","نور","مفردات","General","Nur das.","فقط هذا."],
-["prost","-","في صحتك","بروست","مفردات","Food","Prost!","في صحتك!"],
-["rund um","-","حول","روند أوم","أداة","General","Alles rund um Mode.","كل شيء حول الموضة."],
-["satt","-","شبعان","زات","صفة","Adjectives"],
-["seit","-","منذ","زايت","أداة","Time","Seit Montag.","منذ الاثنين."],
-["sonst","-","وإلا","زونست","مفردات","General","Sonst nichts, danke.","لا شيء آخر، شكرًا."],
-["stressig","-","مجهد","شترِسِش","صفة","Adjectives"],
-["süß","-","حلو","زوس","صفة","Adjectives"],
-["teuer","-","غالٍ","توير","صفة","Adjectives"],
-["thematisch","-","حسب الموضوع","تيماتِش","صفة","School"],
-["unregelmäßig","-","غير منتظم","أون ريجل ميسِش","صفة","Adjectives"],
-["vielleicht","-","ربما","فِلايشت","مفردات","General","Vielleicht morgen.","ربما غدًا."],
-["wach","-","مستيقظ","فاخ","صفة","Adjectives"],
-["wenig","-","قليل","فينِش","مفردات","General","Wenig Zeit.","وقت قليل."],
-["wichtig","-","مهم","فِشتِش","صفة","Adjectives"],
-["wie viel","-","كم (للكمية)","في فيل","مفردات","General","Wie viel kostet das?","كم سعر هذا؟"],
-["wie viele","-","كم (للعدد)","في فيله","مفردات","General","Wie viele Äpfel?","كم تفاحة؟"],
-["zurück","-","إلى الخلف","تسو روك","مفردات","General","Zurück, bitte!","ارجع من فضلك!"],
-["zusammen","-","معًا","تسوزامن","مفردات","General","Wir lernen zusammen.","نتعلم معًا."]
+["beantworten","-","يُجيب على","بيأنتفورتن","فعل","Common Verbs","Ich beantworte deine Frage.","أنا أُجيب على سؤالك.","","kk4w539"],
+["brauchen","-","يحتاج إلى","براوخن","فعل","Common Verbs","Ich brauche eine Tüte.","أنا أحتاج كيسًا.","","kk4w540"],
+["drankommen","-","يأتي عليه الدور","دران كومن","فعل","Common Verbs","Jetzt kommst du dran.","الآن دورك.","","kk4w541"],
+["einfallen","-","يخطر بباله","آين فالن","فعل","Common Verbs","Mir fällt nichts ein.","لا يخطر ببالي شيء.","","kk4w542"],
+["einkaufen","-","يتسوق","آين كاوفن","فعل","Common Verbs","Ich kaufe gern ein.","أنا أحب التسوق.","","kk4w543"],
+["erzählen","-","يحكي","إرتسيلن","فعل","Common Verbs","Er erzählt eine Geschichte.","هو يحكي قصة.","","kk4w544"],
+["essen","-","يأكل","إسن","فعل","Common Verbs","Ich esse einen Apfel.","أنا آكل تفاحة.","","kk4w545"],
+["finden","-","يجد / يرى","فِندن","فعل","Common Verbs","Ich finde das gut.","أنا أرى هذا جيدًا.","","kbk4-001"],
+["frühstücken","-","يفطر","فرو شتوكن","فعل","Common Verbs","Ich frühstücke um 6 Uhr.","أنا أفطر السادسة.","","kk4w546"],
+["führen","-","يُجري / يقود","فورن","فعل","Common Verbs","Wir führen ein Gespräch.","نحن نُجري محادثة.","","kk4w547"],
+["grillen","-","يشوي","جرِلن","فعل","Common Verbs","Wir grillen heute.","نحن نشوي اليوم.","","kk4w548"],
+["helfen","-","يُساعد","هِلفن","فعل","Common Verbs","Er hilft mir.","هو يُساعدني.","","kk4w549"],
+["kaufen","-","يشتري","كاوفن","فعل","Common Verbs","Ich kaufe Brot.","أنا أشتري خبزًا.","","kk4w550"],
+["kosten","-","يتكلف / ما سعره؟","كوستن","فعل","Common Verbs","Was kostet das?","ما سعر هذا؟","","kk4w551"],
+["machen","-","يفعل / يصنع","ماخن","فعل","Common Verbs","Ich mache Hausaufgaben.","أنا أعمل الواجب المنزلي.","","kbk4-002"],
+["möchten","-","يريد","موشتن","فعل","Common Verbs","Was möchten Sie?","ماذا تريد؟","","kk4w552"],
+["mögen","-","يحب","موجن","فعل","Common Verbs","Ich mag Kaffee.","أنا أحب القهوة.","","kk4w553"],
+["nehmen","-","يأخذ","نيمِن","فعل","Common Verbs","Ich nehme den Bus.","أنا آخذ الأتوبيس.","","kk4w554"],
+["planen","-","يُخطط","بلانن","فعل","Common Verbs","Ich plane die Reise.","أنا أُخطط للرحلة.","","kk4w555"],
+["probieren","-","يُجرب","بروبيرن","فعل","Common Verbs","Probier mal!","جرب!","","kk4w556"],
+["recherchieren","-","يبحث","ريشيرشيرن","فعل","Common Verbs","Ich recherchiere im Internet.","أبحث في الإنترنت.","","kk4w557"],
+["schälen","-","يُقشر","شيلن","فعل","Common Verbs","Ich schäle den Apfel.","أنا أُقشر التفاحة.","","kk4w558"],
+["schlafen","-","ينام","شلافن","فعل","Common Verbs","Er schläft gut.","هو ينام جيدًا.","","kk4w559"],
+["schmecken","-","يستطعم / طعمه","شمِكن","فعل","Common Verbs","Fleisch schmeckt sehr gut.","اللحم طعمه جيد جدًا.","","kk4w560"],
+["schneiden","-","يقطع","شنايدن","فعل","Common Verbs","Ich schneide das Brot.","أنا أقطع الخبز.","","kk4w561"],
+["stimmen","-","يصِح","شتمن","فعل","Common Verbs","Das stimmt.","هذا صحيح.","","kk4w562"],
+["trinken","-","يشرب","ترينكن","فعل","Common Verbs","Ich trinke Wasser.","أنا أشرب الماء.","","kk4w563"],
+["verbinden","-","يربط / يوصل","فيربندن","فعل","Common Verbs","Ich verbinde dich.","أنا أصلك بالهاتف.","","kk4w564"],
+["waschen","-","يغسل","فاشن","فعل","Common Verbs","Ich wasche die Äpfel.","أنا أغسل التفاح.","","kk4w565"],
+["wechseln","-","يُبدّل / يفك فلوس","فِكسلن","فعل","Common Verbs","Ich wechsle Geld.","أنا أفك نقودًا.","","kk4w566"],
+["zubereiten","-","يُجهز (الطعام)","تسو بِرايتن","فعل","Common Verbs","Ich bereite das Essen zu.","أنا أُجهز الطعام.","","kk4w567"],
+["Fleisch","das","اللحم","فلايش","اسم","Food","","","Fleisch","kk4w570"],
+["Obst","das","الفاكهة","أوبست","اسم","Food","","","Obst","kk4w571"],
+["Gemüse","das","الخضروات","جِموزه","اسم","Food","","","Gemüse","kk4w572"],
+["Abendessen","das","طعام العشاء","آبنت إسن","اسم","Food","","","Abendessen","kk4w573"],
+["Brot","das","الخبز","بروت","اسم","Food","","","Brote","kk4w574"],
+["Brötchen","das","الخبز الصغير","بروتشن","اسم","Food","","","Brötchen","kk4w575"],
+["Dessert","das","التحلية","ديسير","اسم","Food","","","Desserts","kk4w576"],
+["Ei","das","البيضة","آي","اسم","Food","","","Eier","kk4w577"],
+["Essen","das","الأكل","إسن","اسم","Food","","","Essen","kk4w578"],
+["Fett","das","الدهون","فت","اسم","Food","","","Fette","kk4w579"],
+["Fischgericht","das","وجبة السمك","فِش جِريشت","اسم","Food","","","Fischgerichte","kk4w580"],
+["Frühstück","das","الإفطار","فرو شتوك","اسم","Food","","","Frühstücke","kk4w581"],
+["Gericht","das","الوجبة","جِريشت","اسم","Food","","","Gerichte","kk4w582"],
+["Geschäft","das","المحل / التجارة","جِشيفت","اسم","Shopping","","","Geschäfte","kk4w583"],
+["Getränk","das","المشروب","جِترينك","اسم","Drinks","","","Getränke","kk4w584"],
+["Hähnchen","das","الدجاجة المشوية","هينشن","اسم","Food","","","Hähnchen","kk4w585"],
+["Huhn","das","الفراخ","هون","اسم","Food","","","Hühner","kk4w586"],
+["Lebensmittel","das","المواد الغذائية","ليبنس متل","اسم","Food","","","Lebensmittel","kk4w587"],
+["Maß","das","المقدار / المكيال","ماس","اسم","General","","","Maße","kk4w588"],
+["Mittagessen","das","الغداء","مِتاج إسن","اسم","Food","","","Mittagessen","kk4w589"],
+["Müsli","das","الموسلي","موسلي","اسم","Food","","","Müslis","kk4w590"],
+["Öl","das","الزيت","أول","اسم","Food","","","Öle","kk0w27"],
+["Paar","das","الزوج","بار","اسم","General","","","Paare","kk4w591"],
+["Salz","das","الملح","زالتس","اسم","Food","","","Salze","kk4w592"],
+["Stück","das","القطعة","شتوك","اسم","General","","","Stücke","kk4w593"],
+["Sushi","das","السوشي","سوشي","اسم","Food","","","Sushis","kk4w594"],
+["Team","das","الفريق","تيم","اسم","General","","","Teams","kk4w595"],
+["Thema","das","الموضوع","تيما","اسم","School","","","Themen","kk0w14"],
+["Apfel","der","تفاحة","أبفل","اسم","Food","","","Äpfel","kk0w19"],
+["Becher","der","الكوب","بِشر","اسم","Home","","","Becher","kk4w600"],
+["Cent","der","السنت","سِنت","اسم","Shopping","","","Cents","kk4w601"],
+["Champignon","der","فطر عيش الغراب","شامبنيون","اسم","Food","","","Champignons","kk4w602"],
+["Chef","der","الرئيس","شِف","اسم","Work","","","Chefs","kk4w603"],
+["Döner","der","الشاورما التركية","دونر","اسم","Food","","","Döner","kk4w604"],
+["Einkauf","der","التسوق","آين كاوف","اسم","Shopping","","","Einkäufe","kk4w605"],
+["Einkaufswagen","der","عربة التسوق","آين كاوفس فاجن","اسم","Shopping","","","Einkaufswagen","kk4w606"],
+["Einkaufszettel","der","قائمة المشتريات","آين كاوفس تسيتل","اسم","Shopping","","","Einkaufszettel","kk4w607"],
+["Kassenzettel","der","فاتورة الشراء","كاسن تسيتل","اسم","Shopping","","","Kassenzettel","kk4w608"],
+["Emmentaler","der","الجبن السويسري","إمنتالر","اسم","Food","","","Emmentaler","kk4w609"],
+["Essig","der","الخل","إسِش","اسم","Food","","","Essige","kk4w610"],
+["Fisch","der","السمك","فِش","اسم","Food","","","Fische","kk4w611"],
+["Kaffee","der","القهوة","كافيه","اسم","Drinks","","","Kaffees","kk4w612"],
+["Käse","der","الجبنة","كيزه","اسم","Food","","","Käse","kk4w613"],
+["Kuchen","der","الكيكة","كوخن","اسم","Food","","","Kuchen","kk4w614"],
+["Mittag","der","الظهر","مِتاج","اسم","Time","","","Mittage","kk4w615"],
+["Morgen","der","الصباح","مورجن","اسم","Time","","","Morgen","kk0w28"],
+["Orangensaft","der","عصير البرتقال","أورانجن زافت","اسم","Drinks","","","Orangensäfte","kk4w616"],
+["Pfeffer","der","الفلفل","بفِفر","اسم","Food","","","","kk4w617"],
+["Preis","der","السعر","برايس","اسم","Shopping","","","Preise","kk4w618"],
+["Reis","der","الأرز","رايس","اسم","Food","","","Reis","kk4w619"],
+["Saft","der","العصير","زافت","اسم","Drinks","","","Säfte","kk4w620"],
+["Salat","der","السلطة","زالات","اسم","Food","","","Salate","kk4w621"],
+["Schinken","der","لحم الخنزير","شِنكن","اسم","Food","","","Schinken","kk4w622"],
+["Spaß","der","المتعة","شباس","اسم","General","","","Spaß","kk4w623"],
+["Supermarkt","der","السوبر ماركت","زوپر ماركت","اسم","Shopping","","","Supermärkte","kk4w624"],
+["Tee","der","الشاي","تيه","اسم","Drinks","","","Tees","kk4w625"],
+["Hahn","der","الديك","هان","اسم","Animals","","","Hähne","kk4w599"],
+["Henne","die","الدجاجة","هِنه","اسم","Animals","","","Hennen","kk4w638"],
+["Zucker","der","السكر","تسُوكر","اسم","Food","","","Zucker","kk4w596"],
+["Joghurt","der","زبادي","يوجورت","اسم","Food","","","Joghurts","kk4w597"],
+["Joghurt","das","زبادي","","اسم","Food","","","Joghurts","kbk4-003"],
+["Keks","der","بسكويت","كيكس","اسم","Food","","","Kekse","kk4w598"],
+["Keks","das","بسكويت","","اسم","Food","","","Kekse","kbk4-004"],
+["Altstadt","die","المدينة القديمة","آلت شتات","اسم","Travel","","","Altstädte","kk4w626"],
+["Arbeit","die","العمل","أربايت","اسم","Work","","","Arbeiten","kk4w627"],
+["Arbeitszeit","die","وقت العمل","أربايتس تسايت","اسم","Work","","","Arbeitszeiten","kk4w628"],
+["Assoziation","die","ارتباط الأفكار","أسوتسياتسيون","اسم","School","","","Assoziationen","kk4w629"],
+["Bäckerei","die","المخبز","بِكراي","اسم","Shopping","","","Bäckereien","kk4w630"],
+["Banane","die","الموزة","بانانه","اسم","Food","","","Bananen","kk4w631"],
+["Birne","die","الكمثرى","بيرنه","اسم","Food","","","Birnen","kk4w632"],
+["Butter","die","الزبدة","بوتر","اسم","Food","","","Butter","kk4w633"],
+["Dose","die","العلبة / الكانز","دوزه","اسم","Food","","","Dosen","kk4w634"],
+["Einladung","die","الدعوة","آين لادونج","اسم","General","","","Einladungen","kk4w635"],
+["Grillparty","die","حفلة الشواء","جريل بارتي","اسم","Food","","","Grillpartys","kk4w636"],
+["Gurke","die","الخيار","جوركه","اسم","Food","","","Gurken","kk4w637"],
+["Kantine","die","الكانتين","كانتينه","اسم","Food","","","Kantinen","kk4w639"],
+["Kartoffel","die","البطاطس","كارتوفل","اسم","Food","","","Kartoffeln","kk4w640"],
+["Limonade","die","عصير الليمون","ليموناده","اسم","Drinks","","","Limonaden","kk4w641"],
+["Mahlzeit","die","الوجبة","مال تسايت","اسم","Food","","","Mahlzeiten","kk4w642"],
+["Marmelade","die","المربى","مارميلاده","اسم","Food","","","Marmeladen","kk4w643"],
+["Methode","die","الطريقة","ميتوده","اسم","School","","","Methoden","kk4w644"],
+["Metzgerei","die","محل الجزارة","ميتسجِراي","اسم","Shopping","","","Metzgereien","kk4w645"],
+["Milch","die","اللبن","مِلش","اسم","Drinks","","","Milch","kk4w646"],
+["Mindmap","die","الخارطة الذهنية","مايند ماب","اسم","School","","","Mindmaps","kk4w647"],
+["Muttersprache","die","اللغة الأم","موتر شبراخه","اسم","Languages","","","Muttersprachen","kk4w648"],
+["Nachricht","die","الخبر / الرسالة","ناخريشت","اسم","General","","","Nachrichten","kk4w649"],
+["Olive","die","الزيتون","أوليفه","اسم","Food","","","Oliven","kk4w650"],
+["Packung","die","العبوة","باكونج","اسم","Shopping","","","Packungen","kk4w651"],
+["Pizza","die","البيتزا","بيتزا","اسم","Food","","","Pizzen","kk4w652"],
+["Pommes frites","die","البطاطس المقلية","بوم فريت","اسم","Food","Die Pommes frites sind lecker.","البطاطس المقلية لذيذة.","Pommes frites","kk4w653"],
+["Sahne","die","القشطة","زانه","اسم","Food","","","Sahne","kk4w654"],
+["Schokolade","die","الشيكولاتة","شوكولاده","اسم","Food","","","Schokoladen","kk4w655"],
+["Suppe","die","الشوربة","زوبه","اسم","Food","","","Suppen","kk4w656"],
+["Tomate","die","طماطم","توماته","اسم","Food","","","Tomaten","kk0w21"],
+["Tüte","die","الكيس","توته","اسم","Shopping","","","Tüten","kk4w657"],
+["Uhr","die","الساعة (آلة)","أور","اسم","Time","","","Uhren","kk4w658"],
+["Stunde","die","ساعة (٦٠ ق)","شتونده","اسم","Time","","","Stunden","kbk4-005"],
+["Verpackung","die","التغليف","فيرباكونج","اسم","Shopping","","","Verpackungen","kk4w659"],
+["Vorliebe","die","الميل / المُفضل","فورليبه","اسم","General","","","Vorlieben","kk4w660"],
+["Wortgruppe","die","كلمات مترابطة","فورت جروبه","اسم","School","","","Wortgruppen","kk4w661"],
+["Wurst","die","السجق","فورست","اسم","Food","","","Würste","kk4w662"],
+["Zeit","die","الوقت","تسايت","اسم","Time","","","Zeiten","kk4w663"],
+["Zwiebel","die","البصل","تسفيبل","اسم","Food","","","Zwiebeln","kk4w664"],
+["Cola","die","الكولا","كولا","اسم","Drinks","","","Colas","kk4w665"],
+["Cola","das","الكولا","","اسم","Drinks","","","Colas","kbk4-006"],
+["abends","-","كل مساء","آبنتس","مفردات","Time","Abends lerne ich.","كل مساء أتعلم.","","kk4w666"],
+["allein","-","وحيد","ألاين","صفة","Adjectives","Ich bin allein.","أنا وحيد.","","kk0w29"],
+["alles","-","كل شيء","ألس","مفردات","General","Ist das alles?","هل هذا كل شيء؟","","kk4w667"],
+["als","-","كـ","آلس","أداة","General","Als Lehrer.","كمعلم.","","kk4w668"],
+["asiatisch","-","آسيوي","أزياتِش","صفة","Adjectives","","","","kk4w669"],
+["bis später","-","إلى اللقاء","بس شبيتر","مفردات","General","Bis später!","إلى اللقاء!","","kk4w670"],
+["dort","-","هناك","دورت","مفردات","General","Dort ist der Markt.","هناك السوق.","","kk4w671"],
+["echt","-","حقيقي","إشت","صفة","Adjectives","","","","kk4w672"],
+["etwas","-","شيئًا ما","إتفاس","مفردات","General","Sonst noch etwas?","هل ترغب في شيء آخر؟","","kk4w673"],
+["fertig","-","مُنتهٍ","فيرتِش","صفة","Adjectives","","","","kk4w674"],
+["frisch","-","طازج","فريش","صفة","Adjectives","","","","kk4w675"],
+["gerne","-","بكل سرور","جيرنه","مفردات","General","Sehr gerne!","بكل سرور!","","kk4w676"],
+["gesund","-","صحي","جِزونت","صفة","Adjectives","","","","kk4w677"],
+["gleich","-","حالًا","جلايش","مفردات","Time","Ich komme gleich.","سآتي حالًا.","","kk4w678"],
+["gleichfalls","-","بالمثل","جلايش فالس","مفردات","General","Danke, gleichfalls!","شكرًا، وبالمثل!","","kk4w679"],
+["guten Appetit!","-","بالهناء والشفاء","","مفردات","Food","","","","kbk4-007"],
+["halb","-","نصف","هالب","مفردات","Time","Es ist halb vier.","الساعة الثالثة والنصف.","","kk4w681"],
+["klein","-","صغير","كلاين","صفة","Adjectives","","","","kk4w682"],
+["kreativ","-","مبدع","كرياتيف","صفة","Adjectives","","","","kk4w683"],
+["länger","-","أطول","لينجر","صفة","Adjectives","","","","kk4w684"],
+["lecker","-","لذيذ","لِكر","صفة","Adjectives","","","","kk4w685"],
+["manchmal","-","أحيانًا","مانشمال","مفردات","Time","Manchmal koche ich.","أحيانًا أطبخ.","","kk4w686"],
+["mehr","-","أكثر","مير","مفردات","General","Noch mehr?","المزيد؟","","kk4w687"],
+["natürlich","-","طبعًا","ناتورلِش","مفردات","General","Natürlich!","طبعًا!","","kk4w688"],
+["nett","-","لطيف","نت","صفة","Adjectives","","","","kk4w689"],
+["nichts","-","لا شيء","نيشتس","مفردات","General","Nichts!","لا شيء!","","kk4w690"],
+["normalerweise","-","في العادة","نورمالر فايزه","مفردات","Time","Normalerweise frühstücke ich.","في العادة أفطر.","","kk4w691"],
+["nur","-","فقط","نور","مفردات","General","Nur das.","فقط هذا.","","kk4w692"],
+["prost","-","في صحتك","بروست","مفردات","Food","Prost!","في صحتك!","","kk4w693"],
+["rund um","-","حول","روند أوم","مفردات","General","Alles rund um Mode.","كل شيء حول الموضة.","","kk4w694"],
+["satt","-","شبعان","زات","صفة","Adjectives","","","","kk4w695"],
+["seit","-","منذ","زايت","أداة","Time","Seit Montag.","منذ الاثنين.","","kk4w696"],
+["sonst","-","وإلا","زونست","مفردات","General","Sonst nichts, danke.","لا شيء آخر، شكرًا.","","kk4w697"],
+["stressig","-","مجهد","شترِسِش","صفة","Adjectives","","","","kk4w698"],
+["süß","-","حلو","زوس","صفة","Adjectives","","","","kk4w699"],
+["teuer","-","غالٍ","توير","صفة","Adjectives","","","","kk4w700"],
+["thematisch","-","حسب الموضوع","تيماتِش","صفة","School","","","","kk4w701"],
+["unregelmäßig","-","غير منتظم","أون ريجل ميسِش","صفة","Adjectives","","","","kk4w702"],
+["vielleicht","-","ربما","فِلايشت","مفردات","General","Vielleicht morgen.","ربما غدًا.","","kk4w703"],
+["wach","-","مستيقظ","فاخ","صفة","Adjectives","","","","kk4w704"],
+["wenig","-","قليل","فينِش","مفردات","General","Wenig Zeit.","وقت قليل.","","kk4w705"],
+["wichtig","-","مهم","فِشتِش","صفة","Adjectives","","","","kk4w706"],
+["wie viel","-","كم (للكمية)","في فيل","مفردات","General","Wie viel kostet das?","كم سعر هذا؟","","kk4w707"],
+["wie viele","-","كم (للعدد)","في فيله","مفردات","General","Wie viele Äpfel?","كم تفاحة؟","","kk4w708"],
+["zurück","-","إلى الخلف","تسو روك","مفردات","General","Zurück, bitte!","ارجع من فضلك!","","kk4w709"],
+["zusammen","-","معًا","تسوزامن","مفردات","General","Wir lernen zusammen.","نتعلم معًا.","","kk4w710"]
 ];
 
 const RAW_K5 = [
-["können","-","يستطيع أن","كونن","فعل","Common Verbs","Ich kann Deutsch sprechen.","أنا أستطيع التحدث بالألمانية."],
-["müssen","-","يجب أن","موسن","فعل","Common Verbs","Ich muss lernen.","يجب أن أتعلم."],
-["wollen","-","يريد أن","فولن","فعل","Common Verbs","Ich will einen Termin.","أنا أريد موعدًا."],
-["frühstücken","-","يفطر","فرو شتوكن","فعل","Common Verbs","Wir frühstücken zusammen.","نفطر معًا."],
-["duschen","-","يستحم","دوشن","فعل","Common Verbs","Ich dusche morgens.","أنا أستحم صباحًا."],
-["beschreiben","-","يصف","بِشرايبن","فعل","Common Verbs","Er beschreibt die Stadt.","هو يصف المدينة."],
-["besuchen","-","يزور","بيزوخن","فعل","Common Verbs","Der Freund besucht ihn.","الصديق يزوره."],
-["bitten um","-","يطلب","بِتن أوم","فعل","Common Verbs","Ich bitte um Entschuldigung.","أنا أطلب المعذرة."],
-["bleiben","-","يبقى","بلايبن","فعل","Common Verbs","Ich bleibe heute zu Hause.","سأبقى في البيت اليوم."],
-["entschuldigen","-","يعتذر","إنتشولديجن","فعل","Common Verbs","Entschuldigen Sie bitte!","اعذرني من فضلك!"],
-["telefonieren","-","يتصل هاتفيًا","تيليفونيرن","فعل","Common Verbs","Ich telefoniere mit dir.","أنا أتصل بك."],
-["treffen","-","يُقابل","ترِفن","فعل","Common Verbs","Der Lehrer trifft den Schüler.","المعلم يُقابل التلميذ."],
-["tun","-","يفعل","تون","فعل","Common Verbs","Was kann ich für Sie tun?","ماذا يمكنني أن أفعل لك؟"],
-["überlegen","-","يُفكر","أوبر ليجن","فعل","Common Verbs","Ich überlege kurz.","أنا أفكر قليلًا."],
-["vereinbaren","-","يتفق على","فيرآينبارن","فعل","Common Verbs","Wir vereinbaren ein Treffen.","نتفق على لقاء."],
-["vorbereiten","-","يُحضّر","فور بِرايتن","فعل","Common Verbs","Ich bereite die Prüfung vor.","أنا أُحضّر للامتحان."],
-["ziehen","-","يسحب","تسيِن","فعل","Common Verbs","Ziehen Sie eine Karte!","اسحب كارتًا!"],
-["zu Mittag essen","-","يتغدى","تسو مِتاج إسن","فعل","Common Verbs","Wir essen zu Mittag.","نحن نتغدى."],
-["sitzen","-","يجلس","زِتسن","فعل","Common Verbs","Ich sitze hier.","أنا أجلس هنا."],
-["nummerieren","-","يُرقّم","نومريرن","فعل","Common Verbs","Ich nummeriere die Seiten.","أنا أُرقّم الصفحات."],
-["absagen","-","يُلغي","آب زاجن","فعل","Common Verbs","Ich sage den Termin ab.","أنا أُلغي الموعد."],
-["verschieben","-","يُؤجل الموعد","فيرشيبن","فعل","Common Verbs","Ich verschiebe den Termin.","أنا أُؤجل الموعد."],
-["ändern","-","يُغيّر","إندرن","فعل","Common Verbs","Ich ändere den Plan.","أنا أُغيّر الخطة."],
-["reagieren","-","يرد على","رياجيرن","فعل","Common Verbs","Sie reagiert freundlich.","هي ترد بلطف."],
-["Baby","das","الرضيع","بيبي","اسم","Family"],
-["Büro","das","المكتب","بوروه","اسم","Work"],
-["Gästebuch","das","دفتر الضيوف","جِسته بوخ","اسم","Home"],
-["Kind","das","الطفل","كِند","اسم","Family"],
-["Modalverb","das","فعل الكيفية","مودال فيرب","اسم","School"],
-["Problem","das","المشكلة","بروبلِم","اسم","General"],
-["Pronomen","das","الضمير","برونومن","اسم","School"],
-["Satzende","das","نهاية الجملة","زاتز إنده","اسم","School"],
-["Saxofon","das","الساكسفون","زاكسوفون","اسم","General"],
-["Spiel","das","اللعبة","شبيل","اسم","General"],
-["Telefongespräch","das","المحادثة الهاتفية","تيليفون جِشبريش","اسم","General"],
-["Training","das","التدريب","تريننج","اسم","General"],
-["Viertel","das","الربع / الحي","فيرتل","اسم","Time"],
-["Alltag","der","الحياة اليومية","آلتاج","اسم","General"],
-["Ball","der","الكرة","بال","اسم","General"],
-["Eintrag","der","التدوينة","آين تراج","اسم","School"],
-["Englisch-Test","der","اختبار الإنجليزية","إنجليش تست","اسم","School"],
-["Geburtstag","der","عيد الميلاد","جيبورتس تاج","اسم","Family"],
-["Geigenunterricht","der","درس الكمان","جايجن أونتر ريشت","اسم","School"],
-["Hamster","der","الهامستر","هامستر","اسم","Animals"],
-["Hund","der","الكلب","هوند","اسم","Animals"],
-["Junge","der","الصبي","يونجه","اسم","Family"],
-["Kalender","der","التقويم","كاليندر","اسم","Home"],
-["Kunde","der","العميل","كونده","اسم","Work"],
-["Mathe-Test","der","اختبار الرياضيات","ماته تست","اسم","School"],
-["Sonntagnachmittag","der","بعد ظهر الأحد","زونتاج ناخ متاج","اسم","Time"],
-["Sprachkurs","der","كورس اللغة","شبراخ كورس","اسم","School"],
-["Stapel","der","الكومة","شتابل","اسم","Home"],
-["Stress","der","التوتر","شترِس","اسم","General"],
-["Techniker","der","الفني","تِشنيكر","اسم","Work"],
-["Vater","der","الأب","فاتر","اسم","Family"],
-["Verwandte","der","القريب","فيرفانتر","اسم","Family"],
-["Großvater","der","الجد","جروس فاتر","اسم","Family"],
-["Opa","der","الجد","أوبا","اسم","Family"],
-["Sohn","der","الابن","زون","اسم","Family"],
-["Bruder","der","الأخ","برودر","اسم","Family"],
-["Enkel","der","الحفيد","إنكل","اسم","Family"],
-["Ehemann","der","الزوج","إيه مان","اسم","Family"],
-["Onkel","der","العم / الخال","أونكل","اسم","Family"],
-["Neffe","der","ابن الأخ","نِفه","اسم","Family"],
-["Cousin","der","ابن العم","كوزان","اسم","Family"],
-["Aussage","die","القول / الجملة","أوس زاجه","اسم","School"],
-["Bar","die","البار","بار","اسم","General"],
-["Besprechung","die","الاجتماع","بِشبرِشونج","اسم","Work"],
-["Bibliothek","die","المكتبة","بيبليوتيك","اسم","School"],
-["Familie","die","العائلة","فاميليا","اسم","Family"],
-["Fantasie","die","الخيال","فانتازي","اسم","General"],
-["Geige","die","الكمان","جايجه","اسم","School"],
-["halbe Stunde","die","نصف ساعة","هالبه شتونده","اسم","Time","Eine halbe Stunde.","نصف ساعة."],
-["Hausaufgabe","die","الواجب المنزلي","هاوس أوف جابه","اسم","School"],
-["Höflichkeit","die","التأدب","هوفلِشكايت","اسم","General"],
-["Homepage","die","الصفحة الرئيسية","هوم بيدج","اسم","School"],
-["Idee","die","الفكرة","إديه","اسم","General"],
-["Maus","die","الفأر","ماوس","اسم","Animals"],
-["Mensa","die","مطعم الجامعة","مِنزا","اسم","University"],
-["Minute","die","الدقيقة","مينوته","اسم","Time"],
-["Musikschule","die","مدرسة الموسيقى","موزيك شوله","اسم","School"],
-["Party","die","الحفلة","بارتي","اسم","General"],
-["Praxis","die","العيادة","براكسِس","اسم","General"],
-["Pünktlichkeit","die","الانضباط","بونكتلِشكايت","اسم","General"],
-["Regel","die","القاعدة","ريجل","اسم","School"],
-["Rollenkarte","die","بطاقة الدور","رولن كارته","اسم","School"],
-["Satzklammer","die","جزءا الفعل","زاتز كلامر","اسم","School"],
-["Sekunde","die","الثانية","زيكونده","اسم","Time"],
-["Sprachschule","die","مدرسة اللغة","شبراخ شوله","اسم","School"],
-["Großmutter","die","الجدة","جروس موتر","اسم","Family"],
-["Oma","die","الجدة","أوما","اسم","Family"],
-["Mutter","die","الأم","موتر","اسم","Family"],
-["Tochter","die","الابنة","توختر","اسم","Family"],
-["Schwester","die","الأخت","شفيستر","اسم","Family"],
-["Enkelin","die","الحفيدة","إنكِلِن","اسم","Family"],
-["Ehefrau","die","الزوجة","إيه فراو","اسم","Family"],
-["Tante","die","العمة / الخالة","تانته","اسم","Family"],
-["Nichte","die","ابنة الأخ","نِشته","اسم","Family"],
-["Cousine","die","بنت العم","كوزينه","اسم","Family"],
-["Eltern","die","الوالدان","إلترن","اسم","Family","Meine Eltern wohnen hier.","والداي يسكنان هنا."],
-["Großeltern","die","الجدان","جروس إلترن","اسم","Family","Meine Großeltern sind nett.","جداي لطيفان."],
-["Geschwister","die","الإخوة","جِشفيستر","اسم","Family","Haben Sie Geschwister?","هل لديك إخوة؟"],
-["Kinder","die","الأطفال","كِندر","اسم","Family","Die Kinder spielen.","الأطفال يلعبون."],
-["Enkelkinder","die","الأحفاد","إنكل كِندر","اسم","Family","Die Enkelkinder sind klein.","الأحفاد صغار."],
-["Verwandten","die","الأقرباء","فيرفانتن","اسم","Family","Die Verwandten kommen.","الأقرباء قادمون."],
-["Eheleute","die","الزوجان","إيه لويته","اسم","Family","Die Eheleute sind glücklich.","الزوجان سعيدان."],
-["Tageszeit","die","وقت اليوم","تاجس تسايت","اسم","Time"],
-["Tour","die","الرحلة","تور","اسم","Travel"],
-["Trompete","die","البوق","ترومبيته","اسم","General"],
-["Uhrzeit","die","وقت الساعة","أور تسايت","اسم","Time"],
-["Uni","die","الجامعة","أوني","اسم","University"],
-["Verspätung","die","التأخير","فيرشبيتونج","اسم","Time"],
-["Zeitangabe","die","ظرف الزمان","تسايت آنجابه","اسم","School"],
-["Zeitung","die","الصحيفة","تسايتونج","اسم","General"],
-["Mitternacht","die","منتصف الليل","مِتر ناخت","اسم","Time"],
-["Grüße","die","التحيات","جروسه","اسم","General","Liebe Grüße!","تحياتي القلبية!"],
-["ab","-","ابتداءً من","آب","أداة","General","Ab Montag.","ابتداءً من الاثنين."],
-["abwechselnd","-","بالتناوب","آب فِكسلنت","مفردات","General","Abwechselnd lesen.","نقرأ بالتناوب."],
-["cool","-","رائع","كول","صفة","Adjectives"],
-["dreimal","-","ثلاث مرات","دراي مال","مفردات","Time","Dreimal täglich.","ثلاث مرات يوميًا."],
-["falsch","-","خطأ","فالش","صفة","Adjectives"],
-["höflich","-","مؤدب","هوفلِش","صفة","Adjectives"],
-["unhöflich","-","غير مؤدب","أون هوفلِش","صفة","Adjectives"],
-["krank","-","مريض","كرانك","صفة","Adjectives"],
-["lange","-","طويلًا","لانجه","مفردات","Time","Wie lange?","كم من الوقت؟"],
-["nächst-","-","التالي","نيخست","صفة","Time","Nächste Woche.","الأسبوع القادم."],
-["noch mal","-","مرة أخرى","نوخ مال","مفردات","General","Noch mal, bitte!","مرة أخرى من فضلك!"],
-["offen","-","مفتوح","أوفن","صفة","Adjectives"],
-["plus","-","زائد","بلوس","مفردات","Numbers","Zwei plus zwei.","اثنان زائد اثنان."],
-["pünktlich","-","منضبط","بونكتلِش","صفة","Adjectives","Bitte pünktlich!","كن منضبطًا من فضلك!"],
-["schade","-","للأسف","شاده","مفردات","General","Schade!","يا خسارة!"],
-["spät","-","متأخر","شبيت","صفة","Time","Er kommt zu spät.","هو يأتي متأخرًا."],
-["verschieden","-","مختلف","فيرشيدن","صفة","Adjectives"],
-["vorher","-","قبل ذلك","فور هير","مفردات","Time","Wie vorher.","كما قبل."],
-["wie lange","-","كم المدة؟","في لانجه","مفردات","Time","Wie lange arbeitest du?","كم تعمل؟"],
-["willkommen","-","مرحبًا","فِل كومن","مفردات","General","Willkommen!","مرحبًا بك!"],
-["zu Hause","-","في البيت","تسو هاوزه","مفردات","Home","Ich bin zu Hause.","أنا في البيت."],
-["auf Wiederhören","-","إلى اللقاء (تليفونيا)","أوف فيدر هورن","مفردات","General","Auf Wiederhören! Bis morgen!","إلى اللقاء! إلى الغد!"],
-["Liebe Grüße","-","تحياتي القلبية","ليبه جروسه","مفردات","General","Liebe Grüße, dein Ali","تحياتي القلبية، علي"]
+["beschreiben","-","يصف","بِشرايبن","فعل","Common Verbs","Er beschreibt die Stadt.","هو يصف المدينة.","","kk5w715"],
+["besuchen","-","يزور","بيزوخن","فعل","Common Verbs","Der Freund besucht ihn.","الصديق يزوره.","","kk5w716"],
+["bitten um","-","يطلب","بِتن أوم","فعل","Common Verbs","Ich bitte um Entschuldigung.","أنا أطلب المعذرة.","","kk5w717"],
+["bleiben","-","يبقى","بلايبن","فعل","Common Verbs","Sie bleibt meine Freundin.","هي ستبقى صديقتي.","","kk4w569"],
+["duschen","-","يستحم","دوشن","فعل","Common Verbs","Ich dusche morgens.","أنا أستحم صباحًا.","","kk5w714"],
+["entschuldigen","-","يعتذر","إنتشولديجن","فعل","Common Verbs","Entschuldigen Sie bitte!","اعذرني من فضلك!","","kk5w718"],
+["gehen","-","يذهب","جين","فعل","Common Verbs","Ich gehe nach Hause.","أنا أذهب إلى البيت.","","kbk5-001"],
+["haben","-","يمتلك","هابن","فعل","Common Verbs","Ich habe einen Laptop.","لدي لابتوب.","","kbk5-002"],
+["können","-","يستطيع أن","كونن","فعل","Common Verbs","Ich kann Deutsch sprechen.","أنا أستطيع التحدث بالألمانية.","","kk5w711"],
+["machen","-","يفعل / يصنع","ماخن","فعل","Common Verbs","Ich mache Hausaufgaben.","أنا أعمل الواجب المنزلي.","","kbk5-003"],
+["müssen","-","يجب أن","موسن","فعل","Common Verbs","Ich muss lernen.","يجب أن أتعلم.","","kk5w712"],
+["nummerieren","-","يُرقّم","نومريرن","فعل","Common Verbs","Ich nummeriere die Seiten.","أنا أُرقّم الصفحات.","","kk5w728"],
+["sitzen","-","يجلس","زِتسن","فعل","Common Verbs","Ich sitze hier.","أنا أجلس هنا.","","kk5w727"],
+["telefonieren","-","يتصل هاتفيًا","تيليفونيرن","فعل","Common Verbs","Ich telefoniere mit dir.","أنا أتصل بك.","","kk5w719"],
+["treffen","-","يُقابل","ترِفن","فعل","Common Verbs","Der Lehrer trifft den Schüler.","المعلم يُقابل التلميذ.","","kk5w720"],
+["tun","-","يفعل","تون","فعل","Common Verbs","Was kann ich für Sie tun?","ماذا يمكنني أن أفعل لك؟","","kk5w721"],
+["überlegen","-","يُفكر","أوبر ليجن","فعل","Common Verbs","Ich überlege kurz.","أنا أفكر قليلًا.","","kk5w722"],
+["vereinbaren","-","يتفق على","فيرآينبارن","فعل","Common Verbs","Wir vereinbaren ein Treffen.","نتفق على لقاء.","","kk5w723"],
+["vorbereiten","-","يُحضّر","فور بِرايتن","فعل","Common Verbs","Ich bereite die Prüfung vor.","أنا أُحضّر للامتحان.","","kk5w724"],
+["zubereiten","-","يُجهز (الطعام)","تسو بِرايتن","فعل","Common Verbs","Ich bereite das Essen zu.","أنا أُجهز الطعام.","","kbk5-004"],
+["wollen","-","يريد أن","فولن","فعل","Common Verbs","Ich will einen Termin.","أنا أريد موعدًا.","","kk5w713"],
+["ziehen","-","يسحب","تسيِن","فعل","Common Verbs","Ziehen Sie eine Karte!","اسحب كارتًا!","","kk5w725"],
+["zu Mittag essen","-","يتناول طعام الغداء","تسو مِتاج إسن","مفردات","Food","Wir essen zu Mittag.","نحن نتغدى.","","kk5w726"],
+["Baby","das","الرضيع","بيبي","اسم","Family","","","Babys","kk5w732"],
+["Büro","das","المكتب","بوروه","اسم","Work","","","Büros","kk5w733"],
+["Gästebuch","das","دفتر الضيوف","جِسته بوخ","اسم","Home","","","Gästebücher","kk5w734"],
+["Kind","das","الطفل","كِند","اسم","Family","","","Kinder","kk5w735"],
+["Mädchen","das","الفتاة","ميتشن","اسم","Family","","","Mädchen","kk0w6"],
+["Modalverb","das","فعل الكيفية","مودال فيرب","اسم","School","","","Modalverben","kk5w736"],
+["Motorrad","das","الدراجة النارية","موتور رات","اسم","Travel","","","Motorräder","kk2w336"],
+["Problem","das","المشكلة","بروبلِم","اسم","General","","","Probleme","kk5w737"],
+["Pronomen","das","الضمير","برونومن","اسم","School","","","Pronomen","kk5w738"],
+["Satzende","das","نهاية الجملة","زاتز إنده","اسم","School","","","Satzenden","kk5w739"],
+["Saxofon","das","الساكسفون","زاكسوفون","اسم","General","","","Saxofone","kk5w740"],
+["Spiel","das","اللعبة","شبيل","اسم","General","","","Spiele","kk5w741"],
+["Telefongespräch","das","المحادثة الهاتفية","تيليفون جِشبريش","اسم","General","","","Telefongespräche","kk5w742"],
+["Training","das","التدريب","تريننج","اسم","General","","","Trainings","kk5w743"],
+["Viertel","das","الربع / الحي","فيرتل","اسم","Time","","","Viertel","kk5w744"],
+["Alltag","der","الحياة اليومية","آلتاج","اسم","General","","","Alltag","kk5w745"],
+["Ball","der","الكرة","بال","اسم","General","","","Bälle","kk5w746"],
+["Eintrag","der","التدوينة","آين تراج","اسم","School","","","Einträge","kk5w747"],
+["Englisch-Test","der","اختبار الإنجليزية","إنجليش تست","اسم","School","","","Englisch-Tests","kk5w748"],
+["Geburtstag","der","عيد الميلاد","جيبورتس تاج","اسم","Family","","","Geburtstage","kk5w749"],
+["Geigenunterricht","der","درس الكمان","جايجن أونتر ريشت","اسم","School","","","Geigenunterricht","kk5w750"],
+["Hamster","der","الهامستر","هامستر","اسم","Animals","","","Hamster","kk5w751"],
+["Hund","der","الكلب","هوند","اسم","Animals","","","Hunde","kk5w752"],
+["Junge","der","الصبي","يونجه","اسم","Family","","","Jungen","kk5w753"],
+["Kalender","der","التقويم","كاليندر","اسم","Home","","","Kalender","kk5w754"],
+["Kunde","der","العميل","كونده","اسم","Work","","","Kunden","kk5w755"],
+["Mathe-Test","der","اختبار الرياضيات","ماته تست","اسم","School","","","Mathe-Tests","kk5w756"],
+["Sonntagnachmittag","der","بعد ظهر الأحد","زونتاج ناخ متاج","اسم","Time","","","Sonntagnachmittage","kk5w757"],
+["Sport","der","الرياضة","شبورت","اسم","General","","","Sport","kk2w286"],
+["Sprachkurs","der","كورس اللغة","شبراخ كورس","اسم","School","","","Sprachkurse","kk5w758"],
+["Stapel","der","الكومة","شتابل","اسم","Home","","","Stapel","kk5w759"],
+["Stress","der","التوتر","شترِس","اسم","General","","","Stress","kk5w760"],
+["Techniker","der","الفني","تِشنيكر","اسم","Work","","","Techniker","kk5w761"],
+["Vater","der","الأب","فاتر","اسم","Family","","","Väter","kk5w762"],
+["Verwandte","der","القريب","فيرفانتر","اسم","Family","","","Verwandten","kk5w763"],
+["Verwandte","die","القريبة","","اسم","Family","","","Verwandten","kbk5-005"],
+["Aussage","die","القول / الجملة","أوس زاجه","اسم","School","","","Aussagen","kk5w773"],
+["Bar","die","البار","بار","اسم","General","","","Bars","kk5w774"],
+["Besprechung","die","الاجتماع","بِشبرِشونج","اسم","Work","","","Besprechungen","kk5w775"],
+["Bibliothek","die","المكتبة","بيبليوتيك","اسم","School","","","Bibliotheken","kk5w776"],
+["Familie","die","العائلة","فاميليا","اسم","Family","","","Familien","kk5w777"],
+["Fantasie","die","الخيال","فانتازي","اسم","General","","","Fantasie","kk5w778"],
+["Geige","die","الكمان","جايجه","اسم","School","","","Geigen","kk5w779"],
+["halbe Stunde","die","نصف ساعة","هالبه شتونده","اسم","Time","Eine halbe Stunde.","نصف ساعة.","halbe Stunden","kk5w780"],
+["Hausaufgabe","die","الواجب المنزلي","هاوس أوف جابه","اسم","School","","","Hausaufgaben","kk5w781"],
+["Höflichkeit","die","التأدب","هوفلِشكايت","اسم","General","","","Höflichkeit","kk5w782"],
+["Homepage","die","الصفحة الرئيسية","هوم بيدج","اسم","School","","","Homepages","kk5w783"],
+["Idee","die","الفكرة","إديه","اسم","General","","","Ideen","kk5w784"],
+["Karte","die","كارت - تذكرة","كارته","اسم","General","","","Karten","kk6w936"],
+["Maus","die","الفأر","ماوس","اسم","Animals","","","Mäuse","kk5w785"],
+["Mensa","die","مطعم الجامعة","مِنزا","اسم","University","","","Mensen","kk5w786"],
+["Minute","die","الدقيقة","مينوته","اسم","Time","","","Minuten","kk5w787"],
+["Musikschule","die","مدرسة الموسيقى","موزيك شوله","اسم","School","","","Musikschulen","kk5w788"],
+["Party","die","الحفلة","بارتي","اسم","General","","","Partys","kk5w789"],
+["Praxis","die","العيادة","براكسِس","اسم","General","","","Praxen","kk5w790"],
+["Pünktlichkeit","die","الانضباط","بونكتلِشكايت","اسم","General","","","Pünktlichkeit","kk5w791"],
+["Regel","die","القاعدة","ريجل","اسم","School","","","Regeln","kk5w792"],
+["Rollenkarte","die","بطاقة الدور","رولن كارته","اسم","School","","","Rollenkarten","kk5w793"],
+["Satzklammer","die","جزءا الفعل","زاتز كلامر","اسم","School","","","Satzklammern","kk5w794"],
+["Sekunde","die","الثانية","زيكونده","اسم","Time","","","Sekunden","kk5w795"],
+["Sprachschule","die","مدرسة اللغة","شبراخ شوله","اسم","School","","","Sprachschulen","kk5w796"],
+["Tageszeit","die","وقت اليوم","تاجس تسايت","اسم","Time","","","Tageszeiten","kk5w814"],
+["Tour","die","الرحلة","تور","اسم","Travel","","","Touren","kk5w815"],
+["Trompete","die","البوق","ترومبيته","اسم","General","","","Trompeten","kk5w816"],
+["Uhr","die","الساعة (آلة)","أور","اسم","Time","","","Uhren","kbk5-006"],
+["Uhrzeit","die","وقت الساعة","أور تسايت","اسم","Time","","","Uhrzeiten","kk5w817"],
+["Uni","die","الجامعة","أوني","اسم","University","","","Unis","kbk5-007"],
+["Verspätung","die","التأخير","فيرشبيتونج","اسم","Time","","","Verspätungen","kk5w819"],
+["Zeitangabe","die","ظرف الزمان","تسايت آنجابه","اسم","School","","","Zeitangaben","kk5w820"],
+["Zeitung","die","الصحيفة","تسايتونج","اسم","General","","","Zeitungen","kk5w821"],
+["ab","-","ابتداءً من","آب","أداة","General","Ab Montag.","ابتداءً من الاثنين.","","kbk5-008"],
+["abwechselnd","-","بالتناوب","آب فِكسلنت","مفردات","General","Abwechselnd lesen.","نقرأ بالتناوب.","","kk5w824"],
+["auf Wiederhören","-","إلى اللقاء (تليفونيا)","أوف فيدر هورن","مفردات","General","Auf Wiederhören! Bis morgen!","إلى اللقاء! إلى الغد!","","kk5w844"],
+["cool","-","رائع","كول","صفة","Adjectives","","","","kk5w825"],
+["da","-","هنا / موجود","دا","مفردات","General","Da ist das Café.","ها هو المقهى.","","kbk5-009"],
+["dreimal","-","ثلاث مرات","دراي مال","مفردات","Time","Dreimal täglich.","ثلاث مرات يوميًا.","","kk5w826"],
+["Es tut mir leid","-","أنا آسف","","مفردات","General","","","","kbk5-010"],
+["falsch","-","خطأ","فالش","صفة","Adjectives","","","","kk5w827"],
+["höflich","-","مؤدب","هوفلِش","صفة","Adjectives","","","","kk5w828"],
+["inoffiziell","-","غير رسمي","إن أوفيتسيِل","صفة","Adjectives","","","","kk1w164"],
+["krank","-","مريض","كرانك","صفة","Adjectives","","","","kk5w830"],
+["kurz","-","قصير","كورتس","صفة","Adjectives","","","","kbk5-011"],
+["lange","-","طويلًا","لانجه","مفردات","Time","Wie lange?","كم من الوقت؟","","kk5w831"],
+["ledig","-","أعزب","ليدِش","صفة","Family","","","","kk2w410"],
+["Liebe Grüße","-","تحياتي القلبية","ليبه جروسه","مفردات","General","Liebe Grüße, dein Ali","تحياتي القلبية، علي","","kk5w845"],
+["nach","-","بعد / إلى","ناخ","أداة","General","Nach Hause.","إلى البيت.","","kbk5-012"],
+["nächst-","-","التالي","نيخست","صفة","Time","Nächste Woche.","الأسبوع القادم.","","kk5w832"],
+["noch mal","-","مرة أخرى","نوخ مال","مفردات","General","Noch mal, bitte!","مرة أخرى من فضلك!","","kk5w833"],
+["offen","-","مفتوح","أوفن","صفة","Adjectives","","","","kk5w834"],
+["offiziell","-","رسمي","أوفيتسيِل","صفة","Adjectives","","","","kk1w163"],
+["plus","-","زائد","بلوس","مفردات","Numbers","Zwei plus zwei.","اثنان زائد اثنان.","","kk5w835"],
+["pünktlich","-","منضبط","بونكتلِش","صفة","Time","Bitte pünktlich!","كن منضبطًا من فضلك!","","kk5w836"],
+["schade","-","للأسف","شاده","مفردات","General","Schade!","يا خسارة!","","kk5w837"],
+["spät","-","متأخر","شبيت","صفة","Time","Er kommt zu spät.","هو يأتي متأخرًا.","","kk5w838"],
+["süß","-","حلو","زوس","صفة","Adjectives","","","","kbk5-013"],
+["unhöflich","-","غير مؤدب","أون هوفلِش","صفة","Adjectives","","","","kk5w829"],
+["verheiratet","-","متزوج","فيرهايراتت","صفة","Family","","","","kk2w411"],
+["verschieden","-","مختلف","فيرشيدن","صفة","Adjectives","","","","kk5w839"],
+["vor","-","قبل / أمام","فور","أداة","General","Vor dem Haus.","أمام البيت.","","kbk5-014"],
+["vorher","-","قبل ذلك","فور هير","مفردات","Time","Wie vorher.","كما قبل.","","kk5w840"],
+["wie lange","-","كم المدة؟","في لانجه","مفردات","Time","Wie lange arbeitest du?","كم تعمل؟","","kk5w841"],
+["willkommen","-","مرحبًا","فِل كومن","مفردات","General","Willkommen!","مرحبًا بك!","","kk5w842"],
+["zu","-","إلى","تسو","أداة","General","Zu Hause.","في البيت.","","kbk5-015"],
+["zu Hause","-","في البيت","تسو هاوزه","مفردات","Home","Ich bin zu Hause.","أنا في البيت.","","kk5w843"],
+["Großvater","der","الجد","جروس فاتر","اسم","Family","","","Großväter","kk5w764"],
+["Opa","der","الجد","أوبا","اسم","Family","","","Opas","kk5w765"],
+["Sohn","der","الابن","زون","اسم","Family","","","Söhne","kk5w766"],
+["Bruder","der","الأخ","برودر","اسم","Family","","","Brüder","kk5w767"],
+["Enkel","der","الحفيد","إنكل","اسم","Family","","","Enkel","kk5w768"],
+["Ehemann","der","الزوج","إيه مان","اسم","Family","","","Ehemänner","kk5w769"],
+["Onkel","der","العم / الخال","أونكل","اسم","Family","","","Onkel","kk5w770"],
+["Neffe","der","ابن الأخ","نِفه","اسم","Family","","","Neffen","kk5w771"],
+["Cousin","der","ابن العم","كوزان","اسم","Family","","","Cousins","kk5w772"],
+["Großmutter","die","الجدة","جروس موتر","اسم","Family","","","Großmütter","kk5w797"],
+["Oma","die","الجدة","أوما","اسم","Family","","","Omas","kk5w798"],
+["Mutter","die","الأم","موتر","اسم","Family","","","Mütter","kk5w799"],
+["Tochter","die","الابنة","توختر","اسم","Family","","","Töchter","kk5w800"],
+["Schwester","die","الأخت","شفيستر","اسم","Family","","","Schwestern","kk5w801"],
+["Enkelin","die","الحفيدة","إنكِلِن","اسم","Family","","","Enkelinnen","kk5w802"],
+["Ehefrau","die","الزوجة","إيه فراو","اسم","Family","","","Ehefrauen","kk5w803"],
+["Tante","die","العمة / الخالة","تانته","اسم","Family","","","Tanten","kk5w804"],
+["Nichte","die","ابنة الأخ","نِشته","اسم","Family","","","Nichten","kk5w805"],
+["Cousine","die","بنت العم","كوزينه","اسم","Family","","","Cousinen","kk5w806"],
+["Eltern","die","الوالدان","إلترن","اسم","Family","Meine Eltern wohnen hier.","والداي يسكنان هنا.","Eltern","kk5w807"],
+["Großeltern","die","الجدان","جروس إلترن","اسم","Family","Meine Großeltern sind nett.","جداي لطيفان.","Großeltern","kk5w808"],
+["Geschwister","die","الإخوة","جِشفيستر","اسم","Family","Haben Sie Geschwister?","هل لديك إخوة؟","Geschwister","kk5w809"],
+["Kinder","die","الأطفال","كِندر","اسم","Family","Die Kinder spielen.","الأطفال يلعبون.","Kinder","kk5w810"],
+["Enkelkinder","die","الأحفاد","إنكل كِندر","اسم","Family","Die Enkelkinder sind klein.","الأحفاد صغار.","Enkelkinder","kk5w811"],
+["Verwandten","die","الأقرباء","فيرفانتن","اسم","Family","Die Verwandten kommen.","الأقرباء قادمون.","Verwandten","kk5w812"]
 ];
 
 const RAW_K6 = [
-["abholen","-","يحضر - يستلم","","فعل","Common Verbs"],
-["anfangen","-","يبدأ","","فعل","Common Verbs"],
-["anrufen","-","يتصل تليفونيًا بـ","","فعل","Common Verbs"],
-["aufhören","-","يتوقف","","فعل","Common Verbs"],
-["aufpassen","-","ينتبه - يحذر","","فعل","Common Verbs"],
-["aufstellen","-","يقف","","فعل","Common Verbs"],
-["beginnen","-","يبدأ","","فعل","Common Verbs"],
-["bestellen","-","يطلب (في مطعم أو متجر)","","فعل","Common Verbs"],
-["bezahlen","-","يدفع","","فعل","Common Verbs"],
-["bringen","-","يحضر","","فعل","Common Verbs"],
-["einladen","-","يدعو","","فعل","Common Verbs"],
-["einsammeln","-","يجمع","","فعل","Common Verbs"],
-["enden","-","ينتهي","","فعل","Common Verbs"],
-["fehlen","-","ينقص - يفتقد","","فعل","Common Verbs"],
-["feiern","-","يحتفل بـ","","فعل","Common Verbs"],
-["geben","-","يعطي","","فعل","Common Verbs"],
-["gehen","-","يذهب","جين","فعل","Common Verbs"],
-["genießen","-","يستمتع بـ","","فعل","Common Verbs"],
-["glauben","-","يعتقد - يظن","","فعل","Common Verbs"],
-["klettern","-","يتسلق","","فعل","Common Verbs"],
-["klingen","-","يبدو","","فعل","Common Verbs"],
-["laufen","-","يجري - يسير","","فعل","Common Verbs"],
-["los sein","-","يحدث / حر - مفكوك","","مفردات","General"],
-["mitbringen","-","يحضر معه","","فعل","Common Verbs"],
-["mitkommen","-","يأتي مع","","فعل","Common Verbs"],
-["mitmachen","-","يشارك (يعمل مع)","","فعل","Common Verbs"],
-["ordnen","-","ينظم - يرتب","","فعل","Common Verbs"],
-["passieren","-","يحدث","","فعل","Common Verbs"],
-["schenken","-","يعطي هدية","","فعل","Common Verbs"],
-["schicken","-","يرسل","","فعل","Common Verbs"],
-["stimmen","-","يصح","شتمن","فعل","Common Verbs"],
-["wandern","-","يتجول","","فعل","Common Verbs"],
-["werden","-","يُصبح","فيردن","فعل","Common Verbs"],
-["wissen","-","يعرف","","فعل","Common Verbs"],
-["zahlen","-","يدفع / يعد","","فعل","Common Verbs"],
-["Beisl","das","حانة (في النمسا)","","اسم","Food"],
-["Datum","das","تاريخ","","اسم","General"],
-["Double Feature","das","ميزة مزدوجة","","اسم","General"],
-["Eis","das","ثلج / آيس كريم","","اسم","Food"],
-["Ereignis","das","حدث - واقعة","","اسم","General"],
-["Fest","das","احتفال - عيد","","اسم","General"],
-["Fitness-Studio","das","صالة للياقة بدنية","","اسم","General"],
-["Fußballspiel","das","مباراة كرة قدم","","اسم","General"],
-["Geschenk","das","هدية","","اسم","General"],
-["Kaffeehaus","das","مقهى","","اسم","Food"],
-["Lokal","das","مطعم صغير","","اسم","Food"],
-["Messer","das","سكين","","اسم","Home"],
-["Open-Air-Kino","das","سينما الهواء الطلق","","اسم","General"],
-["Picknick","das","نزهة (مع وجبة في الخلاء)","","اسم","Food"],
-["Programm","das","برنامج","","اسم","General"],
-["Rätselbild","das","صورة للتخمين","","اسم","General"],
-["Schnitzel","das","شريحة لحم محمرة","","اسم","Food"],
-["Trinkgeld","das","بقشيش","","اسم","Food"],
-["Wetter","das","الطقس","","اسم","General"],
-["Ausflug","der","نزهة - فسحة","","اسم","Travel"],
-["Beginn","der","بداية","","اسم","General"],
-["Besuch","der","زيارة","","اسم","General"],
-["Betreff","der","الموضوع - الشأن","","اسم","General"],
-["Biergarten","der","حديقة عامة (فيها بيرة ومشروبات)","","اسم","Food"],
-["Durst","der","العطش","","اسم","Food"],
-["Eintritt","der","الدخول","","اسم","General"],
-["Franken","der","الفرنك السويسري (عملة)","","اسم","Shopping"],
-["Halbmarathon","der","نصف ماراثون","","اسم","General"],
-["Hunger","der","الجوع","","اسم","Food"],
-["Konzertbeginn","der","بداية الحفلة الموسيقية","","اسم","General"],
-["Löffel","der","ملعقة","","اسم","Home"],
-["Marathon","der","ماراثون","","اسم","General"],
-["Regen","der","مطر","","اسم","General"],
-["Ski","der","التزحلق على الجليد / الزلاجة","","اسم","Travel"],
-["Spielplatz","der","ساحة لعب","","اسم","General"],
-["Teil","der","جزء","","اسم","General"],
-["Teller","der","طبق - صحن","","اسم","Home"],
-["Treffpunkt","der","مكان الالتقاء","","اسم","General"],
-["Überraschungstag","der","يوم المفاجأة","","اسم","General"],
-["Sandwich","der","ساندويتش","","اسم","Food"],
-["Salami","die","سجق مدخن","","اسم","Food"],
-["Aktivität","die","نشاط - فاعلية","","اسم","General"],
-["Anmeldung","die","تسجيل (في موقع أو استمارة)","آن ملدونج","اسم","General"],
-["Anrede","die","تحية افتتاحية","","اسم","General"],
-["Anzeige","die","إعلان","","اسم","General"],
-["Apfelsaftschorle","die","عصير تفاح بالمياه الغازية","","اسم","Drinks"],
-["Was ist los?","-","ماذا يحدث؟","","مفردات","General"],
-["Zahlen, bitte","-","الحساب، من فضلك","","مفردات","Food"],
-["Atmosphäre","die","الجو العام / المناخ","","اسم","General"],
-["Bank","die","مقعد / دكة","","اسم","General"],
-["Bestellung","die","طلب (في مطعم أو متجر)","","اسم","Food"],
-["Einladungs-Mail","die","إيميل الدعوة","","اسم","General"],
-["Fahrradtour","die","جولة بالدراجات","","اسم","Travel"],
-["Freizeitaktivität","die","نشاط في وقت الفراغ","","اسم","General"],
-["Gabel","die","شوكة","","اسم","Home"],
-["Karte","die","كارت - تذكرة","كارته","اسم","General"],
-["Kneipe","die","حانة","","اسم","Food"],
-["Beiz","die","حانة (في سويسرا)","","اسم","Food"],
-["Kultur-Nacht","die","ليلة ثقافية","","اسم","General"],
-["Lust","die","مزاج - رغبة","","اسم","General"],
-["Mail","die","إيميل","","اسم","General"],
-["Museumsnacht","die","ليلة في متحف (فعالية بأسعار مخفضة)","","اسم","General"],
-["Nacht","die","الليل","","اسم","Time"],
-["Natur","die","الطبيعة","","اسم","General"],
-["Ordinalzahl","die","عدد ترتيبي","","اسم","School"],
-["Pantomime","die","تمثيل صامت (بالحركات)","","اسم","General"],
-["Pommes","die","بطاطس مقلية","","اسم","Food"],
-["Präposition","die","حرف جر","","اسم","School"],
-["Selbstbedienung","die","خدمة نفسك بنفسك","","اسم","Food"],
-["Serviette","die","منديل أو فوطة السفرة","","اسم","Food"],
-["Sonne","die","الشمس","","اسم","General"],
-["Speisekarte","die","منيو","","اسم","Food"],
-["Strandbar","die","بار على الشاطئ","","اسم","Travel"],
-["Tasse","die","فنجان - كوب","","اسم","Home"],
-["Tomatensuppe","die","شوربة طماطم","","اسم","Food"],
-["Überraschung","die","مفاجأة","","اسم","General"],
-["Achtung","-","الانتباه - الحذر","","مفردات","General"],
-["an (+D.)","-","بجانب","","أداة","General"],
-["besonder-","-","خاص - مميز","","صفة","Adjectives"],
-["besonders","-","خصوصا","","مفردات","General"],
-["Co","-","وشركاه / ومن على شاكلته","","مفردات","General"],
-["danke schön","-","شكرا جزيلا","","مفردات","General"],
-["denn","-","لأن / إذا","","أداة","General"],
-["draußen","-","بالخارج","","مفردات","General"],
-["echt","-","حقيقي - أصلي / حقا","إشت","صفة","Adjectives"],
-["früh","-","مبكرا","","مفردات","Time"],
-["geöffnet","-","مفتوح","","صفة","Adjectives"],
-["getrennt","-","منفصل","","صفة","Adjectives"],
-["herzlich","-","قلبي - ودّي","","صفة","Adjectives"],
-["hi","-","أهلا","","مفردات","General"],
-["hoffentlich","-","يا حبذا - على أمل (يا ريت)","","مفردات","General"],
-["kalt","-","بارد","","صفة","Adjectives"],
-["klar","-","واضح - مفهوم - بالطبع","","صفة","Adjectives"],
-["natürlich","-","طبيعي / بالطبع","ناتورلِش","مفردات","General"],
-["selbst","-","بنفسه","","مفردات","General"],
-["trennbar","-","منفصل","","صفة","School"],
-["typisch","-","نموذجي - مثالي","","صفة","Adjectives"],
-["überall","-","في كل مكان","","مفردات","General"],
-["verboten","-","ممنوع - محرم","","صفة","Adjectives"],
-["voll","-","ممتلئ","","صفة","Adjectives"],
-["warm","-","دافئ","","صفة","Adjectives"],
-["warum","-","لماذا","","أداة","General"],
-["wieder","-","مرة أخرى","","مفردات","General"]
+["abholen","-","يحضر - يستلم","","فعل","Common Verbs","","","","kk6w846"],
+["anfangen","-","يبدأ","","فعل","Common Verbs","","","","kk6w847"],
+["anrufen","-","يتصل تليفونيًا بـ","","فعل","Common Verbs","","","","kk6w848"],
+["aufhören","-","يتوقف","","فعل","Common Verbs","","","","kk6w849"],
+["aufpassen","-","ينتبه - يحذر","","فعل","Common Verbs","","","","kk6w850"],
+["aufstellen","-","يقف","","فعل","Common Verbs","","","","kk6w851"],
+["beginnen","-","يبدأ","","فعل","Common Verbs","","","","kk6w852"],
+["bestellen","-","يطلب (في مطعم أو متجر)","","فعل","Common Verbs","","","","kk6w853"],
+["bezahlen","-","يدفع","","فعل","Common Verbs","","","","kk6w854"],
+["bringen","-","يحضر","","فعل","Common Verbs","","","","kk6w855"],
+["einladen","-","يدعو","","فعل","Common Verbs","","","","kk6w856"],
+["einsammeln","-","يجمع","","فعل","Common Verbs","","","","kk6w857"],
+["enden","-","ينتهي","","فعل","Common Verbs","","","","kk6w858"],
+["fehlen","-","ينقص - يفتقد","","فعل","Common Verbs","","","","kk6w859"],
+["feiern","-","يحتفل بـ","","فعل","Common Verbs","","","","kk6w860"],
+["geben","-","يعطي","","فعل","Common Verbs","","","","kk6w861"],
+["gehen","-","يذهب","جين","فعل","Common Verbs","","","","kk6w862"],
+["genießen","-","يستمتع بـ","","فعل","Common Verbs","","","","kk6w863"],
+["glauben","-","يعتقد - يظن","","فعل","Common Verbs","","","","kk6w864"],
+["klettern","-","يتسلق","","فعل","Common Verbs","","","","kk6w865"],
+["klingen","-","يبدو","","فعل","Common Verbs","","","","kk6w866"],
+["laufen","-","يجري - يسير","","فعل","Common Verbs","","","","kk6w867"],
+["los sein","-","يحدث / حر - مفكوك","","مفردات","General","","","","kk6w868"],
+["mitbringen","-","يحضر معه","","فعل","Common Verbs","","","","kk6w869"],
+["mitkommen","-","يأتي مع","","فعل","Common Verbs","","","","kk6w870"],
+["mitmachen","-","يشارك (يعمل مع)","","فعل","Common Verbs","","","","kk6w871"],
+["ordnen","-","ينظم - يرتب","","فعل","Common Verbs","","","","kk6w872"],
+["passieren","-","يحدث","","فعل","Common Verbs","","","","kk6w873"],
+["schenken","-","يعطي هدية","","فعل","Common Verbs","","","","kk6w874"],
+["schicken","-","يرسل","","فعل","Common Verbs","","","","kk6w875"],
+["stimmen","-","يصح","شتمن","فعل","Common Verbs","","","","kk6w876"],
+["wandern","-","يتجول","","فعل","Common Verbs","","","","kk6w877"],
+["werden","-","يُصبح","فيردن","فعل","Common Verbs","","","","kk6w878"],
+["wissen","-","يعرف","","فعل","Common Verbs","","","","kk6w879"],
+["zahlen","-","يدفع / يعد","","فعل","Common Verbs","","","","kk6w880"],
+["Beisl","das","حانة (في النمسا)","","اسم","Food","","","Beisl","kk6w881"],
+["Datum","das","تاريخ","","اسم","General","","","Daten","kk6w882"],
+["Double Feature","das","ميزة مزدوجة","","اسم","General","","","Double Features","kk6w883"],
+["Eis","das","ثلج / آيس كريم","","اسم","Food","","","Eis","kk6w884"],
+["Ereignis","das","حدث - واقعة","","اسم","General","","","Ereignisse","kk6w885"],
+["Fest","das","احتفال - عيد","","اسم","General","","","Feste","kk6w886"],
+["Fitness-Studio","das","صالة للياقة بدنية","","اسم","General","","","Fitness-Studios","kk6w887"],
+["Fußballspiel","das","مباراة كرة قدم","","اسم","General","","","Fußballspiele","kk6w888"],
+["Geschenk","das","هدية","","اسم","General","","","Geschenke","kk6w889"],
+["Kaffeehaus","das","مقهى","","اسم","Food","","","Kaffeehäuser","kk6w890"],
+["Lokal","das","مطعم صغير","","اسم","Food","","","Lokale","kk6w891"],
+["Messer","das","سكين","","اسم","Home","","","Messer","kk6w892"],
+["Open-Air-Kino","das","سينما الهواء الطلق","","اسم","General","","","Open-Air-Kinos","kk6w893"],
+["Picknick","das","نزهة (مع وجبة في الخلاء)","","اسم","Food","","","Picknicks","kk6w894"],
+["Programm","das","برنامج","","اسم","General","","","Programme","kk6w895"],
+["Ratebild","das","صورة للتخمين","","اسم","General","","","Ratebilder","kbk6-001"],
+["Schnitzel","das","شريحة لحم محمرة","","اسم","Food","","","Schnitzel","kk6w897"],
+["Trinkgeld","das","بقشيش","","اسم","Food","","","Trinkgelder","kk6w898"],
+["Wetter","das","الطقس","","اسم","General","","","Wetter","kk6w899"],
+["Ausflug","der","نزهة - فسحة","","اسم","Travel","","","Ausflüge","kk6w900"],
+["Beginn","der","بداية","","اسم","General","","","Beginn","kk6w901"],
+["Besuch","der","زيارة","","اسم","General","","","Besuche","kk6w902"],
+["Betreff","der","الموضوع - الشأن","","اسم","General","","","Betreffe","kk6w903"],
+["Biergarten","der","حديقة عامة (فيها بيرة ومشروبات)","","اسم","Food","","","Biergärten","kk6w904"],
+["Durst","der","العطش","","اسم","Food","","","Durst","kk6w905"],
+["Eintritt","der","الدخول","","اسم","General","","","Eintritte","kk6w906"],
+["Franken","der","الفرنك السويسري (عملة)","","اسم","Shopping","","","Franken","kk6w907"],
+["Halbmarathon","der","نصف ماراثون","","اسم","General","","","Halbmarathons","kk6w908"],
+["Hunger","der","الجوع","","اسم","Food","","","Hunger","kk6w909"],
+["Konzertbeginn","der","بداية الحفلة الموسيقية","","اسم","General","","","Konzertbeginn","kk6w910"],
+["Löffel","der","ملعقة","","اسم","Home","","","Löffel","kk6w911"],
+["Marathon","der","ماراثون","","اسم","General","","","Marathons","kk6w912"],
+["Regen","der","مطر","","اسم","General","","","Regen","kk6w913"],
+["Ski","der","التزحلق على الجليد / الزلاجة","","اسم","Travel","","","Ski","kk6w914"],
+["Spielplatz","der","ساحة لعب","","اسم","General","","","Spielplätze","kk6w915"],
+["Teil","der","جزء","","اسم","General","","","Teile","kk6w916"],
+["Teller","der","طبق - صحن","","اسم","Home","","","Teller","kk6w917"],
+["Treffpunkt","der","مكان الالتقاء","","اسم","General","","","Treffpunkte","kk6w918"],
+["Überraschungstag","der","يوم المفاجأة","","اسم","General","","","Überraschungstage","kk6w919"],
+["Sandwich","der","ساندويتش","","اسم","Food","","","Sandwichs","kk6w920"],
+["Sandwich","das","ساندويتش","","اسم","Food","","","Sandwichs","kbk6-002"],
+["Salami","die","سجق مدخن","","اسم","Food","","","Salamis","kk6w921"],
+["Salami","der","سجق مدخن","","اسم","Food","","","Salamis","kbk6-003"],
+["Aktivität","die","نشاط - فاعلية","","اسم","General","","","Aktivitäten","kk6w922"],
+["Anmeldung","die","تسجيل (في موقع أو استمارة)","آن ملدونج","اسم","General","","","Anmeldungen","kk6w923"],
+["Anrede","die","تحية افتتاحية","","اسم","General","","","Anreden","kk6w924"],
+["Anzeige","die","إعلان","","اسم","General","","","Anzeigen","kk6w925"],
+["Apfelsaftschorle","die","عصير تفاح بالمياه الغازية","","اسم","Drinks","","","Apfelsaftschorlen","kk6w926"],
+["Atmosphäre","die","الجو العام / المناخ","","اسم","General","","","Atmosphäre","kk6w929"],
+["Bank","die","مقعد / دكة","","اسم","General","","","Bänke","kk6w930"],
+["Bestellung","die","طلب (في مطعم أو متجر)","","اسم","Food","","","Bestellungen","kk6w931"],
+["Einladungs-Mail","die","إيميل الدعوة","","اسم","General","","","Einladungs-Mails","kk6w932"],
+["Fahrradtour","die","جولة بالدراجات","","اسم","Travel","","","Fahrradtouren","kk6w933"],
+["Freizeitaktivität","die","نشاط في وقت الفراغ","","اسم","General","","","Freizeitaktivitäten","kk6w934"],
+["Gabel","die","شوكة","","اسم","Home","","","Gabeln","kk6w935"],
+["Karte","die","كارت - تذكرة","كارته","اسم","General","","","Karten","kbk6-004"],
+["Kneipe","die","حانة","","اسم","Food","","","Kneipen","kk6w937"],
+["Beiz","die","حانة (في سويسرا)","","اسم","Food","","","Beizen","kk6w938"],
+["Kultur-Nacht","die","ليلة ثقافية","","اسم","General","","","Kultur-Nächte","kk6w939"],
+["Lust","die","مزاج - رغبة","","اسم","General","","","Lust","kk6w940"],
+["Mail","die","إيميل","","اسم","General","","","Mails","kk6w941"],
+["Museumsnacht","die","ليلة في متحف (فعالية بأسعار مخفضة)","","اسم","General","","","Museumsnächte","kk6w942"],
+["Nacht","die","الليل","","اسم","Time","","","Nächte","kk6w943"],
+["Natur","die","الطبيعة","","اسم","General","","","Natur","kk6w944"],
+["Ordinalzahl","die","عدد ترتيبي","","اسم","School","","","Ordinalzahlen","kk6w945"],
+["Pantomime","die","تمثيل صامت (بالحركات)","","اسم","General","","","Pantomime","kk6w946"],
+["Pommes","die","بطاطس مقلية","","اسم","Food","","","Pommes","kk6w947"],
+["Präposition","die","حرف جر","","اسم","School","","","Präpositionen","kk6w948"],
+["Selbstbedienung","die","خدمة نفسك بنفسك","","اسم","Food","","","Selbstbedienung","kk6w949"],
+["Serviette","die","منديل أو فوطة السفرة","","اسم","Food","","","Servietten","kk6w950"],
+["Sonne","die","الشمس","","اسم","General","","","Sonne","kk6w951"],
+["Speisekarte","die","منيو","","اسم","Food","","","Speisekarten","kk6w952"],
+["Strandbar","die","بار على الشاطئ","","اسم","Travel","","","Strandbars","kk6w953"],
+["Tasse","die","فنجان - كوب","","اسم","Home","","","Tassen","kk6w954"],
+["Tomatensuppe","die","شوربة طماطم","","اسم","Food","","","Tomatensuppen","kk6w955"],
+["Überraschung","die","مفاجأة","","اسم","General","","","Überraschungen","kk6w956"],
+["Achtung","-","الانتباه - الحذر","","مفردات","General","","","","kk6w957"],
+["an","-","بجانب","","أداة","General","","","","kbk6-005"],
+["besonder-","-","خاص - مميز","","صفة","Adjectives","","","","kk6w959"],
+["besonders","-","خصوصا","","مفردات","General","","","","kk6w960"],
+["Co","-","وشركاه / ومن على شاكلته","","مفردات","General","","","","kk6w961"],
+["danke schön","-","شكرا جزيلا","","مفردات","General","","","","kk6w962"],
+["denn","-","لأن / إذا","","أداة","General","","","","kk6w963"],
+["draußen","-","بالخارج","","مفردات","General","","","","kk6w964"],
+["echt","-","حقيقي - أصلي / حقا","إشت","صفة","Adjectives","","","","kk6w965"],
+["früh","-","مبكرا","","مفردات","Time","","","","kk6w966"],
+["geöffnet","-","مفتوح","","صفة","Adjectives","","","","kk6w967"],
+["getrennt","-","منفصل","","صفة","Adjectives","","","","kk6w968"],
+["herzlich","-","قلبي - ودّي","","صفة","Adjectives","","","","kk6w969"],
+["hi","-","أهلا","","مفردات","General","","","","kk6w970"],
+["hoffentlich","-","يا حبذا - على أمل (يا ريت)","","مفردات","General","","","","kk6w971"],
+["kalt","-","بارد","","صفة","Adjectives","","","","kk6w972"],
+["klar","-","واضح - مفهوم - بالطبع","","صفة","Adjectives","","","","kk6w973"],
+["natürlich","-","طبيعي / بالطبع","ناتورلِش","مفردات","General","","","","kk6w974"],
+["selbst","-","بنفسه","","مفردات","General","","","","kk6w975"],
+["trennbar","-","منفصل","","صفة","School","","","","kk6w976"],
+["typisch","-","نموذجي - مثالي","","صفة","Adjectives","","","","kk6w977"],
+["überall","-","في كل مكان","","مفردات","General","","","","kk6w978"],
+["verboten","-","ممنوع - محرم","","صفة","Adjectives","","","","kk6w979"],
+["voll","-","ممتلئ","","صفة","Adjectives","","","","kk6w980"],
+["warm","-","دافئ","","صفة","Adjectives","","","","kk6w981"],
+["warum","-","لماذا","","أداة","General","","","","kk6w982"],
+["wieder","-","مرة أخرى","","مفردات","General","","","","kk6w983"]
 ];
 
 const RAW_K7 = [
-["anmachen","-","يشغل (نار أو نور)","","فعل","Common Verbs"],
-["ausmachen","-","يطفئ (نار أو نور)","","فعل","Common Verbs"],
-["aufmachen","-","يفتح (شيء له جانبان: باب، ...)","","فعل","Common Verbs"],
-["zumachen","-","يغلق (شيء له جانبان: باب، ...)","","فعل","Common Verbs"],
-["annehmen","-","يستلم - يقبل - يفترض","","فعل","Common Verbs"],
-["bedeuten","-","يعني","","فعل","Common Verbs"],
-["dauern","-","يستمر","","فعل","Common Verbs"],
-["denken","-","يفكر - يعتقد","","فعل","Common Verbs"],
-["diskutieren","-","يناقش","","فعل","Common Verbs"],
-["drucken","-","يطبع","","فعل","Common Verbs"],
-["eingeben","-","يدخل (بيانات، كلمة سر)","","فعل","Common Verbs"],
-["erklären","-","يوضح","","فعل","Common Verbs"],
-["formulieren","-","يُصيغ","","فعل","Common Verbs"],
-["hochfahren","-","يُشغّل (كمبيوتر)","","فعل","Common Verbs"],
-["holen","-","يُحضر","","فعل","Common Verbs"],
-["interessieren","-","يهتم بـ","","فعل","Common Verbs"],
-["kennen lernen","-","يتعرف على","","فعل","Common Verbs"],
-["korrigieren","-","يصحح","","فعل","Common Verbs"],
-["mitnehmen","-","يأخذ معه","","فعل","Common Verbs"],
-["öffnen","-","يفتح (ملفًا)","","فعل","Common Verbs"],
-["reden","-","يتكلم","","فعل","Common Verbs"],
-["regnen","-","يمطر","","فعل","Common Verbs"],
-["schreiben an","-","يكتب إلى","","فعل","Common Verbs"],
-["speichern","-","يسيّف - يحفظ (على الكمبيوتر)","","فعل","Common Verbs"],
-["überweisen","-","يحول نقدًا","","فعل","Common Verbs"],
-["verwenden","-","يستخدم","","فعل","Common Verbs"],
-["zeigen","-","يُري - يعرض","","فعل","Common Verbs"],
-["Fernsehen","das","تليفزيون","","اسم","General"],
-["Gesprächsthema","das","موضوع النقاش","","اسم","General"],
-["Jahrestreffen","das","اللقاء السنوي","","اسم","General"],
-["Konto","das","الحساب البنكي","","اسم","Work"],
-["Leben","das","الحياة","","اسم","General"],
-["Lied","das","الأغنية","","اسم","General"],
-["Mitglied","das","عضو (في حزب، عائلة ...)","","اسم","General"],
-["Netz","das","الشبكة","","اسم","General"],
-["Paket","das","الطرد - الحزمة","","اسم","Shopping"],
-["Passwort","das","كلمة المرور","","اسم","School"],
-["Praktikum","das","التدريب العملي","","اسم","Work"],
-["Sommerfest","das","حفلة صيفية","","اسم","General"],
-["Sprachinstitut","das","معهد اللغة","","اسم","School"],
-["WLAN","das","واي فاي [في لان]","","اسم","General"],
-["Wortinnere","das","داخل الكلمة","","اسم","School"],
-["Absender","der","المُرسل","","اسم","Work"],
-["Akku","der","بطارية","","اسم","General"],
-["Arbeitstag","der","العمل اليومي","","اسم","Work"],
-["Aufzug","der","اسانسير","","اسم","Home"],
-["Automat","der","الماكينة الأتوماتيكية / ATM","","اسم","Shopping"],
-["Bäcker","der","خباز","","اسم","Work"],
-["Bericht","der","تقرير","","اسم","Work"],
-["Blog","der","مدونة في الإنترنت (بلوج)","","اسم","General"],
-["Brief","der","خطاب","","اسم","General"],
-["Briefstandard","der","معيار الخطاب","","اسم","School"],
-["Drucker","der","طابعة (برنتر)","","اسم","Work"],
-["Empfänger","der","المستلم","","اسم","Work"],
-["Fehler","der","خطأ","","اسم","School"],
-["Hausmeister","der","بواب","","اسم","Work"],
-["Kontakt","der","تواصل","","اسم","General"],
-["Kundenbesuch","der","زيارة العملاء","","اسم","Work"],
-["Mist","der","روث / اللعنة!","","اسم","General"],
-["Mitarbeiter","der","زميل في العمل","","اسم","Work"],
-["Nachbar","der","جار","","اسم","General"],
-["Silbenanfang","der","بداية مقطع (في كلمة)","","اسم","School"],
-["Small Talk","der","محادثة قصيرة","","اسم","General"],
-["Stadtpark","der","حديقة المدينة","","اسم","Travel"],
-["Ticketkauf","der","شراء التذاكر","","اسم","Travel"],
-["Urlaub","der","أجازة - عطلة","","اسم","Travel"],
-["Wortanfang","der","بداية الكلمة","","اسم","School"],
-["Zahnarzt","der","طبيب أسنان","","اسم","Work"],
-["Zufall","der","صدفة","","اسم","General"],
-["Erwachsene","der","الشخص (البالغ)","","اسم","General"],
-["Anredeformel","die","صيغة التحية","","اسم","School"],
-["Apfelschorle","die","عصير تفاح بالمياه الغازية","","اسم","Drinks"],
-["Aussprache","die","النطق","","اسم","School"],
-["Bank","die","بنك","","اسم","Shopping",null,null,"Banken"],
-["Bank","die","مقعد - دكة","","اسم","Home",null,null,"Bänke"],
-["Computerarbeit","die","العمل على كمبيوتر","","اسم","Work"],
-["Dame","die","سيدة","","اسم","General"],
-["Datei","die","ملف","","اسم","School"],
-["Grußformel","die","التحية","","اسم","School"],
-["Kontonummer","die","رقم الحساب البنكي","","اسم","Work"],
-["Krankheit","die","مرض","","اسم","Body"],
-["Kreditkarte","die","بطاقة ائتمان","","اسم","Shopping"],
-["Kurzform","die","صيغة موجزة","","اسم","School"],
-["Medien","die","الميديا","","اسم","General"],
-["Meisten","die","الغالبية","","اسم","General"],
-["Mittagspause","die","استراحة الغذاء","","اسم","Time"],
-["Musikgruppe","die","فرقة موسيقية","","اسم","General"],
-["Ortsangabe","die","بيانات المكان - العنوان","","اسم","School"],
-["Pause","die","استراحة - فسحة","","اسم","Time"],
-["Politik","die","سياسة","","اسم","General"],
-["Post","die","البريد","","اسم","General"],
-["Präsentation","die","بريزينتيشن","","اسم","Work"],
-["Reihenfolge","die","ترتيب - تسلسل","","اسم","School"],
-["Religion","die","الدين","","اسم","General"],
-["Serie","die","مسلسل تليفزيوني - سلسلة","","اسم","General"],
-["Spezialität","die","خصوصية / أكلة مميزة","","اسم","Food"],
-["Unterschrift","die","التوقيع","","اسم","Work"],
-["Zahnärztin","die","طبيبة أسنان","","اسم","Work"],
-["aktuell","-","حالي - الوقت الراهن","","صفة","Adjectives"],
-["als","-","كـ (في المقارنة) = as","","أداة","General"],
-["anders","-","مختلف","","مفردات","General"],
-["argentinisch","-","أرجنتيني","","صفة","Adjectives"],
-["auswendig","-","عن ظهر قلب","","مفردات","General"],
-["bar","-","نقدًا","","مفردات","Shopping"],
-["beliebt","-","محبوب - مفضل","","صفة","Adjectives"],
-["bis dann","-","أراك لاحقًا","","مفردات","General"],
-["doch","-","بلى (إزالة/إثبات)","","أداة","General"],
-["eigentlich","-","في الواقع","","مفردات","General"],
-["endlich","-","في النهاية","","مفردات","General"],
-["freundlich","-","لطيف - ودود","","صفة","Adjectives"],
-["ganz","-","كل (من جميع أنحاء العالم)","","مفردات","General"],
-["gar","-","إطلاقًا - أبدًا","","مفردات","General"],
-["geehrt","-","مبجل - موقر","","صفة","Adjectives"],
-["genug","-","كافٍ","","مفردات","General"],
-["gestern","-","أمس","","مفردات","Time"],
-["heiß","-","ساخن","","صفة","Adjectives"],
-["klar","-","واضح","","صفة","Adjectives"],
-["langweilig","-","ممل","","صفة","Adjectives"],
-["leer","-","فارغ","","صفة","Adjectives"],
-["leicht","-","سهل - خفيف","","صفة","Adjectives"],
-["nach Hause","-","إلى البيت","","مفردات","Home"],
-["neutral","-","محايد - حيادي","","صفة","Adjectives"],
-["oder","-","أو / (oder?) أليس كذلك؟","","أداة","General"],
-["offline","-","غير متصل","","صفة","General"],
-["samstags","-","كل يوم سبت","","مفردات","Time"],
-["schon wieder","-","مرة أخرى","","مفردات","General"],
-["schrecklich","-","مرعب، فظيع","","صفة","Adjectives"],
-["schwer","-","صعب - ثقيل","","صفة","Adjectives"],
-["später","-","فيما بعد","","مفردات","Time"],
-["Südamerika","-","أمريكا الجنوبية","","اسم","Travel"],
-["supernett","-","في منتهى الروعة","","صفة","Adjectives"],
-["wem","-","مَن (تسأل عن الداتيف)","","أداة","General"],
-["wohin","-","إلى أين","","أداة","General"]
+["anmachen","-","يشغل (نار أو نور)","","فعل","Common Verbs","","","","kk7w984"],
+["ausmachen","-","يطفئ (نار أو نور)","","فعل","Common Verbs","","","","kk7w985"],
+["aufmachen","-","يفتح (شيء له جانبان: باب، ...)","","فعل","Common Verbs","","","","kk7w986"],
+["zumachen","-","يغلق (شيء له جانبان: باب، ...)","","فعل","Common Verbs","","","","kk7w987"],
+["annehmen","-","يستلم - يقبل - يفترض","","فعل","Common Verbs","","","","kk7w988"],
+["bedeuten","-","يعني","","فعل","Common Verbs","","","","kk7w989"],
+["dauern","-","يستمر","","فعل","Common Verbs","","","","kk7w990"],
+["denken","-","يفكر - يعتقد","","فعل","Common Verbs","","","","kk7w991"],
+["diskutieren","-","يناقش","","فعل","Common Verbs","","","","kk7w992"],
+["drucken","-","يطبع","","فعل","Common Verbs","","","","kk7w993"],
+["eingeben","-","يدخل (بيانات، كلمة سر)","","فعل","Common Verbs","","","","kk7w994"],
+["erklären","-","يوضح","","فعل","Common Verbs","","","","kk7w995"],
+["formulieren","-","يُصيغ","","فعل","Common Verbs","","","","kk7w996"],
+["hochfahren","-","يُشغّل (كمبيوتر)","","فعل","Common Verbs","","","","kk7w997"],
+["holen","-","يُحضر","","فعل","Common Verbs","","","","kk7w998"],
+["interessieren","-","يهتم بـ","","فعل","Common Verbs","","","","kk7w999"],
+["kennen lernen","-","يتعرف على","","فعل","Common Verbs","","","","kk7w1000"],
+["korrigieren","-","يصحح","","فعل","Common Verbs","","","","kk7w1001"],
+["mitnehmen","-","يأخذ معه","","فعل","Common Verbs","","","","kk7w1002"],
+["öffnen","-","يفتح (ملفًا)","","فعل","Common Verbs","","","","kk7w1003"],
+["reden","-","يتكلم","","فعل","Common Verbs","","","","kk7w1004"],
+["regnen","-","يمطر","","فعل","Common Verbs","","","","kk7w1005"],
+["schreiben an","-","يكتب إلى","","فعل","Common Verbs","","","","kk7w1006"],
+["speichern","-","يسيّف - يحفظ (على الكمبيوتر)","","فعل","Common Verbs","","","","kk7w1007"],
+["überweisen","-","يحول نقدًا","","فعل","Common Verbs","","","","kk7w1008"],
+["verwenden","-","يستخدم","","فعل","Common Verbs","","","","kk7w1009"],
+["zeigen","-","يُري - يعرض","","فعل","Common Verbs","","","","kk7w1010"],
+["Fernsehen","das","تليفزيون","","اسم","General","","","Fernsehen","kk7w1011"],
+["Gesprächsthema","das","موضوع النقاش","","اسم","General","","","Gesprächsthemen","kk7w1012"],
+["Jahrestreffen","das","اللقاء السنوي","","اسم","General","","","Jahrestreffen","kk7w1013"],
+["Konto","das","الحساب البنكي","","اسم","Work","","","Konten","kk7w1014"],
+["Leben","das","الحياة","","اسم","General","","","Leben","kk7w1015"],
+["Lied","das","الأغنية","","اسم","General","","","Lieder","kk7w1016"],
+["Mitglied","das","عضو (في حزب، عائلة ...)","","اسم","General","","","Mitglieder","kk7w1017"],
+["Netz","das","الشبكة","","اسم","General","","","Netz","kk7w1018"],
+["Paket","das","الطرد - الحزمة","","اسم","Shopping","","","Pakete","kk7w1019"],
+["Passwort","das","كلمة المرور","","اسم","School","","","Passwörter","kk7w1020"],
+["Praktikum","das","التدريب العملي","","اسم","Work","","","Praktika","kk7w1021"],
+["Sommerfest","das","حفلة صيفية","","اسم","General","","","Sommerfeste","kk7w1022"],
+["Sprachinstitut","das","معهد اللغة","","اسم","School","","","Sprachinstitute","kk7w1023"],
+["WLAN","das","واي فاي [في لان]","","اسم","General","","","WLAN","kk7w1024"],
+["Wortinnere","das","داخل الكلمة","","اسم","School","","","Wortinnere","kk7w1025"],
+["Absender","der","المُرسل","","اسم","Work","","","Absender","kk7w1026"],
+["Akku","der","بطارية","","اسم","General","","","Akkus","kk7w1027"],
+["Arbeitsalltag","der","العمل اليومي","","اسم","Work","","","Arbeitsalltag","kbk7-001"],
+["Aufzug","der","اسانسير","","اسم","Home","","","Aufzüge","kk7w1029"],
+["Automat","der","الماكينة الأتوماتيكية / ATM","","اسم","Shopping","","","Automaten","kk7w1030"],
+["Bäcker","der","خباز","","اسم","Work","","","Bäcker","kk7w1031"],
+["Bericht","der","تقرير","","اسم","Work","","","Berichte","kk7w1032"],
+["Blog","der","مدونة في الإنترنت (بلوج)","","اسم","General","","","Blogs","kk7w1033"],
+["Brief","der","خطاب","","اسم","General","","","Briefe","kk7w1034"],
+["Briefstandard","der","معيار الخطاب","","اسم","School","","","Briefstandards","kk7w1035"],
+["Drucker","der","طابعة (برنتر)","","اسم","Work","","","Drucker","kk7w1036"],
+["Empfänger","der","المستلم","","اسم","Work","","","Empfänger","kk7w1037"],
+["Fehler","der","خطأ","","اسم","School","","","Fehler","kk7w1038"],
+["Hausmeister","der","بواب","","اسم","Work","","","Hausmeister","kk7w1039"],
+["Kontakt","der","تواصل","","اسم","General","","","Kontakte","kk7w1040"],
+["Kundenbesuch","der","زيارة العملاء","","اسم","Work","","","Kundenbesuche","kk7w1041"],
+["Mist","der","روث / اللعنة!","","اسم","General","","","Mist","kk7w1042"],
+["Mitarbeiter","der","زميل في العمل","","اسم","Work","","","Mitarbeiter","kk7w1043"],
+["Nachbar","der","جار","","اسم","General","","","Nachbarn","kk7w1044"],
+["Silbenanfang","der","بداية مقطع (في كلمة)","","اسم","School","","","Silbenanfänge","kk7w1045"],
+["Small Talk","der","محادثة قصيرة","","اسم","General","","","Small Talks","kk7w1046"],
+["Stadtpark","der","حديقة المدينة","","اسم","Travel","","","Stadtparks","kk7w1047"],
+["Ticketkauf","der","شراء التذاكر","","اسم","Travel","","","Ticketkäufe","kk7w1048"],
+["Urlaub","der","أجازة - عطلة","","اسم","Travel","","","Urlaube","kk7w1049"],
+["Wortanfang","der","بداية الكلمة","","اسم","School","","","Wortanfänge","kk7w1050"],
+["Zahnarzt","der","طبيب أسنان","","اسم","Work","","","Zahnärzte","kk7w1051"],
+["Zufall","der","صدفة","","اسم","General","","","Zufälle","kk7w1052"],
+["Erwachsene","der","الشخص (البالغ)","","اسم","General","","","Erwachsenen","kk7w1053"],
+["Erwachsene","die","الشخص (البالغة)","","اسم","General","","","Erwachsenen","kbk7-002"],
+["Anredeformel","die","صيغة التحية","","اسم","School","","","Anredeformeln","kk7w1054"],
+["Apfelschorle","die","عصير تفاح بالمياه الغازية","","اسم","Drinks","","","Apfelschorlen","kk7w1055"],
+["Aussprache","die","النطق","","اسم","School","","","Aussprache","kk7w1056"],
+["Bank","die","بنك","","اسم","Shopping","","","Banken","kk7w1057"],
+["Bank","die","مقعد - دكة","","اسم","Home","","","Bänke","kk7w1058"],
+["Computerarbeit","die","العمل على كمبيوتر","","اسم","Work","","","Computerarbeit","kk7w1059"],
+["Dame","die","سيدة","","اسم","General","","","Damen","kk7w1060"],
+["Datei","die","ملف","","اسم","School","","","Dateien","kk7w1061"],
+["Grußformel","die","التحية","","اسم","School","","","Grußformeln","kk7w1062"],
+["Kontonummer","die","رقم الحساب البنكي","","اسم","Work","","","Kontonummern","kk7w1063"],
+["Krankheit","die","مرض","","اسم","Body","","","Krankheiten","kk7w1064"],
+["Kreditkarte","die","بطاقة ائتمان","","اسم","Shopping","","","Kreditkarten","kk7w1065"],
+["Kurzform","die","صيغة موجزة","","اسم","School","","","Kurzformen","kk7w1066"],
+["Medien","die","الميديا","","اسم","General","","","Medien","kk7w1067"],
+["Meisten","die","الغالبية","","اسم","General","","","Meisten","kk7w1068"],
+["Mittagspause","die","استراحة الغذاء","","اسم","Time","","","Mittagspausen","kk7w1069"],
+["Musikgruppe","die","فرقة موسيقية","","اسم","General","","","Musikgruppen","kk7w1070"],
+["Ortsangabe","die","بيانات المكان - العنوان","","اسم","School","","","Ortsangaben","kk7w1071"],
+["Pause","die","استراحة - فسحة","","اسم","Time","","","Pausen","kk7w1072"],
+["Politik","die","سياسة","","اسم","General","","","Politik","kk7w1073"],
+["Post","die","البريد","","اسم","General","","","Post","kk7w1074"],
+["Präsentation","die","بريزينتيشن","","اسم","Work","","","Präsentationen","kk7w1075"],
+["Reihenfolge","die","ترتيب - تسلسل","","اسم","School","","","Reihenfolgen","kk7w1076"],
+["Religion","die","الدين","","اسم","General","","","Religionen","kk7w1077"],
+["Serie","die","مسلسل تليفزيوني - سلسلة","","اسم","General","","","Serien","kk7w1078"],
+["Spezialität","die","خصوصية / أكلة مميزة","","اسم","Food","","","Spezialitäten","kk7w1079"],
+["Unterschrift","die","التوقيع","","اسم","Work","","","Unterschriften","kk7w1080"],
+["Zahnärztin","die","طبيبة أسنان","","اسم","Work","","","Zahnärztinnen","kk7w1081"],
+["aktuell","-","حالي - الوقت الراهن","","صفة","Adjectives","","","","kk7w1082"],
+["als","-","كـ (في المقارنة) = as","","أداة","General","","","","kk7w1083"],
+["anders","-","مختلف","","مفردات","General","","","","kk7w1084"],
+["argentinisch","-","أرجنتيني","","صفة","Adjectives","","","","kk7w1085"],
+["auswendig","-","عن ظهر قلب","","مفردات","General","","","","kk7w1086"],
+["bar","-","نقدًا","","مفردات","Shopping","","","","kk7w1087"],
+["beliebt","-","محبوب - مفضل","","صفة","Adjectives","","","","kk7w1088"],
+["bis dann","-","أراك لاحقًا","","مفردات","General","","","","kk7w1089"],
+["doch","-","بلى (إزالة/إثبات)","","أداة","General","","","","kk7w1090"],
+["eigentlich","-","في الواقع","","مفردات","General","","","","kk7w1091"],
+["endlich","-","في النهاية","","مفردات","General","","","","kk7w1092"],
+["freundlich","-","لطيف - ودود","","صفة","Adjectives","","","","kk7w1093"],
+["ganz","-","كل (من جميع أنحاء العالم)","","مفردات","General","","","","kk7w1094"],
+["gar","-","إطلاقًا - أبدًا","","مفردات","General","","","","kk7w1095"],
+["geehrt","-","مبجل - موقر","","صفة","Adjectives","","","","kk7w1096"],
+["genug","-","كافٍ","","مفردات","General","","","","kk7w1097"],
+["gestern","-","أمس","","مفردات","Time","","","","kk7w1098"],
+["heiß","-","ساخن","","صفة","Adjectives","","","","kk7w1099"],
+["klar","-","واضح","","صفة","Adjectives","","","","kk7w1100"],
+["langweilig","-","ممل","","صفة","Adjectives","","","","kk7w1101"],
+["leer","-","فارغ","","صفة","Adjectives","","","","kk7w1102"],
+["leicht","-","سهل - خفيف","","صفة","Adjectives","","","","kk7w1103"],
+["nach Hause","-","إلى البيت","","مفردات","Home","","","","kk7w1104"],
+["neutral","-","محايد - حيادي","","صفة","Adjectives","","","","kk7w1105"],
+["oder","-","أو / (oder?) أليس كذلك؟","","أداة","General","","","","kk7w1106"],
+["offline","-","غير متصل","","صفة","General","","","","kk7w1107"],
+["samstags","-","كل يوم سبت","","مفردات","Time","","","","kk7w1108"],
+["schon wieder","-","مرة أخرى","","مفردات","General","","","","kk7w1109"],
+["schrecklich","-","مرعب، فظيع","","صفة","Adjectives","","","","kk7w1110"],
+["schwer","-","صعب - ثقيل","","صفة","Adjectives","","","","kk7w1111"],
+["später","-","فيما بعد","","مفردات","Time","","","","kk7w1112"],
+["Südamerika","-","أمريكا الجنوبية","","اسم","Travel","","","","kk7w1113"],
+["supernett","-","في منتهى الروعة","","صفة","Adjectives","","","","kk7w1114"],
+["wem","-","مَن (تسأل عن الداتيف)","","أداة","General","","","","kk7w1115"],
+["wohin","-","إلى أين","","أداة","General","","","","kk7w1116"]
 ];
-/* Kapitel 8 — Fit und gesund (images 18–20). The repeated body-part recap
-   on image 20 is represented once per word/sense in this chapter. Highlighted
-   example sentences are attached to their vocabulary cards, never standalone. */
+
 const RAW_K8 = [
-["Auge","das","عين","","اسم","Body"],
-["Bein","das","ساق","","اسم","Body"],
-["Blut","das","دم","","اسم","Body"],
-["Erbrechen","das","قيء","","اسم","Health"],
-["Fieber","das","حمى - سخنية","","اسم","Health"],
-["Gehirn","das","مخ","","اسم","Body"],
-["Gelenk","das","مفصل","","اسم","Body"],
-["Gewebe","das","نسيج","","اسم","Body"],
-["Herz","das","قلب","","اسم","Body"],
-["Immunsystem","das","الجهاز المناعي","","اسم","Health"],
-["Krankenhaus","das","مستشفى","","اسم","Health"],
-["Ohr","das","أذن","","اسم","Body"],
-["Organ","das","عضو","","اسم","Body"],
-["Symptom","das","عَرَض (أعراض)","","اسم","Health"],
-["Virus","das/der","فيروس","","اسم","Health"],
-["Arm","der","ذراع","","اسم","Body"],
-["Arzt","der","طبيب","","اسم","Health"],
-["Blutdruck","der","ضغط الدم","","اسم","Health"],
-["Darm","der","أمعاء","","اسم","Body"],
-["Durchfall","der","إسهال","","اسم","Health"],
-["Finger","der","إصبع","","اسم","Body"],
-["Fuß","der","قدم","","اسم","Body"],
-["Herzinfarkt","der","نوبة قلبية","","اسم","Health"],
-["Husten","der","سعال","","اسم","Health"],
-["Knochen","der","عظم","","اسم","Body"],
-["Körper","der","جسم","","اسم","Body"],
-["Krankenwagen","der","سيارة إسعاف","","اسم","Health"],
-["Magen","der","معدة","","اسم","Body"],
-["Mund","der","فم","","اسم","Body"],
-["Muskel","der","عضلة","","اسم","Body"],
-["Nerv","der","عصب","","اسم","Body"],
-["Notfall","der","حالة طوارئ","","اسم","Health"],
-["Patient","der","مريض","","اسم","Health"],
-["Rücken","der","ظهر","","اسم","Body"],
-["Schlaganfall","der","سكتة دماغية","","اسم","Health"],
-["Schmerz","der","ألم","","اسم","Health"],
-["Schnupfen","der","زكام - رشح","","اسم","Health"],
-["Stoffwechsel","der","التمثيل الغذائي","","اسم","Health"],
-["Stress","der","إجهاد","","اسم","Health"],
-["Tod","der","الموت","","اسم","Health"],
-["Tumor","der","ورم (حميد أو خبيث)","","اسم","Health"],
-["Ultraschall","der","موجات فوق صوتية","","اسم","Health"],
-["Zahn","der","سِنّ","","اسم","Body"],
-["Zeh","der","إصبع القدم","","اسم","Body"],
-["Allergie","die","حساسية","","اسم","Health"],
-["Angst","die","خوف","","اسم","Health"],
-["Ansteckung","die","عدوى","","اسم","Health"],
-["Arterie","die","شريان","","اسم","Body"],
-["Ärztin","die","طبيبة","","اسم","Health"],
-["Asthma","das","ربو","","اسم","Health"],
-["Atmung","die","تنفس","","اسم","Health"],
-["Bakterie","die","بكتيريا","","اسم","Health"],
-["Bandscheibe","die","غضروف","","اسم","Body"],
-["Behandlung","die","علاج (عام)","","اسم","Health"],
-["Blutung","die","نزيف","","اسم","Health"],
-["Blutuntersuchung","die","فحص الدم","","اسم","Health"],
-["Depression","die","اكتئاب","","اسم","Health"],
-["Desinfektion","die","تعقيم","","اسم","Health"],
-["Diabetes","der","مرض السكري","","اسم","Health"],
-["Diagnose","die","تشخيص","","اسم","Health"],
-["Entzündung","die","التهاب","","اسم","Health"],
-["Epidemie","die","وباء","","اسم","Health"],
-["Erkältung","die","نزلة برد (خفيفة)","","اسم","Health"],
-["Grippe","die","إنفلونزا (شديدة جدًا)","","اسم","Health"],
-["Hand","die","يد","","اسم","Body"],
-["Genesung","die","تعافٍ - تحسن (تدريجي)","","اسم","Health"],
-["Heilung","die","شفاء (كامل)","","اسم","Health"],
-["Haut","die","جلد","","اسم","Body"],
-["Immunität","die","مناعة","","اسم","Health"],
-["Impfung","die","تطعيم","","اسم","Health"],
-["Infektion","die","عدوى","","اسم","Health"],
-["Klinik","die","عيادة","","اسم","Health"],
-["Krankenversicherung","die","التأمين الصحي","","اسم","Health"],
-["Krankheit","die","مرض","","اسم","Health"],
-["Krebs","der","سرطان","","اسم","Health"],
-["Leber","die","كبد","","اسم","Body"],
-["Lumbalbandscheibe","die","انزلاق غضروفي قطني","","اسم","Body"],
-["Lunge","die","رئة","","اسم","Body"],
-["Medizin","die","دواء / طب","","اسم","Health"],
-["Migräne","die","صداع نصفي","","اسم","Health"],
-["Müdigkeit","die","تعب","","اسم","Health"],
-["Narbe","die","ندبة (أثر جرح)","","اسم","Health"],
-["Narkose","die","تخدير","","اسم","Health"],
-["Nase","die","أنف","","اسم","Body"],
-["Nebenwirkung","die","آثار جانبية","","اسم","Health"],
-["Niere","die","كلية","","اسم","Body"],
-["Operation","die","عملية جراحية","","اسم","Health"],
-["Pandemie","die","جائحة","","اسم","Health"],
-["Physiotherapie","die","علاج طبيعي","","اسم","Health"],
-["Psychotherapie","die","علاج نفسي","","اسم","Health"],
-["Quarantäne","die","حجر صحي","","اسم","Health"],
-["Rehabilitation","die","إعادة تأهيل","","اسم","Health"],
-["Röntgenaufnahme","die","صورة إشعاعية","","اسم","Health"],
-["Schulter","die","كتف","","اسم","Body"],
-["Schwellung","die","تورم (عام)","","اسم","Health"],
-["Sehne","die","وتر","","اسم","Body"],
-["Spritze","die","حقنة","","اسم","Health"],
-["Tablette","die","قرص دواء","","اسم","Health"],
-["Therapie","die","علاج","","اسم","Health"],
-["Übelkeit","die","غثيان","","اسم","Health"],
-["Überdosierung","die","جرعة زائدة","","اسم","Health"],
-["Untersuchung","die","فحص - كشف","","اسم","Health"],
-["Urinprobe","die","عينة بول","","اسم","Health"],
-["Vene","die","وريد","","اسم","Body"],
-["Verdauung","die","هضم","","اسم","Health"],
-["Verstopfung","die","إمساك (انسداد)","","اسم","Health"],
-["Wirbelsäule","die","عمود فقري","","اسم","Body"],
-["Wunde","die","جرح","","اسم","Health"],
-["Zelle","die","خلية","","اسم","Body"],
-["Zunge","die","لسان","","اسم","Body"],
-["Prävention","die","وقاية (صحية ورسمية أكثر)","","اسم","Health"],
-["Vorsorge","die","وقاية - احتياط (عامة أكثر)","","اسم","Health"],
-["anmachen","-","يشغل (نار أو نور)","","فعل","Common Verbs"],
-["ausmachen","-","يطفئ (نار أو نور)","","فعل","Common Verbs"],
-["aufmachen","-","يفتح (شيء له جانبين: باب ...) ","","فعل","Common Verbs"],
-["zumachen","-","يغلق (شيء له جانبين: باب ...) ","","فعل","Common Verbs"],
-["abwechseln","-","يغيّر - يبدّل","","فعل","Common Verbs"],
-["anziehen","-","يرتدي - يلبس","","فعل","Common Verbs"],
-["aufhängen","-","يعلّق - ينشر (غسيل) - يشنق","","فعل","Common Verbs"],
-["aufschreiben","-","يسجل - يدون","","فعل","Common Verbs"],
-["ausdrücken","-","يعبّر عن","","فعل","Common Verbs"],
-["baden","-","يستحم","","فعل","Common Verbs"],
-["bekommen","-","يستلم - يحصل على","","فعل","Common Verbs"],
-["bewegen","-","يحرّك","","فعل","Common Verbs"],
-["dazugehören","-","يتبع ذلك","","فعل","Common Verbs"],
-["dürfen","-","يُسمح له بأن","","فعل","Common Verbs"],
-["einschlafen","-","يدخل في النوم - يغفو","","فعل","Common Verbs"],
-["erschließen","-","يستنتج - يستخرج","","فعل","Common Verbs"],
-["geben","-","يعطي","","فعل","Common Verbs","Der Arzt gibt Anweisungen.","الطبيب يعطي إرشادات."],
-["sich hinlegen","-","يرقد - يضطجع","","فعل","Common Verbs"],
-["holen","-","يجلب - يحضر","","فعل","Common Verbs","Hol ein Glas Wasser.","أحضر كوبًا من الماء."],
-["husten","-","يكح - يسعل","","فعل","Common Verbs"],
-["kontrollieren","-","يفحص - يفتش","","فعل","Common Verbs"],
-["leben","-","يعيش","","فعل","Common Verbs"],
-["losgehen","-","يبدأ - ينصرف","","فعل","Common Verbs"],
-["nehmen","-","يأخذ","","فعل","Common Verbs","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً."],
-["rauchen","-","يدخن","","فعل","Common Verbs"],
-["rausgehen","-","يذهب خارجًا","","فعل","Common Verbs"],
-["riechen","-","يفوح برائحة - يشم","","فعل","Common Verbs"],
-["saubermachen","-","ينظف","","فعل","Common Verbs"],
-["schaffen","-","ينجز - يتم","","فعل","Common Verbs"],
-["sollen","-","ينبغي أن","","فعل","Common Verbs"],
-["untersuchen","-","يفحص","","فعل","Common Verbs"],
-["vergessen","-","ينسى","","فعل","Common Verbs"],
-["vermissen","-","يفتقد - يشتاق","","فعل","Common Verbs"],
-["vermuten","-","يخمن","","فعل","Common Verbs"],
-["versuchen","-","يحاول","","فعل","Common Verbs"],
-["vorlesen","-","يقرأ - يتلو (أمام أحد)","","فعل","Common Verbs"],
-["wegräumen","-","يزيل - يبعد","","فعل","Common Verbs"],
-["weh tun","-","يوجع - يؤلم","","فعل","Common Verbs"],
-["weitermachen","-","يواصل","","فعل","Common Verbs"],
-["wiedergeben","-","ينقل - يوضح","","فعل","Common Verbs"],
-["wiederholen","-","يكرر","","فعل","Common Verbs"],
-["wiegen","-","يزن","","فعل","Common Verbs"],
-["zerlegen","-","يُجزّئ - يفكك","","فعل","Common Verbs"],
-["Alter","das","العمر","","اسم","Health"],
-["Bett","das","سرير","","اسم","Home"],
-["Ergebnis","das","نتيجة","","اسم","General"],
-["Experiment","das","تجربة","","اسم","General"],
-["Fenster","das","شباك","","اسم","Home"],
-["Gebot","das","أمر - وصية","","اسم","General"],
-["Gesicht","das","وجه","","اسم","Body"],
-["Gewicht","das","وزن","","اسم","Health"],
-["Haar","das","شعر","","اسم","Body"],
-["Hausmittel","das","علاج منزلي - طب شعبي","","اسم","Health"],
-["Knie","das","ركبة","","اسم","Body"],
-["Kompositum","das","كلمات مركبة","","اسم","School"],
-["Labor","das","معمل","","اسم","Health"],
-["Pflaster","das","بلاستر","","اسم","Health"],
-["Rezept","das","روشتة","","اسم","Health"],
-["Suppenhuhn","das","دجاجة للشوربة","","اسم","Food"],
-["Verbot","das","منع - حظر - تحريم","","اسم","General"],
-["Arztbesuch","der","زيارة الطبيب","","اسم","Health"],
-["Ausdruck","der","تعبير - مصطلح","","اسم","General"],
-["Comic","der","قصص مصورة (كوميكس)","","اسم","Media"],
-["Doktor","der","دكتور","","اسم","Health"],
-["Forumsbeitrag","der","مشاركة في منتدى","","اسم","Media"],
-["Honig","der","عسل","","اسم","Food"],
-["Hustensaft","der","دواء الكحة","","اسم","Health","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً."],
-["Kontext","der","السياق","","اسم","School"],
-["Kopf","der","رأس","","اسم","Body"],
-["Körperteil","der","عضو في الجسم","","اسم","Body"],
-["Laborant","der","فني معمل","","اسم","Work"],
-["Notarzt","der","طبيب طوارئ","","اسم","Health"],
-["Physiotherapeut","der","أخصائي علاج طبيعي","","اسم","Health"],
-["Saft","der","عصير / دواء شراب","","اسم","Food","Nehmen Sie einen Saft gegen den Husten.","خذ شرابًا لعلاج السعال."],
-["Sportler","der","رياضي","","اسم","People"],
-["Sportschuh","der","حذاء رياضي","","اسم","Clothes"],
-["Therapeut","der","المعالج - طبيب معالج","","اسم","Health"],
-["Tipp","der","نصيحة","","اسم","General"],
-["Tropfen","der","قطرة (دواء - ماء - مطر)","","اسم","Health"],
-["Unfall","der","حادثة","","اسم","Health"],
-["Verband","der","ضمادة (على جرح)","","اسم","Health"],
-["Zettel","der","قطعة ورق","","اسم","General"],
-["Verletzte","der/die","المجروح - المصاب","","اسم","Health"],
-["Anweisung","die","إرشاد - توجيه","","اسم","Work"],
-["Apotheke","die","صيدلية","","اسم","Health"],
-["App","die","تطبيق","","اسم","Tech"],
-["Aufforderung","die","طلب","","اسم","General"],
-["Bauchschmerzen","die","ألم في البطن (مغص)","","اسم","Health"],
-["Bitte","die","طلب","","اسم","General","Ich habe eine Bitte: ...","لدي طلب: ..."],
-["Chips","die","شيبسي","","اسم","Food"],
-["Erlaubnis","die","تصريح - إذن - سماح","","اسم","General"],
-["Fitness-App","die","تطبيق لياقة بدنية","","اسم","Health"],
-["Freizeit","die","وقت الفراغ","","اسم","Daily"],
-["Größe","die","الحجم","","اسم","General"],
-["Halsschmerzen","die","ألم في الحلق","","اسم","Health"],
-["Hilfe","die","مساعدة","","اسم","General","Danke für Ihre Hilfe.","شكرًا لمساعدتكم."],
-["Hühnersuppe","die","شوربة دجاج","","اسم","Food"],
-["Kontrolle","die","مراقبة - تفتيش - تحكم / فحص","","اسم","General"],
-["Kopfschmerzen","die","ألم في الرأس (صداع)","","اسم","Health"],
-["Nelke","die","قرنفل","","اسم","Food"],
-["Rolle","die","دور (للشخص)","","اسم","General","Tauschen Sie die Rollen.","تبادلوا الأدوار."],
-["Rückenschmerzen","die","آلام في الظهر","","اسم","Health"],
-["Salbe","die","مرهم","","اسم","Health"],
-["Schlaftablette","die","قرص منوم","","اسم","Health"],
-["Sprachnachricht","die","رسالة صوتية (هاتف، واتساب)","","اسم","Tech"],
-["Strategie","die","استراتيجية - خطة","","اسم","General"],
-["Süßigkeit","die","حلوى","","اسم","Food"],
-["Tafel","die","سبورة","","اسم","School","Schreiben Sie den Satz an die Tafel.","اكتبوا الجملة على السبورة."],
-["Übung","die","تدريب - تمرين","","اسم","School"],
-["Zahnschmerzen","die","آلام الأسنان","","اسم","Health"],
-["aktiv","-","نشيط","","صفة","Adjectives"],
-["anstrengend","-","مرهق - مجهد - متعب","","صفة","Adjectives"],
-["strengend","-","مرهق - مجهد - متعب","","صفة","Adjectives"],
-["streng","-","صارم - قاسي","","صفة","Adjectives"],
-["egal","-","سيان - سواء","","صفة","Adjectives"],
-["erkältet","-","مصاب بالبرد","","صفة","Adjectives"],
-["erlaubt","-","مسموح","","صفة","Adjectives"],
-["faul","-","كسول","","صفة","Adjectives"],
-["fit","-","بصحة جيدة","","صفة","Adjectives"],
-["gefährlich","-","خطير","","صفة","Adjectives"],
-["gegen","-","ضد (مع الدواء)","","أداة","General"],
-["gerade","-","للتو - حالًا","","مفردات","General"],
-["glücklich","-","سعيد - محظوظ","","صفة","Adjectives"],
-["Gute Besserung!","-","أتمنى لك الشفاء (ألف سلامة)","","مفردات","Health"],
-["hungrig","-","جوعان","","صفة","Adjectives","Morgens bin ich richtig hungrig.","أكون جائعًا جدًا في الصباح."],
-["hurra","-","هتاف تشجيع","","مفردات","General"],
-["inhalieren","-","يستنشق بخارًا","","فعل","Common Verbs"],
-["jemand","-","شخص ما","","ضمير","General"],
-["leise","-","بصوت منخفض","","صفة","Adjectives"],
-["mindestens","-","على الأقل","","مفردات","General"],
-["müde","-","مجهد","","صفة","Adjectives"],
-["perfekt","-","ممتاز","","صفة","Adjectives"],
-["regelmäßig","-","بانتظام - منتظم","","صفة","Adjectives"],
-["richtig","-","صحيح","","صفة","Adjectives"],
-["ruhig","-","هادئ","","صفة","Adjectives","Seid bitte ruhig!","كونوا هادئين من فضلكم."],
-["schlecht","-","سيئ","","صفة","Adjectives","Mir ist so schlecht.","أشعر بسوء شديد."],
-["schwer","-","ثقيل","","صفة","Adjectives","Wie groß und wie schwer bist du?","كم طولك وكم وزنك؟"],
-["sicher","-","أكيد / آمن","","صفة","Adjectives"],
-["sofort","-","حالًا - فورًا","","مفردات","General"],
-["sportlich","-","رياضي","","صفة","Adjectives"],
-["täglich","-","يوميًا","","مفردات","Time"],
-["total","-","تمامًا - كليًا","","مفردات","General"],
-["verletzt","-","مجروح","","صفة","Health"],
-["zweimal","-","مرتين","","مفردات","General"],
-["Bauch","der","بطن","","اسم","Body"],
-["Hals","der","الرقبة - الحلق","","اسم","Body"],
-["Mond","der","قمر","","اسم","General"]
+["Auge","das","عين","","اسم","Body","","","Augen","kk8w1117"],
+["Bein","das","ساق","","اسم","Body","","","Beine","kk8w1118"],
+["Blut","das","دم","","اسم","Body","","","Blut","kk8w1119"],
+["Erbrechen","das","قيء","","اسم","Health","","","Erbrechen","kk8w1120"],
+["Fieber","das","حمى - سخنية","","اسم","Health","","","Fieber","kk8w1121"],
+["Gehirn","das","مخ","","اسم","Body","","","Gehirne","kk8w1122"],
+["Gelenk","das","مفصل","","اسم","Body","","","Gelenke","kk8w1123"],
+["Gewebe","das","نسيج","","اسم","Body","","","Gewebe","kk8w1124"],
+["Herz","das","قلب","","اسم","Body","","","Herzen","kk8w1125"],
+["Immunsystem","das","الجهاز المناعي","","اسم","Health","","","Immunsysteme","kk8w1126"],
+["Krankenhaus","das","مستشفى","","اسم","Health","","","Krankenhäuser","kk8w1127"],
+["Ohr","das","أذن","","اسم","Body","","","Ohren","kk8w1128"],
+["Organ","das","عضو","","اسم","Body","","","Organe","kk8w1129"],
+["Symptom","das","عَرَض (أعراض)","","اسم","Health","","","Symptome","kk8w1130"],
+["Virus","das","فيروس","","اسم","Health","","","Viren","kbk8-001"],
+["Virus","der","فيروس","","اسم","Health","","","Viren","kbk8-002"],
+["Arm","der","ذراع","","اسم","Body","","","Arme","kk8w1132"],
+["Arzt","der","طبيب","","اسم","Health","","","Ärzte","kk8w1133"],
+["Blutdruck","der","ضغط الدم","","اسم","Health","","","Blutdrücke","kk8w1134"],
+["Darm","der","أمعاء","","اسم","Body","","","Därme","kk8w1135"],
+["Durchfall","der","إسهال","","اسم","Health","","","Durchfälle","kk8w1136"],
+["Finger","der","إصبع","","اسم","Body","","","Finger","kk8w1137"],
+["Fuß","der","قدم","","اسم","Body","","","Füße","kk8w1138"],
+["Herzinfarkt","der","نوبة قلبية","","اسم","Health","","","Herzinfarkte","kk8w1139"],
+["Husten","der","سعال","","اسم","Health","","","Husten","kk8w1140"],
+["Knochen","der","عظم","","اسم","Body","","","Knochen","kk8w1141"],
+["Körper","der","جسم","","اسم","Body","","","Körper","kk8w1142"],
+["Krankenwagen","der","سيارة إسعاف","","اسم","Health","","","Krankenwagen","kk8w1143"],
+["Magen","der","معدة","","اسم","Body","","","Mägen","kk8w1144"],
+["Mund","der","فم","","اسم","Body","","","Münder","kk8w1145"],
+["Muskel","der","عضلة","","اسم","Body","","","Muskeln","kk8w1146"],
+["Nerv","der","عصب","","اسم","Body","","","Nerven","kk8w1147"],
+["Notfall","der","حالة طوارئ","","اسم","Health","","","Notfälle","kk8w1148"],
+["Patient","der","مريض","","اسم","Health","","","Patienten","kk8w1149"],
+["Rücken","der","ظهر","","اسم","Body","","","Rücken","kk8w1150"],
+["Schlaganfall","der","سكتة دماغية","","اسم","Health","","","Schlaganfälle","kk8w1151"],
+["Schmerz","der","ألم","","اسم","Health","","","Schmerzen","kk8w1152"],
+["Schnupfen","der","زكام - رشح","","اسم","Health","","","Schnupfen","kk8w1153"],
+["Stoffwechsel","der","التمثيل الغذائي","","اسم","Health","","","Stoffwechsel","kk8w1154"],
+["Stress","der","إجهاد","","اسم","Health","","","Stress","kk8w1155"],
+["Tod","der","الموت","","اسم","Health","","","Tod","kk8w1156"],
+["Tumor","der","ورم (حميد أو خبيث)","","اسم","Health","","","Tumoren","kk8w1157"],
+["Ultraschall","der","موجات فوق صوتية","","اسم","Health","","","Ultraschalle","kk8w1158"],
+["Zahn","der","سِنّ","","اسم","Body","","","Zähne","kk8w1159"],
+["Zeh","der","إصبع القدم","","اسم","Body","","","Zehen","kk8w1160"],
+["Allergie","die","حساسية","","اسم","Health","","","Allergien","kk8w1161"],
+["Angst","die","خوف","","اسم","Health","","","Ängste","kk8w1162"],
+["Ansteckung","die","عدوى","","اسم","Health","","","Ansteckungen","kk8w1163"],
+["Arterie","die","شريان","","اسم","Body","","","Arterien","kk8w1164"],
+["Ärztin","die","طبيبة","","اسم","Health","","","Ärztinnen","kk8w1165"],
+["Asthma","die","ربو","","اسم","Health","","","Asthma","kbk8-003"],
+["Atmung","die","تنفس","","اسم","Health","","","Atmung","kk8w1167"],
+["Bakterie","die","بكتيريا","","اسم","Health","","","Bakterien","kk8w1168"],
+["Bandscheibe","die","غضروف","","اسم","Body","","","Bandscheiben","kk8w1169"],
+["Behandlung","die","علاج (عام)","","اسم","Health","","","Behandlungen","kk8w1170"],
+["Blutung","die","نزيف","","اسم","Health","","","Blutungen","kk8w1171"],
+["Blutuntersuchung","die","فحص الدم","","اسم","Health","","","Blutuntersuchungen","kk8w1172"],
+["Depression","die","اكتئاب","","اسم","Health","","","Depressionen","kk8w1173"],
+["Desinfektion","die","تعقيم","","اسم","Health","","","Desinfektionen","kk8w1174"],
+["Diabetes","die","مرض السكري","","اسم","Health","","","Diabetes","kbk8-004"],
+["Diagnose","die","تشخيص","","اسم","Health","","","Diagnosen","kk8w1176"],
+["Entzündung","die","التهاب","","اسم","Health","","","Entzündungen","kk8w1177"],
+["Epidemie","die","وباء","","اسم","Health","","","Epidemien","kk8w1178"],
+["Erkältung","die","نزلة برد (خفيفة)","","اسم","Health","","","Erkältungen","kk8w1179"],
+["Grippe","die","إنفلونزا (شديدة جدًا)","","اسم","Health","","","Grippen","kk8w1180"],
+["Hand","die","يد","","اسم","Body","","","Hände","kk8w1181"],
+["Genesung","die","تعافٍ - تحسن (تدريجي)","","اسم","Health","","","Genesung","kk8w1182"],
+["Heilung","die","شفاء (كامل)","","اسم","Health","","","Heilung","kk8w1183"],
+["Haut","die","جلد","","اسم","Body","","","Häute","kk8w1184"],
+["Immunität","die","مناعة","","اسم","Health","","","Immunität","kk8w1185"],
+["Impfung","die","تطعيم","","اسم","Health","","","Impfungen","kk8w1186"],
+["Infektion","die","عدوى","","اسم","Health","","","Infektionen","kk8w1187"],
+["Klinik","die","عيادة","","اسم","Health","","","Kliniken","kk8w1188"],
+["Krankenversicherung","die","التأمين الصحي","","اسم","Health","","","Krankenversicherung","kk8w1189"],
+["Krankheit","die","مرض","","اسم","Health","","","Krankheiten","kk8w1190"],
+["Krebs","die","سرطان","","اسم","Health","","","Krebs","kbk8-005"],
+["Leber","die","كبد","","اسم","Body","","","Lebern","kk8w1192"],
+["Lumbalbandscheibe","die","انزلاق غضروفي قطني","","اسم","Body","","","Lumbalbandscheiben","kk8w1193"],
+["Lunge","die","رئة","","اسم","Body","","","Lungen","kk8w1194"],
+["Medizin","die","دواء / طب","","اسم","Health","","","Medizin","kk8w1195"],
+["Migräne","die","صداع نصفي","","اسم","Health","","","Migräne","kk8w1196"],
+["Müdigkeit","die","تعب","","اسم","Health","","","Müdigkeit","kk8w1197"],
+["Narbe","die","ندبة (أثر جرح)","","اسم","Health","","","Narben","kk8w1198"],
+["Narkose","die","تخدير","","اسم","Health","","","Narkosen","kk8w1199"],
+["Nase","die","أنف","","اسم","Body","","","Nasen","kk8w1200"],
+["Nebenwirkung","die","آثار جانبية","","اسم","Health","","","Nebenwirkungen","kk8w1201"],
+["Niere","die","كلية","","اسم","Body","","","Nieren","kk8w1202"],
+["Operation","die","عملية جراحية","","اسم","Health","","","Operationen","kk8w1203"],
+["Pandemie","die","جائحة","","اسم","Health","","","Pandemien","kk8w1204"],
+["Physiotherapie","die","علاج طبيعي","","اسم","Health","","","Physiotherapien","kk8w1205"],
+["Psychotherapie","die","علاج نفسي","","اسم","Health","","","Psychotherapien","kk8w1206"],
+["Quarantäne","die","حجر صحي","","اسم","Health","","","Quarantänen","kk8w1207"],
+["Rehabilitation","die","إعادة تأهيل","","اسم","Health","","","Rehabilitationen","kk8w1208"],
+["Röntgenaufnahme","die","صورة إشعاعية","","اسم","Health","","","Röntgenaufnahmen","kk8w1209"],
+["Schulter","die","كتف","","اسم","Body","","","Schultern","kk8w1210"],
+["Schwellung","die","تورم (عام)","","اسم","Health","","","Schwellungen","kk8w1211"],
+["Sehne","die","وتر","","اسم","Body","","","Sehnen","kk8w1212"],
+["Spritze","die","حقنة","","اسم","Health","","","Spritzen","kk8w1213"],
+["Tablette","die","قرص دواء","","اسم","Health","","","Tabletten","kk8w1214"],
+["Therapie","die","علاج","","اسم","Health","","","Therapien","kk8w1215"],
+["Übelkeit","die","غثيان","","اسم","Health","","","Übelkeit","kk8w1216"],
+["Überdosierung","die","جرعة زائدة","","اسم","Health","","","Überdosierungen","kk8w1217"],
+["Untersuchung","die","فحص - كشف","","اسم","Health","","","Untersuchungen","kk8w1218"],
+["Urinprobe","die","عينة بول","","اسم","Health","","","Urinproben","kk8w1219"],
+["Vene","die","وريد","","اسم","Body","","","Venen","kk8w1220"],
+["Verdauung","die","هضم","","اسم","Health","","","Verdauung","kk8w1221"],
+["Verstopfung","die","إمساك (انسداد)","","اسم","Health","","","Verstopfungen","kk8w1222"],
+["Wirbelsäule","die","عمود فقري","","اسم","Body","","","Wirbelsäule","kk8w1223"],
+["Wunde","die","جرح","","اسم","Health","","","Wunden","kk8w1224"],
+["Zelle","die","خلية","","اسم","Body","","","Zellen","kk8w1225"],
+["Zunge","die","لسان","","اسم","Body","","","Zungen","kk8w1226"],
+["Prävention","die","وقاية (صحية ورسمية أكثر)","","اسم","Health","","","Prävention","kk8w1227"],
+["Vorsorge","die","وقاية - احتياط (عامة أكثر)","","اسم","Health","","","Vorsorge","kk8w1228"],
+["anmachen","-","يشغل (نار أو نور)","","فعل","Common Verbs","","","","kk8w1229"],
+["ausmachen","-","يطفئ (نار أو نور)","","فعل","Common Verbs","","","","kk8w1230"],
+["aufmachen","-","يفتح (شيء له جانبان: باب، ...)","","فعل","Common Verbs","","","","kk8w1231"],
+["zumachen","-","يغلق (شيء له جانبان: باب، ...)","","فعل","Common Verbs","","","","kk8w1232"],
+["abwechseln","-","يغيّر - يبدّل","","فعل","Common Verbs","","","","kk8w1233"],
+["anziehen","-","يرتدي - يلبس","","فعل","Common Verbs","","","","kk8w1234"],
+["aufhängen","-","يعلّق - ينشر (غسيل) - يشنق","","فعل","Common Verbs","","","","kk8w1235"],
+["aufschreiben","-","يسجل - يدون","","فعل","Common Verbs","","","","kk8w1236"],
+["ausdrücken","-","يعبّر عن","","فعل","Common Verbs","","","","kk8w1237"],
+["baden","-","يستحم","","فعل","Common Verbs","","","","kk8w1238"],
+["bekommen","-","يستلم - يحصل على","","فعل","Common Verbs","","","","kk8w1239"],
+["bewegen","-","يحرّك","","فعل","Common Verbs","","","","kk8w1240"],
+["dazugehören","-","يتبع ذلك","","فعل","Common Verbs","","","","kk8w1241"],
+["dürfen","-","يُسمح له بأن","","فعل","Common Verbs","","","","kk8w1242"],
+["einschlafen","-","يدخل في النوم - يغفو","","فعل","Common Verbs","","","","kk8w1243"],
+["erschließen","-","يستنتج - يستخرج","","فعل","Common Verbs","","","","kk8w1244"],
+["geben","-","يعطي","","فعل","Common Verbs","Der Arzt gibt Anweisungen.","الطبيب يعطي إرشادات.","","kk8w1245"],
+["sich hinlegen","-","يرقد - يضطجع","","فعل","Common Verbs","","","","kk8w1246"],
+["holen","-","يجلب - يحضر","","فعل","Common Verbs","Hol ein Glas Wasser.","أحضر كوبًا من الماء.","","kk8w1247"],
+["husten","-","يكح - يسعل","","فعل","Common Verbs","","","","kk8w1248"],
+["kontrollieren","-","يفحص - يفتش","","فعل","Common Verbs","","","","kk8w1249"],
+["leben","-","يعيش","","فعل","Common Verbs","","","","kk8w1250"],
+["losgehen","-","يبدأ - ينصرف","","فعل","Common Verbs","","","","kk8w1251"],
+["nehmen","-","يأخذ","","فعل","Common Verbs","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً.","","kk8w1252"],
+["rauchen","-","يدخن","","فعل","Common Verbs","","","","kk8w1253"],
+["rausgehen","-","يذهب خارجًا","","فعل","Common Verbs","","","","kk8w1254"],
+["riechen","-","يفوح برائحة - يشم","","فعل","Common Verbs","","","","kk8w1255"],
+["saubermachen","-","ينظف","","فعل","Common Verbs","","","","kk8w1256"],
+["schaffen","-","ينجز - يتم","","فعل","Common Verbs","","","","kk8w1257"],
+["sollen","-","ينبغي أن","","فعل","Common Verbs","","","","kk8w1258"],
+["untersuchen","-","يفحص","","فعل","Common Verbs","","","","kk8w1259"],
+["vergessen","-","ينسى","","فعل","Common Verbs","","","","kk8w1260"],
+["vermissen","-","يفتقد - يشتاق","","فعل","Common Verbs","","","","kk8w1261"],
+["vermuten","-","يخمن","","فعل","Common Verbs","","","","kk8w1262"],
+["versuchen","-","يحاول","","فعل","Common Verbs","","","","kk8w1263"],
+["vorlesen","-","يقرأ - يتلو (أمام أحد)","","فعل","Common Verbs","","","","kk8w1264"],
+["wegräumen","-","يزيل - يبعد","","فعل","Common Verbs","","","","kk8w1265"],
+["weh tun","-","يوجع - يؤلم","","فعل","Common Verbs","","","","kk8w1266"],
+["weitermachen","-","يواصل","","فعل","Common Verbs","","","","kk8w1267"],
+["wiedergeben","-","ينقل - يوضح","","فعل","Common Verbs","","","","kk8w1268"],
+["wiederholen","-","يكرر","","فعل","Common Verbs","","","","kk8w1269"],
+["wiegen","-","يزن","","فعل","Common Verbs","","","","kk8w1270"],
+["zerlegen","-","يُجزّئ - يفكك","","فعل","Common Verbs","","","","kk8w1271"],
+["Alter","das","العمر","","اسم","Health","","","Alter","kk8w1272"],
+["Bett","das","سرير","","اسم","Home","","","Betten","kk8w1273"],
+["Ergebnis","das","نتيجة","","اسم","General","","","Ergebnisse","kk8w1274"],
+["Experiment","das","تجربة","","اسم","General","","","Experimente","kk8w1275"],
+["Fenster","das","شباك","","اسم","Home","","","Fenster","kk8w1276"],
+["Gebot","das","أمر - وصية","","اسم","General","","","Gebote","kk8w1277"],
+["Gesicht","das","وجه","","اسم","Body","","","Gesichter","kk8w1278"],
+["Gewicht","das","وزن","","اسم","Health","","","Gewichte","kk8w1279"],
+["Haar","das","شعر","","اسم","Body","","","Haare","kk8w1280"],
+["Hausmittel","das","علاج منزلي - طب شعبي","","اسم","Health","","","Hausmittel","kk8w1281"],
+["Knie","das","ركبة","","اسم","Body","","","Knie","kk8w1282"],
+["Kompositum","das","كلمات مركبة","","اسم","School","","","Komposita","kk8w1283"],
+["Labor","das","معمل","","اسم","Health","","","Labore","kk8w1284"],
+["Pflaster","das","بلاستر","","اسم","Health","","","Pflaster","kk8w1285"],
+["Rezept","das","روشتة","","اسم","Health","","","Rezepte","kk8w1286"],
+["Suppenhuhn","das","دجاجة للشوربة","","اسم","Food","","","Suppenhühner","kk8w1287"],
+["Verbot","das","منع - حظر - تحريم","","اسم","General","","","Verbote","kk8w1288"],
+["Arztbesuch","der","زيارة الطبيب","","اسم","Health","","","Arztbesuche","kk8w1289"],
+["Ausdruck","der","تعبير - مصطلح","","اسم","General","","","Ausdrücke","kk8w1290"],
+["Comic","der","قصص مصورة (كوميكس)","","اسم","Media","","","Comics","kk8w1291"],
+["Doktor","der","دكتور","","اسم","Health","","","Doktoren","kk8w1292"],
+["Forumsbeitrag","der","مشاركة في منتدى","","اسم","Media","","","Forumsbeiträge","kk8w1293"],
+["Honig","der","عسل","","اسم","Food","","","Honig","kk8w1294"],
+["Hustensaft","der","دواء الكحة","","اسم","Health","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً.","Hustensäfte","kk8w1295"],
+["Kontext","der","السياق","","اسم","School","","","Kontexte","kk8w1296"],
+["Kopf","der","رأس","","اسم","Body","","","Köpfe","kk8w1297"],
+["Körperteil","der","عضو في الجسم","","اسم","Body","","","Körperteile","kk8w1298"],
+["Laborant","der","فني معمل","","اسم","Work","","","Laboranten","kk8w1299"],
+["Notarzt","der","طبيب طوارئ","","اسم","Health","","","Notärzte","kk8w1300"],
+["Physiotherapeut","der","أخصائي علاج طبيعي","","اسم","Health","","","Physiotherapeuten","kk8w1301"],
+["Saft","der","عصير / دواء شراب","","اسم","Food","Nehmen Sie einen Saft gegen den Husten.","خذ شرابًا لعلاج السعال.","Säfte","kk8w1302"],
+["Sportler","der","رياضي","","اسم","People","","","Sportler","kk8w1303"],
+["Sportschuh","der","حذاء رياضي","","اسم","Clothes","","","Sportschuhe","kk8w1304"],
+["Therapeut","der","المعالج - طبيب معالج","","اسم","Health","","","Therapeuten","kk8w1305"],
+["Tipp","der","نصيحة","","اسم","General","","","Tipps","kk8w1306"],
+["Tropfen","der","قطرة (دواء - ماء - مطر)","","اسم","Health","","","Tropfen","kk8w1307"],
+["Unfall","der","حادثة","","اسم","Health","","","Unfälle","kk8w1308"],
+["Verband","der","ضمادة (على جرح)","","اسم","Health","","","Verbände","kk8w1309"],
+["Zettel","der","قطعة ورق","","اسم","General","","","Zettel","kk8w1310"],
+["Verletzte","der","المجروح - المصاب","","اسم","Health","","","Verletzten","kbk8-006"],
+["Verletzte","die","المصابة - المجروحة","","اسم","Health","","","Verletzten","kbk8-007"],
+["Anweisung","die","إرشاد - توجيه","","اسم","Work","","","Anweisungen","kk8w1312"],
+["Apotheke","die","صيدلية","","اسم","Health","","","Apotheken","kk8w1313"],
+["App","die","تطبيق","","اسم","Tech","","","Apps","kk8w1314"],
+["Aufforderung","die","طلب","","اسم","General","","","Aufforderungen","kk8w1315"],
+["Bauchschmerzen","die","ألم في البطن (مغص)","","اسم","Health","","","Bauchschmerzen","kk8w1316"],
+["Bitte","die","طلب","","اسم","General","Ich habe eine Bitte: ...","لدي طلب: ...","Bitten","kk8w1317"],
+["Chips","die","شيبسي","","اسم","Food","","","Chips","kk8w1318"],
+["Erlaubnis","die","تصريح - إذن - سماح","","اسم","General","","","Erlaubnisse","kk8w1319"],
+["Fitness-App","die","تطبيق لياقة بدنية","","اسم","Health","","","Fitness-Apps","kk8w1320"],
+["Freizeit","die","وقت الفراغ","","اسم","Daily","","","Freizeit","kk8w1321"],
+["Größe","die","الحجم","","اسم","General","","","Größen","kk8w1322"],
+["Halsschmerzen","die","ألم في الحلق","","اسم","Health","","","Halsschmerzen","kk8w1323"],
+["Hilfe","die","مساعدة","","اسم","General","Danke für Ihre Hilfe.","شكرًا لمساعدتكم.","Hilfen","kk8w1324"],
+["Hühnersuppe","die","شوربة دجاج","","اسم","Food","","","Hühnersuppen","kk8w1325"],
+["Kontrolle","die","مراقبة - تفتيش - تحكم / فحص","","اسم","General","","","Kontrollen","kk8w1326"],
+["Kopfschmerzen","die","ألم في الرأس (صداع)","","اسم","Health","","","Kopfschmerzen","kk8w1327"],
+["Nelke","die","قرنفل","","اسم","Food","","","Nelken","kk8w1328"],
+["Rolle","die","دور (للشخص)","","اسم","General","Tauschen Sie die Rollen.","تبادلوا الأدوار.","Rollen","kk8w1329"],
+["Rückenschmerzen","die","آلام في الظهر","","اسم","Health","","","Rückenschmerzen","kk8w1330"],
+["Salbe","die","مرهم","","اسم","Health","","","Salben","kk8w1331"],
+["Schlaftablette","die","قرص منوم","","اسم","Health","","","Schlaftabletten","kk8w1332"],
+["Sprachnachricht","die","رسالة صوتية (هاتف، واتساب)","","اسم","Tech","","","Sprachnachrichten","kk8w1333"],
+["Strategie","die","استراتيجية - خطة","","اسم","General","","","Strategien","kk8w1334"],
+["Süßigkeit","die","حلوى","","اسم","Food","","","Süßigkeiten","kk8w1335"],
+["Tafel","die","سبورة","","اسم","School","Schreiben Sie den Satz an die Tafel.","اكتبوا الجملة على السبورة.","Tafeln","kk8w1336"],
+["Übung","die","تدريب - تمرين","","اسم","School","","","Übungen","kk8w1337"],
+["Zahnschmerzen","die","آلام الأسنان","","اسم","Health","","","Zahnschmerzen","kk8w1338"],
+["aktiv","-","نشيط","","صفة","Adjectives","","","","kk8w1339"],
+["anstrengend","-","مرهق - مجهد - متعب","","صفة","Adjectives","","","","kk8w1340"],
+["strengend","-","مرهق - مجهد - متعب","","صفة","Adjectives","","","","kk8w1341"],
+["streng","-","صارم - قاسي","","صفة","Adjectives","","","","kk8w1342"],
+["egal","-","سيان - سواء","","صفة","Adjectives","","","","kk8w1343"],
+["erkältet","-","مصاب بالبرد","","صفة","Adjectives","","","","kk8w1344"],
+["erlaubt","-","مسموح","","صفة","Adjectives","","","","kk8w1345"],
+["faul","-","كسول","","صفة","Adjectives","","","","kk8w1346"],
+["fit","-","بصحة جيدة","","صفة","Adjectives","","","","kk8w1347"],
+["gefährlich","-","خطير","","صفة","Adjectives","","","","kk8w1348"],
+["gegen","-","ضد (مع الدواء)","","أداة","General","","","","kk8w1349"],
+["gerade","-","للتو - حالًا","","مفردات","General","","","","kk8w1350"],
+["glücklich","-","سعيد - محظوظ","","صفة","Adjectives","","","","kk8w1351"],
+["Gute Besserung!","-","أتمنى لك الشفاء (ألف سلامة)","","مفردات","Health","","","","kk8w1352"],
+["hungrig","-","جوعان","","صفة","Adjectives","Morgens bin ich richtig hungrig.","أكون جائعًا جدًا في الصباح.","","kk8w1353"],
+["hurra","-","هتاف تشجيع","","مفردات","General","","","","kk8w1354"],
+["inhalieren","-","يستنشق بخارًا","","فعل","Common Verbs","","","","kk8w1355"],
+["jemand","-","شخص ما","","ضمير","General","","","","kk8w1356"],
+["leise","-","بصوت منخفض","","صفة","Adjectives","","","","kk8w1357"],
+["mindestens","-","على الأقل","","مفردات","General","","","","kk8w1358"],
+["müde","-","مجهد","","صفة","Adjectives","","","","kk8w1359"],
+["perfekt","-","ممتاز","","صفة","Adjectives","","","","kk8w1360"],
+["regelmäßig","-","بانتظام - منتظم","","صفة","Adjectives","","","","kk8w1361"],
+["richtig","-","صحيح","","صفة","Adjectives","","","","kk8w1362"],
+["ruhig","-","هادئ","","صفة","Adjectives","Seid bitte ruhig!","كونوا هادئين من فضلكم.","","kk8w1363"],
+["schlecht","-","سيئ","","صفة","Adjectives","Mir ist so schlecht.","أشعر بسوء شديد.","","kk8w1364"],
+["schwer","-","ثقيل","","صفة","Adjectives","Wie groß und wie schwer bist du?","كم طولك وكم وزنك؟","","kk8w1365"],
+["sicher","-","أكيد / آمن","","صفة","Adjectives","","","","kk8w1366"],
+["sofort","-","حالًا - فورًا","","مفردات","General","","","","kk8w1367"],
+["sportlich","-","رياضي","","صفة","Adjectives","","","","kk8w1368"],
+["täglich","-","يوميًا","","مفردات","Time","","","","kk8w1369"],
+["total","-","تمامًا - كليًا","","مفردات","General","","","","kk8w1370"],
+["verletzt","-","مجروح","","صفة","Health","","","","kk8w1371"],
+["zweimal","-","مرتين","","مفردات","General","","","","kk8w1372"],
+["Bauch","der","بطن","","اسم","Body","","","Bäuche","kk8w1373"],
+["Hals","der","الرقبة - الحلق","","اسم","Body","","","Hälse","kk8w1374"],
+["Mond","der","قمر","","اسم","General","","","Monde","kk8w1375"]
 ];
+
+const RAW_K9 = [
+["aussehen","-","يبدو","","فعل","Common Verbs","","","","kbk9-001"],
+["besichtigen","-","يزور، يشاهد (مكان)","","فعل","Common Verbs","","","","kbk9-002"],
+["ein Formular ausfüllen","-","يملأ استمارة","","فعل","Common Verbs","","","","kbk9-003"],
+["sich freuen","-","يفرح - يسعد","","فعل","Common Verbs","","","","kbk9-004"],
+["packen","-","يعبئ، يحزم أمتعته","","فعل","Common Verbs","","","","kbk9-005"],
+["scheinen","-","تُشرق","","فعل","Common Verbs","","","","kbk9-006"],
+["schließen","-","يُغلق - يعقد - يُنهي","","فعل","Common Verbs","","","","kbk9-007"],
+["stellen","-","يضع","","فعل","Common Verbs","","","","kbk9-008"],
+["umziehen","-","ينتقل من مسكن لآخر","","فعل","Common Verbs","","","","kbk9-009"],
+["unterschreiben","-","يوقع","","فعل","Common Verbs","","","","kbk9-010"],
+["vermieten","-","يؤجر","","فعل","Common Verbs","","","","kbk9-011"],
+["zumachen","-","يغلق (شيء له جانبان)","","فعل","Common Verbs","","","","kbk9-012"],
+["Apartment","das","الشقة السكنية","","اسم","Home","","","Apartments","kbk9-013"],
+["Bad","das","الحمام","","اسم","Home","","","Bäder","kbk9-014"],
+["Erdgeschoss","das","الطابق الأرضي","","اسم","Home","","","Erdgeschosse","kbk9-015"],
+["Fachwerkhaus","das","منزل خشبي","","اسم","Home","","","Fachwerkhäuser","kbk9-016"],
+["Gerät","das","الجهاز","","اسم","Home","","","Geräte","kbk9-017"],
+["Heft","das","الدفتر - الكراسة","","اسم","School","","","Hefte","kbk9-018"],
+["Hochhaus","das","عمارة شاهقة - برج","","اسم","Home","","","Hochhäuser","kbk9-019"],
+["Holz","das","الخشب","","اسم","Home","","","Hölzer","kbk9-020"],
+["Licht","das","الضوء، النور","","اسم","Home","","","Lichter","kbk9-021"],
+["Loft","das","الدور العلوي","","اسم","Home","","","Lofts","kbk9-022"],
+["Luft","die","الهواء","","اسم","General","","","Luft","kbk9-023"],
+["Missfallen","das","استياء","","اسم","General","","","Missfallen","kbk9-024"],
+["Regal","das","الرف","","اسم","Home","","","Regale","kbk9-025"],
+["Reihenhaus","das","أحد بيوت مصفوفة ذات شكل واحد","","اسم","Home","","","Reihenhäuser","kbk9-026"],
+["Sofa","das","الكنبة","","اسم","Home","","","Sofas","kbk9-027"],
+["Zentrum","das","المركز - وسط المدينة","","اسم","General","","","Zentren","kbk9-028"],
+["Balkon","der","البلكونة","","اسم","Home","","","Balkone","kbk9-029"],
+["Baum","der","الشجرة","","اسم","General","","","Bäume","kbk9-030"],
+["Bewohner","der","الساكن","","اسم","General","","","Bewohner","kbk9-031"],
+["Blick","der","نظرة - منظر","","اسم","General","","","Blicke","kbk9-032"],
+["Fernseher","der","التليفزيون","","اسم","Home","","","Fernseher","kbk9-033"],
+["Flur","der","الطرقة","","اسم","Home","","","Flure","kbk9-034"],
+["Garten","der","الحديقة","","اسم","Home","","","Gärten","kbk9-035"],
+["Gefallen","der","الاعجاب","","اسم","General","","","Gefallen","kbk9-036"],
+["Glückwunsch","der","التهنئة","","اسم","General","","","Glückwünsche","kbk9-037"],
+["Herd","der","البوتاجاز","","اسم","Home","","","Herde","kbk9-038"],
+["Kühlschrank","der","الثلاجة","","اسم","Home","","","Kühlschränke","kbk9-039"],
+["Lieblingsort","der","المكان المفضل","","اسم","General","","","Lieblingsorte","kbk9-040"],
+["Nachteil","der","عيب","","اسم","General","","","Nachteile","kbk9-041"],
+["Vorteil","der","ميزة","","اسم","General","","","Vorteile","kbk9-042"],
+["Raum","der","القاعة - المكان","","اسم","Home","","","Räume","kbk9-043"],
+["Samstagabend","der","مساء السبت","","اسم","Time","","","Samstagabende","kbk9-044"],
+["Schrank","der","دولاب - وحدة تخزين","","اسم","Home","","","Schränke","kbk9-045"],
+["Schreibtisch","der","المكتب","","اسم","Home","","","Schreibtische","kbk9-046"],
+["Sessel","der","كرسي بمسندين","","اسم","Home","","","Sessel","kbk9-047"],
+["Stock","der","الطابق","","اسم","Home","","","Stöcke","kbk9-048"],
+["Stuhl","der","الكرسي","","اسم","Home","","","Stühle","kbk9-049"],
+["Teppich","der","السجادة","","اسم","Home","","","Teppiche","kbk9-050"],
+["Textbaustein","der","وحدات النص","","اسم","School","","","Textbausteine","kbk9-051"],
+["Umzug","der","الانتقال إلى مسكن آخر","","اسم","Home","","","Umzüge","kbk9-052"],
+["Vermieter","der","المؤجر","","اسم","Home","","","Vermieter","kbk9-053"],
+["Vertrag","der","العقد","","اسم","General","","","Verträge","kbk9-054"],
+["Wunsch","der","الأمنية","","اسم","General","","","Wünsche","kbk9-055"],
+["Altbauwohnung","die","مسكن قديم","","اسم","Home","","","Altbauwohnungen","kbk9-056"],
+["Äußerung","die","القول - التعبير","","اسم","General","","","Äußerungen","kbk9-057"],
+["Begeisterung","die","حماس","","اسم","General","","","Begeisterung","kbk9-058"],
+["Blume","die","الوردة","","اسم","General","","","Blumen","kbk9-059"],
+["Decke","die","السقف","","اسم","Home","","","Decken","kbk9-060"],
+["Dusche","die","الدش","","اسم","Home","","","Duschen","kbk9-061"],
+["Einweihungsfeier","die","حفل الافتتاح","","اسم","General","","","Einweihungsfeiern","kbk9-062"],
+["Feier","die","الحفلة - الاحتفال","","اسم","General","","","Feiern","kbk9-063"],
+["Kaffeemaschine","die","ماكينة القهوة","","اسم","Home","","","Kaffeemaschinen","kbk9-064"],
+["Kiste","die","الصندوق","","اسم","Home","","","Kisten","kbk9-065"],
+["Küche","die","المطبخ","","اسم","Home","","","Küchen","kbk9-066"],
+["Lage","die","الموقع / الوضع","","اسم","Home","","","Lagen","kbk9-067"],
+["Lampe","die","المصباح","لامبه","اسم","Home","","","Lampen","kk3w476"],
+["Miete","die","الإيجار","","اسم","Home","","","Mieten","kbk9-068"],
+["Möbel","die","الأثاث - الموبيليا","","اسم","Home","","","Möbel","kbk9-069"],
+["Nähe","die","القرب","","اسم","Home","","","Nähe","kbk9-070"],
+["Pflanze","die","النبات","","اسم","General","","","Pflanzen","kbk9-071"],
+["Spülmaschine","die","غسالة الأطباق","","اسم","Home","","","Spülmaschinen","kbk9-072"],
+["Terrasse","die","الشرفة","","اسم","Home","","","Terrassen","kbk9-073"],
+["Toilette","die","الحمام","","اسم","Home","","","Toiletten","kbk9-074"],
+["Treppe","die","درج - سلم","","اسم","Home","","","Treppen","kbk9-075"],
+["Tür","die","الباب","تور","اسم","Home","","","Türen","kk0w16"],
+["Überschrift","die","عنوان (كتاب أو مقال أو فقرة)","","اسم","School","","","Überschriften","kbk9-076"],
+["Waschmaschine","die","غسالة الملابس","","اسم","Home","","","Waschmaschinen","kbk9-077"],
+["Wechselpräposition","die","حروف جر متغيرة (A./D.)","","اسم","School","","","Wechselpräpositionen","kbk9-078"],
+["WG","die","السكن الجماعي","","اسم","Home","","","WGs","kbk9-079"],
+["Wohnfläche","die","مساحة السكن","","اسم","Home","","","Wohnflächen","kbk9-080"],
+["Wohnform","die","شكل السكن","","اسم","Home","","","Wohnformen","kbk9-081"],
+["Wohn-Situation","die","الوضع السكني","","اسم","Home","","","Wohn-Situationen","kbk9-082"],
+["Wohnung","die","المسكن","","اسم","Home","","","Wohnungen","kbk9-083"],
+["Wohnungsanzeige","die","إعلان عن مسكن","","اسم","Home","","","Wohnungsanzeigen","kbk9-084"],
+["Wohnungssuche","die","البحث عن مسكن","","اسم","Home","","","Wohnungssuche","kbk9-085"],
+["aus (D.)","-","من (منشأ أو خامة)","","أداة","General","","","","kbk9-112"],
+["bald","-","في القريب","","مفردات","General","","","","kbk9-113"],
+["besonders","-","خاصة","","مفردات","General","","","","kbk9-114"],
+["billig","-","رخيص","","صفة","Adjectives","","","","kbk9-115"],
+["direkt","-","مباشرة","","صفة","Adjectives","","","","kbk9-116"],
+["doch","-","بالفعل (توابل)","","مفردات","General","","","","kbk9-117"],
+["dunkel","-","مظلم، معتم / داكن (مع الألوان)","","صفة","Adjectives","","","","kbk9-118"],
+["ein paar","-","بعض","","مفردات","General","","","","kbk9-119"],
+["elegant","-","أنيق","","صفة","Adjectives","","","","kbk9-120"],
+["fehlend","-","ناقص - مفقود","","صفة","Adjectives","","","","kbk9-121"],
+["gemütlich","-","مريح","","صفة","Adjectives","","","","kbk9-122"],
+["genau","-","بالضبط - مضبوط","","صفة","Adjectives","","","","kbk9-123"],
+["günstig","-","مناسب","","صفة","Adjectives","","","","kbk9-124"],
+["hässlich","-","قبيح","","صفة","Adjectives","","","","kbk9-125"],
+["hell","-","مُضِئ / فاتح (مع الألوان)","","صفة","Adjectives","","","","kbk9-126"],
+["hinter (A. / D.)","-","خلف","","أداة","General","","","","kbk9-092"],
+["ideal","-","مثالي","","صفة","Adjectives","","","","kbk9-127"],
+["jung","-","صغير السن - شاب","","صفة","Adjectives","","","","kbk9-128"],
+["maximal","-","بأقصى حد","","صفة","Adjectives","","","","kbk9-129"],
+["neben (A. / D.)","-","بجانب (وغير ملاصق)","","أداة","General","","","","kbk9-089"],
+["negativ","-","سلبي","","صفة","Adjectives","","","","kbk9-130"],
+["nicht mehr","-","لم يعد على الإطلاق","","مفردات","General","","","","kbk9-131"],
+["nie","-","أبداً","","مفردات","Time","","","","kbk9-132"],
+["oben","-","بالأعلى","","مفردات","General","","","","kbk9-133"],
+["positiv","-","إيجابي","","صفة","Adjectives","","","","kbk9-134"],
+["qm (Quadratmeter)","-","المتر المربع","","مفردات","General","","","","kbk9-135"],
+["renoviert","-","مجدد - مصلح - مرمم","","صفة","Adjectives","","","","kbk9-136"],
+["top","-","ممتاز، رائع","","صفة","Adjectives","","","","kbk9-137"],
+["über (A. / D.)","-","عبر - فوق (وغير ملاصق)","","أداة","General","","","","kbk9-090"],
+["ungefähr","-","تقريبا","","مفردات","General","","","","kbk9-138"],
+["unter (A. / D.)","-","تحت","","أداة","General","","","","kbk9-091"],
+["weit","-","واسع / بعيد","","صفة","Adjectives","","","","kbk9-139"],
+["zentral","-","مركزي","","صفة","Adjectives","","","","kbk9-140"],
+["ziehen","-","ينتقل إلى مسكن / يسحب","","فعل","Common Verbs","","","","kbk9-106"],
+["zufrieden","-","راضي","","صفة","Adjectives","","","","kbk9-141"],
+["zurzeit","-","في الوقت الحالي","","مفردات","Time","","","","kbk9-142"],
+["zwischen (A. / D.)","-","بين","","أداة","General","","","","kbk9-094"],
+["braun","-","بني","","صفة","Colors","","","","kbk9-143"],
+["gelb","-","أصفر","","صفة","Colors","","","","kbk9-144"],
+["grau","-","رمادي","","صفة","Colors","","","","kbk9-145"],
+["lila","-","بنفسجي","","صفة","Colors","","","","kbk9-146"],
+["orange","-","برتقالي","","صفة","Colors","","","","kbk9-147"],
+["schwarz","-","أسود","","صفة","Colors","","","","kbk9-148"],
+["weiß","-","أبيض","","صفة","Colors","","","","kbk9-149"],
+["Arbeitszimmer","das","حجرة المكتب","","اسم","Home","","","Arbeitszimmer","kbk9-150"],
+["Kinderzimmer","das","غرفة الأطفال","","اسم","Home","","","Kinderzimmer","kbk9-151"],
+["Lieblingszimmer","das","الغرفة المفضلة","","اسم","Home","","","Lieblingszimmer","kbk9-152"],
+["Wohnzimmer","das","غرفة المعيشة (الصالة)","","اسم","Home","","","Wohnzimmer","kbk9-153"],
+["Schlafzimmer","das","غرفة النوم","","اسم","Home","","","Schlafzimmer","kbk9-154"]
+];
+
+const RAW_K10 = [
+["betreuen","-","يشرف على","","فعل","Common Verbs","","","","kbk10-001"],
+["fliegen","-","يطير / يسافر بالطائرة","","فعل","Common Verbs","","","","kbk10-002"],
+["geben","-","يعطي","","فعل","Common Verbs","Der Arzt gibt Anweisungen.","الطبيب يعطي إرشادات.","","kbk10-003"],
+["haben","-","يمتلك - عنده","هابن","فعل","Common Verbs","Ich habe einen Laptop.","لدي لابتوب.","","kbk10-004"],
+["laufen","-","يجري - يسير","","فعل","Common Verbs","","","","kbk10-005"],
+["malen","-","يلون - يطلي","","فعل","Common Verbs","","","","kbk10-006"],
+["sich melden","-","يُبلغ - يجيب على التليفون","","فعل","Common Verbs","","","","kbk10-007"],
+["mischen","-","يخلط","","فعل","Common Verbs","","","","kbk10-008"],
+["nachfragen","-","يستفسر عن","","فعل","Common Verbs","","","","kbk10-009"],
+["nehmen","-","يأخذ","","فعل","Common Verbs","Den Hustensaft müssen Sie abends nehmen.","يجب أن تتناول شراب السعال مساءً.","","kbk10-010"],
+["segeln","-","يبحر","","فعل","Common Verbs","","","","kbk10-011"],
+["sein","-","يكون","زاين","فعل","Common Verbs","Ich bin Mohammad.","أنا محمد.","","kbk10-012"],
+["stattfinden","-","يُعقد - يُقام","","فعل","Common Verbs","","","","kbk10-013"],
+["trainieren","-","يتمرن - يتدرب","","فعل","Common Verbs","","","","kbk10-014"],
+["verbinden","-","يربط - يوصل - (تليفونيًا)","فيربندن","فعل","Common Verbs","Ich verbinde dich.","أنا أصلك بالهاتف.","","kbk10-015"],
+["verdienen","-","يتقاضى أجرًا - يكتسب (مال)","","فعل","Common Verbs","","","","kbk10-016"],
+["verkaufen","-","يبيع","","فعل","Common Verbs","","","","kbk10-017"],
+["vorbei (sein)","-","ينقضي","","فعل","Common Verbs","","","","kbk10-018"],
+["vorspielen","-","يؤدي (مشهد) - يعزف أمام - يدعي","","فعل","Common Verbs","","","","kbk10-019"],
+["Angebot","das","العرض","","اسم","Work","","","Angebote","kbk10-020"],
+["Ausland","das","الخارج (خارج البلاد)","","اسم","Travel","","","Ausland","kbk10-021"],
+["Computerproblem","das","مشكلة في الكمبيوتر","","اسم","Tech","","","Computerprobleme","kbk10-022"],
+["Ende","das","النهاية","","اسم","General","","","Enden","kbk10-023"],
+["Festspiel","das","مهرجان - عرض احتفالي","","اسم","General","","","Festspiele","kbk10-024"],
+["Internet","das","الانترنت","","اسم","Tech","","","Internet","kbk10-025"],
+["Job-Portal","das","البوابة الالكترونية للتوظيف","","اسم","Work","","","Job-Portale","kbk10-026"],
+["Karussell","das","أرجوحة الخيل في الملاهي","","اسم","General","","","Karusselle","kbk10-027"],
+["Kaufhaus","das","متجر","","اسم","Shopping","","","Kaufhäuser","kbk10-028"],
+["Kulturfestival","das","مهرجان ثقافي","","اسم","General","","","Kulturfestivals","kbk10-029"],
+["Perfekt","das","زمن ماضي","","اسم","School","","","Perfekt","kbk10-030"],
+["Profil","das","الشخصية - الصفات المميزة للشخص","","اسم","Work","","","Profile","kbk10-031"],
+["Projekt","das","المشروع","","اسم","Work","","","Projekte","kbk10-032"],
+["Semester","das","الثرم","","اسم","University","","","Semester","kbk10-033"],
+["Studio","das","أستوديو","","اسم","University","","","Studios","kbk10-034"],
+["Studium","das","الدراسة الجامعية","","اسم","University","","","Studien","kbk10-035"],
+["Unicafé","das","مقهى الجامعة","","اسم","University","","","Unicafés","kbk10-036"],
+["Anfang","der","البداية","","اسم","General","","","Anfänge","kbk10-037"],
+["Anhang","der","ملحق - مرفق","","اسم","General","","","Anhänge","kbk10-038"],
+["Anruf","der","مكالمة تليفونية","","اسم","General","","","Anrufe","kbk10-039"],
+["Anschluss","der","وصلة - اتصال","","اسم","General","","","Anschlüsse","kbk10-040"],
+["Arbeitsplatz","der","مكان العمل","","اسم","Work","","","Arbeitsplätze","kbk10-041"],
+["Ehemann","der","الزوج","إيه مان","اسم","Family","","","Ehemänner","kbk10-042"],
+["Ehefrau","die","الزوجة","إيه فراو","اسم","Family","","","Ehefrauen","kbk10-043"],
+["Feierabend","der","نهاية الدوام","","اسم","Work","","","Feierabende","kbk10-044"],
+["Händler","der","تاجر","","اسم","Work","","","Händler","kbk10-045"],
+["Hotelchef","der","مدير الفندق","","اسم","Work","","","Hotelchefs","kbk10-046"],
+["Job","der","الوظيفة","","اسم","Work","","","Jobs","kbk10-047"],
+["Künstler","der","الفنان","","اسم","Work","","","Künstler","kbk10-048"],
+["Professor","der","أستاذ جامعي","","اسم","University","","","Professoren","kbk10-049"],
+["Punkt","der","نقطة - علامة - درجة","بونكت","اسم","School","","","Punkte","kbk10-050"],
+["Saison-Job","der","وظيفة موسمية","","اسم","Work","","","Saison-Jobs","kbk10-051"],
+["Segellehrer","der","مدرب إبحار","","اسم","Work","","","Segellehrer","kbk10-052"],
+["Sekretär","der","السكرتير","","اسم","Work","","","Sekretäre","kbk10-053"],
+["Spaziergang","der","التجول","","اسم","Daily","","","Spaziergänge","kbk10-054"],
+["Statist","der","كومبارس","","اسم","Media","","","Statisten","kbk10-055"],
+["Stollen","der","كعكة عيد الميلاد","","اسم","Food","","","Stollen","kbk10-056"],
+["Tennisplatz","der","ساحة لعب التنس","","اسم","General","","","Tennisplätze","kbk10-057"],
+["Unterricht","der","التدريس - المحاضرة","","اسم","School","","","Unterricht","kbk10-058"],
+["Weihnachtsmarkt","der","سوق عيد الميلاد","","اسم","General","","","Weihnachtsmärkte","kbk10-059"],
+["Zuschauer","der","المشاهد","","اسم","People","","","Zuschauer","kbk10-060"],
+["Agentur für Arbeit","die","وكالة العمل والتشغيل","","اسم","Work","","","Agentur für Arbeit","kbk10-061"],
+["Attraktion","die","الجذب - الشيء الجذاب","","اسم","General","","","Attraktionen","kbk10-062"],
+["Aufgabe","die","الواجب - المهمة","","اسم","School","","","Aufgaben","kbk10-063"],
+["Baustelle","die","موقع بناء أو إنشاءات","","اسم","Work","","","Baustellen","kbk10-064"],
+["Bewerbung","die","التقدم بطلب على وظيفة","","اسم","Work","","","Bewerbungen","kbk10-065"],
+["Bühne","die","خشبة المسرح","","اسم","General","","","Bühnen","kbk10-066"],
+["Computerfirma","die","شركة كمبيوتر","","اسم","Work","","","Computerfirmen","kbk10-067"],
+["Durchwahl","die","الاتصال المباشر","","اسم","Work","","","Durchwahlen","kbk10-068"],
+["Heimat","die","الموطن","","اسم","General","","","Heimat","kbk10-069"],
+["Karriere","die","مسيرة مهنية ناجحة","","اسم","Work","","","Karrieren","kbk10-070"],
+["Kursstatistik","die","احصائية في الدورة التعليمية","","اسم","School","","","Kursstatistiken","kbk10-071"],
+["Liste","die","قائمة","","اسم","General","","","Listen","kbk10-072"],
+["Nachrichten","die","الأخبار (النشرة)","","اسم","Media","","","Nachrichten","kbk10-073"],
+["Oper","die","الأوبرا","","اسم","General","","","Opern","kbk10-074"],
+["Ortsveränderung","die","تغيير الموقع","","اسم","General","","","Ortsveränderungen","kbk10-075"],
+["Prüfung","die","الامتحان","","اسم","School","","","Prüfungen","kbk10-076"],
+["Radiosendung","die","برنامج راديو","","اسم","Media","","","Radiosendungen","kbk10-077"],
+["Statistik","die","الاحصائية","","اسم","School","","","Statistiken","kbk10-078"],
+["Stelle","die","الوظيفة","","اسم","Work","","","Stellen","kbk10-079"],
+["Veranstaltung","die","فعالية - حدث","","اسم","General","","","Veranstaltungen","kbk10-080"],
+["Ware","die","البضاعة","","اسم","Shopping","","","Waren","kbk10-081"],
+["Werkstatt","die","ورشة","","اسم","Work","","","Werkstätten","kbk10-082"],
+["arbeitslos","-","عاطل - بدون عمل","","صفة","Adjectives","","","","kbk10-083"],
+["beide","-","كلا - كلاهما","","مفردات","General","","","","kbk10-084"],
+["berühmt","-","مشهور","","صفة","Adjectives","","","","kbk10-085"],
+["besetzt","-","مشغول","","صفة","Adjectives","","","","kbk10-086"],
+["bestimmt","-","محدد - بالتحديد","بشتمت","صفة","Adjectives","Bestimmt!","بالتأكيد!","","kbk10-087"],
+["durch","-","من خلال","دورش","أداة","General","Durch die Stadt.","من خلال المدينة.","","kbk10-088"],
+["ebenso","-","بالمثل - كذلك","","مفردات","General","","","","kbk10-089"],
+["eilig","-","مستعجل","","صفة","Adjectives","","","","kbk10-090"],
+["fleißig","-","مجتهد","","صفة","Adjectives","","","","kbk10-091"],
+["freundlich","-","لطيف - ودود","","صفة","Adjectives","","","","kbk10-092"],
+["früher","-","سابقًا","","مفردات","Time","","","","kbk10-093"],
+["her","-","هنا - إلى هنا","","مفردات","General","","","","kbk10-094"],
+["insgesamt","-","إجمالًا","","مفردات","General","","","","kbk10-095"],
+["kaum","-","تقريبًا لا - بالكاد","","مفردات","General","","","","kbk10-096"],
+["leer","-","فارغ","","صفة","Adjectives","","","","kbk10-097"],
+["letzt-","-","الماضي","","صفة","Adjectives","","","","kbk10-098"],
+["mal","-","مرة","","مفردات","General","","","","kbk10-099"],
+["normal","-","عادي","","صفة","Adjectives","","","","kbk10-100"],
+["nur noch","-","ما زال فقط","","مفردات","General","","","","kbk10-101"],
+["wie bitte","-","عفوا؟","","مفردات","General","","","","kbk10-102"],
+["wirklich","-","حقيقي - واقعي","فيركلِش","مفردات","General","Wirklich?","حقًا؟","","kbk10-103"]
+];
+/* ===== DM-ACTIVE-BANK-END ===== */
 
 /* ============ الجمع الكامل لكل اسم "De|art" -> الجمع ============ */
 const PLURAL_A = {
@@ -1533,6 +1757,8 @@ const KAPITEL = [
 {id:"K6",name:"Kapitel 6 – Zeit mit Freunden",icon:"🎉"},
 {id:"K7",name:"Kapitel 7 – Arbeitsalltag",icon:"💼"},
 {id:"K8",name:"Kapitel 8 – Fit und gesund",icon:"💪"},
+{id:"K9",name:"Kapitel 9 – Meine Wohnung",icon:"🏠"},
+{id:"K10",name:"Kapitel 10 – Studium und Beruf",icon:"🎓"},
 {id:"KX",name:"➕ كلماتي المضافة",icon:"⭐"}
 ];
 function kapName(k){
@@ -1744,24 +1970,24 @@ function autoExample(de,art,type,cat,ar,n){
 }
 function simplePick(frames,de,ar,H){const f=frames[H%frames.length];return [f.de.split("{de}").join(de).split("{ar}").join(ar),f.ar.split("{de}").join(de).split("{ar}").join(ar)];}
 function buildVocab(){
-  const blocks=[["K0",RAW_K0],["K1",RAW_K1],["K2",RAW_K2],["K3",RAW_K3],["K4",RAW_K4],["K5",RAW_K5],["K6",RAW_K6],["K7",RAW_K7],["K8",RAW_K8]];
+  const blocks=[["K1",RAW_K1],["K2",RAW_K2],["K3",RAW_K3],["K4",RAW_K4],["K5",RAW_K5],["K6",RAW_K6],["K7",RAW_K7],["K8",RAW_K8],["K9",RAW_K9],["K10",RAW_K10]];
   const out=[],seen={};let n=0;
   blocks.forEach(function(b){
     const kap=b[0];
-    /* K1-K5 keep the historical de+article dedupe. K6-K8 are new image
-       packets whose printed lists intentionally repeat a few words from
-       earlier chapters (gehen, Karte, zeigen ...). Scope their dedupe to the
-       chapter + Arabic meaning so every printed row survives and the two
-       different "die Bank" meanings stay distinct. */
-    const scoped=kap==="K6"||kap==="K7"||kap==="K8";
+    /* Exact duplicates are scoped to one chapter: the printed lists repeat
+       words across chapters on purpose, and "die Bank" carries two meanings
+       in K7. The Arabic gloss is part of the key so those two rows survive. */
     b[1].forEach(function(r){
-      const key=scoped?kap+"|"+r[0]+"|"+r[1]+"|"+r[2]:r[0]+"|"+r[1];
+      const key=kap+"|"+r[0]+"|"+r[1]+"|"+r[2];
       if(seen[key])return;seen[key]=1;n++;
       const auto=autoExample(r[0],r[1],r[4],r[5],r[2],n);
-      /* RAW_K0..RAW_K8 is the explicit image-sourced bank (see the data
-         comment above). flashSource is the deck-scoping marker: generated,
-         curriculum, library and user-added rows never receive it. */
-      out.push({id:"k"+kap.toLowerCase()+"w"+n,de:r[0],art:r[1],ar:r[2],pron:r[3],type:r[4],cat:r[5],ex:r[6]||auto[0],exAr:r[7]||auto[1],kap:kap,level:"A1",plural:r[8]||PLURAL[r[0]+"|"+r[1]]||"",img:WORD_IMG[r[0]+"|"+r[1]]||"",flashSource:"image"});
+      /* RAW_K1..RAW_K10 is the explicit image-sourced bank (see the data
+         comment above). Index 9 is the stable id generated by
+         tools/build-flash-book-vocab.js; reusing it keeps browser SRS and
+         favourites attached when a row moves or the file is regenerated.
+         flashSource is the deck-scoping marker: generated, curriculum,
+         library and user-added rows never receive it. */
+      out.push({id:r[9]||("k"+kap.toLowerCase()+"w"+n),de:r[0],art:r[1],ar:r[2],pron:r[3],type:r[4],cat:r[5],ex:r[6]||auto[0],exAr:r[7]||auto[1],kap:kap,level:"A1",plural:r[8]||PLURAL[r[0]+"|"+r[1]]||"",img:WORD_IMG[r[0]+"|"+r[1]]||"",flashSource:"image"});
     });
   });
   return out;
@@ -2004,7 +2230,7 @@ function allVerbs(){
 }
 /* ============ STATE ============ */
 const LS_KEY = "deutsch_master_v2";
-function defaultState(){return{customWords:[],status:{},favs:[],quizHistory:[],totalCorrect:0,totalAnswered:0,testsTaken:0,studyDays:{},streak:{count:0,last:"",longest:0},planner:{words:20,sentences:10,minutes:30,day:"",dw:0,ds:0,dm:0},settings:{theme:"dark",speed:1,color:"default",germanVoiceURI:""},review:{},xp:0,bestPct:0,maxCombo:0,mistakes:{},lastQuiz:null};}
+function defaultState(){return{customWords:[],status:{},favs:[],quizHistory:[],totalCorrect:0,totalAnswered:0,testsTaken:0,studyDays:{},streak:{count:0,last:"",longest:0},planner:{words:20,sentences:10,minutes:30,day:"",dw:0,ds:0,dm:0},settings:{theme:"dark",speed:1,color:"default",germanVoiceURI:""},review:{},xp:0,bestPct:0,maxCombo:0,mistakes:{},lastQuiz:null,flashSession:null};}
 function normalizeState(p){
   const base=defaultState();
   const src=(p&&typeof p==="object"&&!Array.isArray(p))?p:{};
@@ -2660,6 +2886,104 @@ function dmRefreshVisibleAfterMerge(){
   }catch(e){}
   return null;
 }
+/* DM-005: lazy packs merge in bursts (idle prefetch + on-demand kinds). The
+   review badge lives outside page renderers and used to update only when the
+   review page was visited. Recompute the global badge on EVERY merge event and
+   throttle only the expensive visible-section re-render. Putting the badge
+   behind the throttle let a delayed/starved timer leave it stale while the
+   dashboard counts were already current. */
+let dmCounterT=null,dmCounterAt=0;
+function dmLibStatus(){
+  try{if(window.Curriculum&&typeof Curriculum.libStatus==="function")return Curriculum.libStatus();}catch(e){}
+  return null;
+}
+function dmLibText(k,fallback){
+  try{if(typeof t==="function"){var v=t(k);if(v&&v!==k)return v;}}catch(e){}
+  return fallback;
+}
+function dmUpdateReviewBadge(){
+  try{
+    const badge=$("navReviewBadge");
+    if(!badge)return null;
+    const lib=dmLibStatus();
+    if(lib&&lib.phase==="loading"){
+      badge.textContent="…";
+      badge.setAttribute("data-lib-phase","loading");
+      badge.title=dmLibText("x_lib_loading","Loading library…");
+      return null;
+    }
+    badge.removeAttribute("data-lib-phase");
+    badge.removeAttribute("title");
+    const due=dueCount();
+    badge.textContent=String(due);
+    return due;
+  }catch(e){return null;}
+}
+/* G1: one visible state for the lazy library. Counts are provisional while
+   the idle packs merge; terminal failure is shown instead of a fake total. */
+function dmRenderLibState(detail){
+  try{
+    const el=$("dmLibState");
+    if(!el)return;
+    const st=detail||dmLibStatus();
+    if(!st)return;
+    const phase=st.phase||"loading";
+    const key=phase==="loading"?"x_lib_loading":phase==="partial"?"x_lib_partial":phase==="unavailable"?"x_lib_unavailable":"x_lib_ready";
+    const fallback=phase==="loading"?"⏳ Loading the vocabulary library… counts are provisional":phase==="partial"?"⚠️ Library incomplete — some packs failed to load.":phase==="unavailable"?"⛔ Library unavailable — counts are not available.":"✅ Library fully loaded";
+    el.textContent=dmLibText(key,fallback);
+    el.setAttribute("data-phase",phase);
+    el.setAttribute("data-pending",String((st.pending||[]).length));
+    el.style.display="block";
+    if(phase==="loading"){
+      el.style.background="rgba(245,179,1,.12)";
+      el.style.borderColor="rgba(245,179,1,.35)";
+    }else if(phase==="ready"){
+      el.style.background="rgba(34,197,94,.12)";
+      el.style.borderColor="rgba(34,197,94,.35)";
+      clearTimeout(dmRenderLibState._t);
+      dmRenderLibState._t=setTimeout(function(){try{el.style.display="none";}catch(e){}},3500);
+    }else{
+      el.style.background="rgba(239,68,68,.12)";
+      el.style.borderColor="rgba(239,68,68,.35)";
+    }
+    dmUpdateReviewBadge();
+  }catch(e){}
+}
+try{window.addEventListener("dm-lib-state",function(e){dmRenderLibState(e.detail);});}catch(e){}
+function dmRefreshCounters(){
+  try{
+    dmUpdateReviewBadge();
+    const pg=dmActivePage();
+    if(pg==="dashboard"){
+      /* DM-005: cmdJourney builds #cmdRail once and then returns early, so a
+         merge-only refresh left its "known / total" line on the boot snapshot.
+         Force that one rail to repaint from the live bank. */
+      try{var _rail=$("cmdRail");if(_rail)_rail._built=false;}catch(e0){}
+      if(window.DMHome&&typeof window.DMHome.render==="function")window.DMHome.render();
+      else renderDashboard();
+    }else if(pg&&DM_MERGE_DEPS[pg]){
+      dmRefreshSectionIfStale(pg,"merge");
+    }
+  }catch(e){}
+}
+function dmRefreshCountersSoon(){
+  /* Badge first, always. The rest (page re-render) stays throttled: a burst
+     of ~100 packs costs one dashboard rebuild, not one per pack. */
+  try{dmUpdateReviewBadge();}catch(e){}
+  try{
+    const now=Date.now();
+    if(!dmCounterAt||now-dmCounterAt>450){dmCounterAt=now;dmRefreshCounters();return;}
+    clearTimeout(dmCounterT);
+    dmCounterT=setTimeout(function(){dmCounterAt=Date.now();dmRefreshCounters();},450);
+  }catch(e){}
+}
+try{
+  window.addEventListener("dm-lib-lazy-ready",dmRefreshCountersSoon);
+  window.addEventListener("dm-lib-kind-ready",dmRefreshCountersSoon);
+  /* A trailing timer can be starved in a background tab. When the tab becomes
+     visible again, reconcile all count surfaces from the live banks. */
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)dmRefreshCounters();});
+}catch(e){}
 function showPage(name){
   try{if(typeof stopQTimer==="function")stopQTimer();}catch(e){}
   try{window.DM_PAGE_TOKEN=(window.DM_PAGE_TOKEN||0)+1;}catch(e){}
@@ -2857,19 +3181,21 @@ function observeReveals(){
 /* ============ WORD CARD ============ */
 function wordCard(w){
   const st=getStatus(w.id);const fav=dmFavSet().has(w.id);
-  const artCls=w.art==="der"?"der":w.art==="die"?"die":w.art==="das"?"das":"none";
-  const artTxt=w.art==="-"?"–":w.art;
-  const full=(w.art!=="-"?w.art+" ":"")+w.de;
+  const art=wordArticle(w).toLowerCase();
+  const artCls=art==="der"?"der":art==="die"?"die":art==="das"?"das":"none";
+  const artTxt=art==="-"||!art?"–":art;
+  const full=(art&&art!=="-"?art+" ":"")+w.de;
   const d=document.createElement("div");d.className="word-card glass";
   /* data-wid lets the single delegated #vocabGrid listener resolve the word
      (per-card/per-button listeners were ~9 per card). */
   try{d.setAttribute("data-wid",w.id);}catch(e){}
-  const hasArt=w.art!=="-";
+  const hasArt=!!art&&art!=="-";
   const deLine=hasArt?'<span class="article '+artCls+'">'+artTxt+'</span><span class="word-de">'+escapeHtml(w.de)+'</span>':'<span class="word-de">'+escapeHtml(w.de)+'</span>';
   const plLine=(isNounType(w.type)&&w.plural)?'<div class="de-plural"><span class="article '+artCls+' sm">'+artTxt+'</span><span>'+escapeHtml(w.plural)+'</span><button class="mini-btn" data-act="speakPl" title="'+t("sc_say_pl")+'">🔊</button></div>':'';
   const imgLine=w.img?'<img class="word-img" src="'+escapeHtml(w.img)+'" alt="'+escapeHtml(full)+'" loading="lazy">':'';
   d.innerHTML=
     '<div class="de-line" data-act="detail" title="'+t("sc_detail_title")+'">'+deLine+
+    '<button class="mini-btn" data-act="copy" title="'+escapeHtml(t("sc_copy")+": "+full)+'" aria-label="'+escapeHtml(t("sc_copy")+": "+full)+'">📋</button>'+
     '<button class="mini-btn" data-act="speak" title="'+t("sc_say")+'">🔊</button>'+
     '<button class="mini-btn fav '+(fav?"active":"")+'" data-act="fav" title="'+t("sc_fav")+'">❤️</button></div>'+
     plLine+imgLine+
@@ -2921,6 +3247,19 @@ function dmVocabGridClick(ev){
       else if(a==="speakEx")speak(w.ex);
       else if(a==="fav")toggleFav(w.id);
       else if(a==="quiz")quickArticleQuiz(w);
+      else if(a==="copy"){
+        /* One-click copy of this entry's German headword (article included).
+           Use the existing toast system; success only after writeText resolves. */
+        const okMsg=window.t("sc_copy_ok"),failMsg=window.t("sc_copy_fail");
+        try{
+          if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+            navigator.clipboard.writeText(full).then(
+              function(){toast(okMsg,"ok");},
+              function(){toast(failMsg,"err");}
+            );
+          }else{toast(failMsg,"err");}
+        }catch(e){toast(failMsg,"err");}
+      }
       else{setStatus(w.id,a==="known"?"known":a);markStudyDay();renderAll();toast(a==="known"?t("sc_status_saved"):t("sc_status_updated"),"ok");}
       return;
     }
@@ -3402,7 +3741,8 @@ function renderReview(){
   $("reviewLevels").innerHTML=Object.keys(counts).map(k=>'<div class="level-card glass"><div class="level-num" style="color:'+colors[k]+'">'+counts[k]+'</div><div>'+statusLang(k)+'</div></div>').join("");
   const due=dueWords();
   $("dueCount").textContent=due.length;
-  $("navReviewBadge").textContent=due.length;
+  const _lib=dmLibStatus();
+  $("navReviewBadge").textContent=(_lib&&_lib.phase==="loading")?"…":due.length;
   const g=$("dueGrid");g.innerHTML="";
   due.slice(0,9).forEach(w=>g.appendChild(wordCard(w)));
   if(!due.length)g.innerHTML='<div class="muted">'+window.t("sc_rv_day_none")+'</div>';
@@ -3453,8 +3793,13 @@ function bumpReview(id,ok){
     setStatus(id,"hard");
   }
 
-  // Use DMProgress SM-2-lite for proper SRS scheduling
-  if(window.DMProgress){
+  /* One scheduler for every review surface: the Anki-like engine writes the
+     canonical {st,step,iv,due,dueMin,...} record. bumpReview is kept as the
+     2-argument legacy API (review page / study.js) but no longer overwrites
+     rich SRS state with a day-only SM-2-lite shape. */
+  if(window.DMProgress&&typeof DMProgress.srsGrade==="function"){
+    try{DMProgress.srsGrade(S,id,ok?"good":"again",Date.now());}catch(e){}
+  }else if(window.DMProgress){
     const st=S.srs&&S.srs[id]||{laps:0,ease:2.5,miss:0};
     st.miss=(S.mistakes&&S.mistakes[id]&&S.mistakes[id].n)||0;
     st.ok=ok;
@@ -3498,12 +3843,22 @@ function isFlashVerb(w){
   const lt=String(w.libType||"").toLowerCase();
   return lt==="فعل"||lt==="verb";
 }
+/* Type-aware stored article. An explicit non-noun type never carries a noun
+   article, even when a legacy saved row still stores der/die/das; reads are
+   normalized here so cards, filters and duplicates agree without rewriting
+   the user's stored data. Missing type keeps the explicit-article behavior. */
+function wordArticle(w){
+  if(!w)return "";
+  const type=String(w.type||w.libType||"").trim();
+  if(type&&!isNounType(type))return "";
+  return String(w.art||"").trim();
+}
 /* Article detection: explicit w.art first, then a leading der/die/das in the
    German form (some legacy/library rows store the article in de with art "-").
    Verbs are never article-bearing, and a bare word is never guessed. */
 function flashArticle(w){
   if(!w||isFlashVerb(w))return "";
-  const art=String(w.art||"").trim().toLowerCase();
+  const art=wordArticle(w).toLowerCase();
   if(art==="der"||art==="die"||art==="das")return art;
   const de=String(w.de||"").trim();
   const m=de.match(/^(der|die|das)\s+/i);
@@ -3535,11 +3890,11 @@ function flashTypeMatch(w,ft){
 function flashAdvancedMatch(w,c,k,lv){
   return (!c||w.cat===c)&&(!k||(w.kap||"KX")===k)&&(!lv||(w.level||"A1")===lv);
 }
-/* Default deck: ONLY the explicitly image-sourced bank (RAW_K0..RAW_K8).
+/* Default deck: ONLY the explicitly image-sourced bank (RAW_K1..RAW_K10).
    Generated/curriculum/library rows and S.customWords never enter it. The
    Kapitel filter "KX" is an explicit, separate deck for the user's own added
    words, so they stay practiceable without being mixed into the image deck. */
-const FLASH_CHAPTERS=["K0","K1","K2","K3","K4","K5","K6","K7","K8"];
+const FLASH_CHAPTERS=["K1","K2","K3","K4","K5","K6","K7","K8","K9","K10"];
 const FLASH_CHAPTER_KEY="dm_flash_chapter_v1";
 function flashImageBase(){
   const seen={};
@@ -3575,7 +3930,7 @@ function flashSaveChapter(k){
 function flashChapterValue(){
   const el=$("flashKapitel");
   let k=el?String(el.value||""):"";
-  /* A stale K6+/retired/non-image value must never keep hiding the deck. */
+  /* A stale K7+/retired/non-image value must never keep hiding the deck. */
   if(!flashChapterValid(k)){
     k="";
     try{if(el)el.value="";}catch(e){}
@@ -3703,6 +4058,238 @@ function flashEnsureLevel(){
   }catch(e){}
   return false;
 }
+/* ===== Flashcards SRS session (v2) =====
+   flashList stays the complete filtered deck (source/filter contracts rely
+   on it). The study queue is derived live from S.srs, so:
+   - a new card is due until its first rating;
+   - a reviewed card leaves the queue until its dueMin/due date;
+   - learning/relearning cards reappear automatically after their step.
+   S.flashSession only records what was answered in the current session
+   (resume + completion summary); it never hides cards that become due. */
+const FLASH_RATINGS=["again","hard","good","easy"];
+let flashGrading=false;
+function flashSrsOn(){return typeof DMProgress!=="undefined"&&DMProgress&&typeof DMProgress.srsGrade==="function"&&typeof DMProgress.srsCard==="function";}
+function flashDayKey(d){try{if(window.DMProgress&&DMProgress.todayKey)return DMProgress.todayKey(d||new Date());}catch(e){}const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+function flashDeckSig(){try{const c=$("flashCategory")?$("flashCategory").value:"";const k=$("flashKapitel")?$("flashKapitel").value:"";const lv=$("flashLevel")?$("flashLevel").value:"";return [flashMode(),c,k,lv].join("|");}catch(e){return "|||";}}
+function flashSessionNorm(reset){
+  const sig=flashDeckSig(), today=flashDayKey();
+  const stored=(S&&S.flashSession&&typeof S.flashSession==="object"&&!Array.isArray(S.flashSession))?S.flashSession:null;
+  let sess=stored;
+  if(!sess||reset){sess={v:1,sig:sig,day:today,started:new Date().toISOString(),updated:new Date().toISOString(),done:{},finished:false};}
+  if(sess.sig!==sig||sess.day!==today){
+    sess={v:1,sig:sig,day:today,started:new Date().toISOString(),updated:new Date().toISOString(),done:{},finished:false};
+  }
+  if(!sess.done||typeof sess.done!=="object"||Array.isArray(sess.done))sess.done={};
+  sess.v=1;sess.sig=sig;sess.day=today;
+  /* Building/filtering a deck must stay side-effect-free until the user
+     actually grades a card (tests and "Mixed does not mutate data"). */
+  if(stored)S.flashSession=sess;
+  return sess;
+}
+function flashNow(){return Date.now();}
+function flashCardState(w,now){if(!w||!flashSrsOn())return null;try{return DMProgress.srsCard(S,w.id,now||flashNow());}catch(e){return null;}}
+function flashQueueWords(now){
+  if(!flashList||!flashList.length)return [];
+  now=now||flashNow();
+  try{
+    if(flashSrsOn()&&typeof DMProgress.srsQueue==="function")return DMProgress.srsQueue(S,flashList,now);
+  }catch(e){}
+  return flashList.slice();
+}
+function flashDeckStats(now){
+  now=now||flashNow();
+  try{if(flashSrsOn()&&typeof DMProgress.srsStats==="function")return DMProgress.srsStats(S,flashList,now);}catch(e){}
+  return {total:flashList.length,new:flashList.length,learning:0,review:0,due:flashList.length,overdue:0,learningDue:0,reviewDue:0,future:0,remaining:flashList.length};
+}
+function flashSessionDoneCount(){try{return Object.keys((S.flashSession&&S.flashSession.done)||{}).length;}catch(e){return 0;}}
+/* DM-012: one counter, two honest meanings made explicit via data attribute:
+   - due session card: (done+1) / (done+remaining) - advances after each grade;
+   - deck preview (not due): card index / deck size.
+   The visible numeric pair is always LTR-isolated so RTL cannot reverse it. */
+function flashCounterInfo(now){
+  try{
+    if(!flashList.length)return {text:"0 / 0",mode:"empty"};
+    const q=flashQueueWords(now);
+    if(q.length&&flashCurrentDue(now)){
+      const done=flashSessionDoneCount();
+      return {text:(done+1)+" / "+(done+q.length),mode:"due"};
+    }
+    return {text:((flashIdx%flashList.length)+1)+" / "+flashList.length,mode:"deck"};
+  }catch(e){return {text:"0 / 0",mode:"empty"};}
+}
+function flashPaintCounter(info){
+  try{
+    const el=$("flashCounter");if(!el)return;
+    info=info||flashCounterInfo();
+    el.textContent=info.text;
+    el.setAttribute("dir","ltr");
+    el.setAttribute("data-flash-counter-mode",info.mode);
+  }catch(e){}
+}
+function flashFocusNext(now){
+  const q=flashQueueWords(now);
+  if(!q.length){flashSessionNorm().finished=true;return false;}
+  const w=q[0];
+  let ix=flashList.indexOf(w);
+  if(ix<0)ix=0;
+  flashIdx=ix;
+  return true;
+}
+function flashRatePreview(w,now){
+  if(!w||!flashSrsOn()||typeof DMProgress.srsPreview!=="function")return null;
+  try{return DMProgress.srsPreview(S,w.id,now||flashNow());}catch(e){return null;}
+}
+function flashIntervalText(x){
+  if(!x||!x.interval)return "";
+  const iv=x.interval;
+  const key="srs_"+iv.unit+(iv.n===1?"":"s");
+  const word=flashLabel(key,"");
+  if(word&&word!==key)return iv.n+" "+word;
+  return iv.n+" "+(iv.unit==="day"?(iv.n===1?"يوم":"أيام"):iv.unit==="hour"?(iv.n===1?"ساعة":"ساعات"):(iv.n===1?"دقيقة":"دقائق"));
+}
+function flashRateLabels(w,now){
+  const p=flashRatePreview(w,now);
+  document.querySelectorAll("[data-flash-next]").forEach(function(el){
+    const r=el.getAttribute("data-flash-next")||"";
+    el.textContent=p&&p[r]?flashIntervalText(p[r]):"";
+  });
+}
+/* A card may be reviewed exactly once per due occurrence: navigation can show
+   any deck card as a preview, but rating is enabled only when the card is in
+   the live session queue (due now). This is the UI half of duplicate-review
+   prevention; flashGrade enforces the same rule server-side. */
+function flashCurrentDue(now){
+  try{
+    if(!flashList.length)return false;
+    const w=flashList[flashIdx%flashList.length];if(!w)return false;
+    if(!flashSrsOn())return true;
+    return flashQueueWords(now||flashNow()).some(function(x){return x&&x.id===w.id;});
+  }catch(e){return false;}
+}
+function flashUpdateRateButtons(){
+  let isFlipped=false;
+  try{isFlipped=$("flashcard").classList.contains("flipped");}catch(e){}
+  const due=flashCurrentDue();
+  document.querySelectorAll("[data-flash-rate]").forEach(function(b){
+    const r=b.getAttribute("data-flash-rate")||"";
+    const ok=FLASH_RATINGS.indexOf(r)>=0;
+    try{b.disabled=!ok||!isFlipped||flashGrading||!due;}catch(e){}
+    try{b.setAttribute("aria-disabled",(!ok||!isFlipped||flashGrading||!due)?"true":"false");}catch(e){}
+  });
+}
+function flashStatusText(){
+  try{
+    const st=flashDeckStats();
+    const sess=flashSessionNorm();
+    const done=flashSessionDoneCount();
+    const qn=flashQueueWords().length;
+    const set=function(id,v){const el=$(id);if(el)el.textContent=String(v);};
+    set("flashNewCount",st.new);
+    set("flashDueCount",st.reviewDue+st.learningDue);
+    set("flashLearningCount",st.learning);
+    set("flashOverdueCount",st.overdue);
+    set("flashRemainingCount",qn);
+    set("flashDoneCount",done);
+    const summary=$("flashSessionSummary");
+    if(summary){
+      summary.textContent=flashLabel("flash_session_line","متبقي {r} • جديد {n} • مستحق {d} • تم {x}")
+        .replace("{r}",String(qn)).replace("{n}",String(st.new)).replace("{d}",String(st.reviewDue+st.learningDue)).replace("{x}",String(done));
+    }
+    const nex=$("flashNextDue");
+    if(nex){
+      let next="";
+      try{
+        for(let i=0;i<flashList.length;i++){
+          const c=flashCardState(flashList[i]);
+          if(!c||!c.dueMin||c.dueMin<=Date.now())continue;
+          const mins=Math.max(1,Math.round((c.dueMin-Date.now())/60000));
+          if(!next||mins<next)next=mins;
+        }
+      }catch(e){}
+      nex.textContent=next?flashLabel("flash_learning_soon","بطاقات قيد التعلم تعود بعد {m} دقيقة").replace("{m}",String(next)):"";
+      nex.style.display=next?"":"none";
+    }
+    return {st:st,done:done,queue:qn,finished:!!sess.finished};
+  }catch(e){return null;}
+}
+function flashMarkDone(w,rating,now,sess){
+  sess=sess||flashSessionNorm();
+  const prev=sess.done[w.id];
+  if(prev&&prev.r===rating&&now-(prev.t||0)<750)return false; /* double-click/duplicate */
+  sess.done[w.id]={r:rating,t:now};
+  sess.updated=new Date(now).toISOString();
+  sess.finished=false;
+  return true;
+}
+/* Grade the current card. Success is reported only after the canonical SRS
+   record, legacy statuses, session log and localStorage save all succeed. */
+function flashGrade(rating){
+  if(FLASH_RATINGS.indexOf(rating)<0)return false;
+  if(!flashList.length||flashGrading)return false;
+  const w=flashList[flashIdx%flashList.length];if(!w)return false;
+  const now=flashNow();
+  if(!flashCurrentDue(now)){
+    try{toast(flashLabel("flash_not_due","هذه البطاقة ليست مستحقة الآن — راجع البطاقات المستحقة أولًا."),"err");}catch(e){}
+    flashUpdateRateButtons();
+    return false;
+  }
+  let flipped=false;try{flipped=$("flashcard").classList.contains("flipped");}catch(e){}
+  if(!flipped){try{toast(flashLabel("flash_flip_first","اقلب البطاقة أولًا ثم قيّمها"),"err");}catch(e){}return false;}
+  const sess=flashSessionNorm();
+  const prev=sess.done[w.id];
+  if(prev&&now-(prev.t||0)<750){flashUpdateRateButtons();return false;}
+  flashGrading=true;
+  try{
+    let out=null;
+    if(flashSrsOn()){
+      out=DMProgress.srsGrade(S,w.id,rating,now);
+    }else{
+      /* Minimal fallback for standalone pages/tests without progress.js. */
+      if(!S.srs)S.srs={};
+      S.srs[w.id]={st:(rating==="good"||rating==="easy")?"review":"learning",step:0,iv:1,laps:0,ease:2.5,e:2.5,due:flashDayKey(new Date(now+86400000)),dueMin:0,last:flashDayKey(),miss:0,reps:1,mod:now};
+    }
+    if(!S.review[w.id])S.review[w.id]={c:0,w:0};
+    if(rating==="again"||rating==="hard"){S.review[w.id].w++;setStatus(w.id,"hard");}
+    else{S.review[w.id].c++;setStatus(w.id,"known");}
+    flashMarkDone(w,rating,now,sess);
+    S.flashSession=sess;
+    S.totalAnswered=(S.totalAnswered||0)+1;
+    if(rating==="good"||rating==="easy")S.totalCorrect=(S.totalCorrect||0)+1;
+    try{markStudyDay();}catch(e){}
+    save();
+    if(!flashFocusNext(now)){sess.finished=true;save();}
+    renderFlash();
+    try{renderAll();}catch(e){}
+    return true;
+  }catch(e){
+    try{console.error(e);}catch(x){}
+    return false;
+  }finally{
+    flashGrading=false;
+    flashUpdateRateButtons();
+  }
+}
+function flashSessionNew(){
+  S.flashSession=flashSessionNorm(true);
+  flashIdx=0;
+  flashFocusNext();
+  save();
+  renderFlash();
+}
+function flashSessionResume(){
+  const sess=flashSessionNorm();
+  sess.finished=false;
+  S.flashSession=sess;
+  flashFocusNext();
+  save();
+  renderFlash();
+}
+/* Stable accessor for companion modules (Anki bridge / .apkg export) without
+   exposing the mutable deck array itself. */
+function flashCurrentWord(){
+  try{return flashList.length?flashList[flashIdx%flashList.length]:null;}catch(e){return null;}
+}
+try{window.flashCurrentWord=flashCurrentWord;}catch(e){}
 function buildFlash(){
   normalizeFlashModeField();
   try{fillFlashKapitels();}catch(e){}
@@ -3716,7 +4303,14 @@ function buildFlash(){
      shuffles on build. No data or SRS progress is touched by either path. */
   flashList=(mode==="mixed")?shuffle(filtered):filtered.slice();
   try{refreshFlashList._seen=null;refreshFlashList._key=null;}catch(e){}
-  flashIdx=0;renderFlash();updateFlashModeUI(flashCounts(pool));
+  const prevW=flashList.length?flashList[flashIdx%flashList.length]:null;
+  if(prevW){const ix=flashList.findIndex(function(w){return w.id===prevW.id;});flashIdx=ix>=0?ix:0;}else flashIdx=0;
+  /* DM-011: always open on the first due card. A saved finished session must
+     not pin the deck to a non-due card whose grader is disabled. If nothing is
+     due, flashFocusNext marks the session finished and renderFlash shows the
+     honest done state. */
+  flashFocusNext();
+  renderFlash();updateFlashModeUI(flashCounts(pool));
 }
 /* Keep the flashcard deck in sync when vocabulary grows or shrinks (custom
    words, studio import/delete, lazy A2/B1/B2 merge) WITHOUT disturbing the
@@ -3788,17 +4382,69 @@ function toggleFlashDir(){try{if(typeof ensureStudy==="function")ensureStudy();S
 function flashLabel(key,fallback){
   try{return (typeof t==="function")?t(key):fallback;}catch(e){return fallback;}
 }
+/* Learning/relearning cards become due on a minute clock. When the flashcard
+   page is open, wake up at the nearest dueMin (capped at 60s so long waits do
+   not sleep through a clock change) and re-render; this makes steps like
+   Again -> 1 min and relearning -> 10 min actually return inside the session
+   instead of requiring a manual page reload. */
+let flashDueTimer=null;
+function flashScheduleTick(){
+  try{if(flashDueTimer){clearTimeout(flashDueTimer);flashDueTimer=null;}}catch(e){}
+  try{
+    if(!flashList||!flashList.length)return;
+    if(typeof document==="undefined"||!document.querySelector||!document.querySelector("#page-flashcards.active"))return;
+    const now=flashNow();let wait=0;
+    for(let i=0;i<flashList.length;i++){
+      const c=flashCardState(flashList[i],now);
+      if(!c||(c.st!=="learning"&&c.st!=="relearning"))continue;
+      if(c.dueMin&&c.dueMin>now){
+        const d=c.dueMin-now;
+        if(!wait||d<wait)wait=d;
+      }
+    }
+    if(!wait)return;
+    flashDueTimer=setTimeout(function(){
+      flashDueTimer=null;
+      try{if(typeof document!=="undefined"&&document.querySelector&&document.querySelector("#page-flashcards.active"))renderFlash();}catch(e){}
+    },Math.min(wait+250,60000));
+  }catch(e){}
+}
 function renderFlash(){
   /* Zero-results: never show a broken/empty card — show the empty state. */
   if(!flashList.length){
-    try{$("flashCounter").textContent="0 / 0";}catch(e){}
+    try{flashPaintCounter({text:"0 / 0",mode:"empty"});}catch(e){}
     try{$("flashBar").style.width="0%";}catch(e){}
     try{$("flashcard").classList.remove("flipped");}catch(e){}
     try{$("flashcard").style.display="none";}catch(e){}
     try{const fc=document.querySelector("#page-flashcards .flash-controls");if(fc)fc.style.display="none";}catch(e){}
     try{const em=$("flashEmpty");if(em)em.classList.remove("hidden");}catch(e){}
+    try{const dn=$("flashDone");if(dn)dn.classList.add("hidden");}catch(e){}
+    flashStatusText();
+    flashScheduleTick();
     return;
   }
+  const sess=flashSessionNorm();
+  const queueN=flashQueueWords().length;
+  const deckStats=flashDeckStats();
+  if(!queueN&&(sess.finished||deckStats.due===0)){
+    try{const em=$("flashEmpty");if(em)em.classList.add("hidden");}catch(e){}
+    try{$("flashcard").style.display="none";}catch(e){}
+    try{const fc=document.querySelector("#page-flashcards .flash-controls");if(fc)fc.style.display="none";}catch(e){}
+    try{const dn=$("flashDone");if(dn)dn.classList.remove("hidden");}catch(e){}
+    const ds=flashDeckStats();
+    const set=function(id,v){const el=$(id);if(el)el.textContent=String(v);};
+    const doneTotal=flashSessionDoneCount();
+    try{flashPaintCounter({text:(doneTotal?doneTotal+" / "+doneTotal:"0 / 0"),mode:"done"});}catch(e){}
+    set("flashDoneTotal",doneTotal);
+    set("flashDoneNewCount",ds.new);
+    set("flashDoneDue",ds.reviewDue+ds.learningDue);
+    const doneLine=$("flashDoneLine");
+    if(doneLine)doneLine.textContent=flashLabel("flash_done_line","راجعت {x} بطاقة في هذه الجلسة").replace("{x}",String(doneTotal));
+    flashStatusText();
+    flashScheduleTick();
+    return;
+  }
+  try{const dn=$("flashDone");if(dn)dn.classList.add("hidden");}catch(e){}
   try{const em=$("flashEmpty");if(em)em.classList.add("hidden");}catch(e){}
   try{$("flashcard").style.display="";}catch(e){}
   try{const fc=document.querySelector("#page-flashcards .flash-controls");if(fc)fc.style.display="";}catch(e){}
@@ -3867,8 +4513,14 @@ function renderFlash(){
     $("flashSaySBack").style.display=w.ex?"":"none";
   }
   $("flashcard").dataset.wid=w.id;
-  $("flashCounter").textContent=(flashIdx%flashList.length+1)+" / "+flashList.length;
-  $("flashBar").style.width=((flashIdx%flashList.length+1)/flashList.length*100)+"%";
+  flashPaintCounter();
+  const doneN=flashSessionDoneCount();
+  const remainN=flashQueueWords().length;
+  const pct=doneN+remainN?Math.round(doneN/Math.max(1,doneN+remainN)*100):0;
+  $("flashBar").style.width=pct+"%";
+  flashRateLabels(w);
+  flashUpdateRateButtons();
+  flashStatusText();
 
   // Populate content connections
   const connBox=$("flashConnButtons");
@@ -3909,6 +4561,7 @@ function renderFlash(){
       connEl.classList.toggle("hidden",!connHtml);
     }
   }
+  flashScheduleTick();
 }
 /* Face language: front shows German unless direction is ar-de (and vice versa). */
 function flashFaceLang(face){try{const frontDe=(flashDir()!=="ar-de");return ((face==="front")===frontDe)?"de":"ar";}catch(e){return "de";}}
@@ -3953,11 +4606,28 @@ $("flashcard").addEventListener("click",e=>{
     }
   }catch(err){}
   $("flashcard").classList.toggle("flipped");
+  flashUpdateRateButtons();
 });
 $("flashPlural").addEventListener("click",e=>{e.stopPropagation();pulseFlashSayButton(e.currentTarget||$("flashPlural"));const id=$("flashcard").dataset.wid;const w=id?wordById(id):null;if(w&&w.plural)speak(pluralFull(w));});
 $("flashPlural").style.cursor="pointer";$("flashPlural").title=__t("sc_hear_plural","اضغط لسماع الجمع 🔊");
-$("flashNext").addEventListener("click",()=>{if(!flashList.length)return;flashIdx++;renderFlash();});
-$("flashPrev").addEventListener("click",()=>{if(!flashList.length)return;flashIdx=(flashIdx-1+flashList.length)%flashList.length;renderFlash();});
+function flashMove(delta){
+  if(!flashList.length)return;
+  delta=delta<0?-1:1;
+  const q=flashQueueWords();
+  if(!q.length){flashIdx=(flashIdx+delta+flashList.length)%flashList.length;renderFlash();return;}
+  const cur=flashList[flashIdx%flashList.length];
+  let qi=q.findIndex(function(w){return cur&&w.id===cur.id;});
+  if(qi<0)qi=delta>0?-1:0;
+  const nw=q[(qi+delta+q.length)%q.length];
+  const ix=flashList.findIndex(function(w){return w.id===nw.id;});
+  flashIdx=ix>=0?ix:0;
+  renderFlash();
+}
+$("flashNext").addEventListener("click",()=>{flashMove(1);});
+$("flashPrev").addEventListener("click",()=>{flashMove(-1);});
+try{const fdn=$("flashDoneNew");if(fdn)fdn.addEventListener("click",flashSessionNew);}catch(e){}
+try{const fdr=$("flashDoneResume");if(fdr)fdr.addEventListener("click",flashSessionResume);}catch(e){}
+try{const fds=$("flashSrsStats");if(fds)fds.addEventListener("click",function(){renderFlash();});}catch(e){}
 /* Shuffle is an explicit, session-only action: it reorders the CURRENT deck
    and resets to the first card. It never touches VOCAB, custom words, SRS
    progress, or the saved mode. Mixed decks also shuffle when rebuilt. */
@@ -3972,11 +4642,14 @@ $("flashDir").addEventListener("click",e=>{e.stopPropagation();toggleFlashDir();
 $("flashcard").addEventListener("keydown",e=>{
   if(e.target!==e.currentTarget)return;
   if(e.key===" "||e.key==="Spacebar"||e.key==="Enter"){
-    e.preventDefault();$("flashcard").classList.toggle("flipped");
+    e.preventDefault();$("flashcard").classList.toggle("flipped");flashUpdateRateButtons();
   }else if(e.key==="ArrowRight"&&flashList.length){
-    e.preventDefault();flashIdx++;renderFlash();
+    e.preventDefault();flashMove(1);
   }else if(e.key==="ArrowLeft"&&flashList.length){
-    e.preventDefault();flashIdx=(flashIdx-1+flashList.length)%flashList.length;renderFlash();
+    e.preventDefault();flashMove(-1);
+  }else if(/^[1-4]$/.test(e.key||"")){
+    const r=FLASH_RATINGS[+e.key-1];
+    if(r&&$("flashcard").classList.contains("flipped")){e.preventDefault();flashGrade(r);}
   }
 });
 ["flashCategory","flashKapitel","flashType","flashLevel"].forEach(function(id){const el=$(id);if(el)el.addEventListener("change",buildFlash);});
@@ -3988,8 +4661,10 @@ try{const fr=$("flashReset");if(fr)fr.addEventListener("click",resetFlashFilters
 try{const fre=$("flashResetEmpty");if(fre)fre.addEventListener("click",resetFlashFilters);}catch(e){}
 document.querySelectorAll("[data-flash-rate]").forEach(b=>b.addEventListener("click",()=>{
   if(!flashList.length)return;
-  const w=flashList[flashIdx%flashList.length];if(!w)return;
   const r=b.getAttribute("data-flash-rate");
+  if(FLASH_RATINGS.indexOf(r)>=0){flashGrade(r);return;}
+  /* Legacy 3-state controls (any cached/older shell) remain functional. */
+  const w=flashList[flashIdx%flashList.length];if(!w)return;
   if(r==="known"){bumpReview(w.id,true);}else if(r==="hard"){bumpReview(w.id,false);}else{setStatus(w.id,"review");markStudyDay();save();}
   flashIdx++;renderFlash();renderAll();
 }));
@@ -4685,31 +5360,67 @@ function bumpSilent(id,ok){
   if(ok){S.review[id].c++;}else{S.review[id].w++;setStatus(id,"hard");}
 }
 $("quizNext").addEventListener("click",()=>{stopQTimer();quizIdx++;if(quizIdx>=quizQs.length)finishQuiz();else renderQ();});
-$("quizQuit").addEventListener("click",()=>{stopQTimer();finishQuiz();});
+/* Quitting is abandonment, not a completed test: confirm, never write a
+   0/10 history entry, and show how many questions were actually answered. */
+function quizAbandonMsg(which){
+  let L="ar";
+  try{L=(typeof uilang==="function")?uilang():((S&&S.uiLang)||"ar");}catch(e){}
+  const M={
+    ar:{q:"هل تريد إنهاء الاختبار الآن؟ لن تُسجَّل نتيجة مكتملة.",done:"تم إنهاء الاختبار — أجبت على {a} من {t}. لم تُسجَّل نتيجة.",none:"لا توجد إجابات مسجَّلة بعد.",skip:"غير مجاب",incomplete:"جولة غير مكتملة — لم تُسجَّل نتيجة"},
+    en:{q:"End this quiz now? No completed result will be recorded.",done:"Quiz ended — you answered {a} of {t}. No result was recorded.",none:"No answers recorded yet.",skip:"skipped",incomplete:"Incomplete round — no result recorded"},
+    de:{q:"Diesen Test jetzt beenden? Es wird kein abgeschlossenes Ergebnis gespeichert.",done:"Test beendet — beantwortet: {a} von {t}. Kein Ergebnis gespeichert.",none:"Noch keine Antworten erfasst.",skip:"übersprungen",incomplete:"Unvollständige Runde — kein Ergebnis gespeichert"}
+  };
+  const key="sc_abandon_"+which;
+  try{const v=window.t(key);if(v&&v!==key)return v;}catch(e){}
+  return (M[L]||M.ar)[which]||(M.ar)[which];
+}
+function abandonQuiz(){
+  if(!quizQs.length){
+    $("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizSetup").classList.remove("hidden");
+    return;
+  }
+  let ok=false;
+  try{ok=confirm(quizAbandonMsg("q"));}catch(e){ok=true;}
+  if(!ok)return;
+  stopQTimer();
+  const total=quizQs.length,answered=quizResults.length;
+  try{if(quizSpeakT){clearTimeout(quizSpeakT);quizSpeakT=null;}}catch(e){}
+  quizQs=[];quizIdx=0;quizScore=0;quizCombo=0;quizXpEarned=0;quizResults=[];
+  $("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizSetup").classList.remove("hidden");
+  toast(quizAbandonMsg("done").replace("{a}",answered).replace("{t}",total),"ok");
+  try{renderAll();}catch(e){}
+}
+$("quizQuit").addEventListener("click",()=>{abandonQuiz();});
 function quizTypeName(x){try{var m={mixed:"qt_mixed",article:"qt_article","de-ar":"qt_dear","ar-de":"qt_arde",plural:"qt_plural",write:"qt_write",listening:"qt_listen",listenArticle:"qt_listenart",sentence:"qt_sentence",order:"qt_order",quick:"qt_quick",mistakes:"sc_qt_mist"};if(m[x]&&typeof window.t==="function"){var v=window.t(m[x]);if(v&&v!==m[x])return v;}}catch(e){}var f={mixed:"🎲 شامل",article:"🎯 الأدوات","de-ar":"📖 الكلمة → المعنى","ar-de":"🔄 عربي → ألماني",plural:"👥 الجمع",write:"✍️ كتابة الأداة",listening:"🎧 استماع",listenArticle:"🎧+🎯 استماع وأداة",sentence:"🧩 إكمال الجملة",order:"🔀 ترتيب الجملة",quick:"⚡ اختبار سريع",mistakes:"❌ أخطائي"};return f[x]||x;}
 function finishQuiz(){
   stopQTimer();
   $("quizPlay").classList.add("hidden");$("quizSetup").classList.remove("hidden");
-  const total=quizQs.length,score=quizScore;
-  const pct=total?Math.round(score/total*100):0;
-  const wrong=total-score;
-  S.testsTaken=(S.testsTaken||0)+1;
-  if(pct>(S.bestPct||0))S.bestPct=pct;
-  S.lastQuiz={type:quizTypeName(quizType),score:score,total:total,pct:pct,xp:quizXpEarned,date:todayStr()};
-  S.quizHistory.unshift({type:quizTypeName(quizType),score:score,total:total,pct:pct,xp:quizXpEarned,date:todayStr()+" "+new Date().toLocaleTimeString(typeof uiLocale==="function"?uiLocale():"ar")});
-  S.quizHistory=S.quizHistory.slice(0,20);
+  const total=quizQs.length,answered=quizResults.length,score=quizScore;
+  const skipped=Math.max(0,total-answered);
+  /* Score is measured over answered items; unanswered slots are reported as
+     skipped instead of being counted as wrong. A run with zero answers is
+     not a completed test and must not enter the history. */
+  const pct=answered?Math.round(score/answered*100):0;
+  const wrong=quizResults.filter(x=>!x.ok).length;
+  if(answered>0){
+    S.testsTaken=(S.testsTaken||0)+1;
+    if(pct>(S.bestPct||0))S.bestPct=pct;
+    S.lastQuiz={type:quizTypeName(quizType),score:score,total:total,pct:pct,xp:quizXpEarned,answered:answered,skipped:skipped,date:todayStr()};
+    S.quizHistory.unshift({type:quizTypeName(quizType),score:score,total:total,pct:pct,xp:quizXpEarned,answered:answered,skipped:skipped,date:todayStr()+" "+new Date().toLocaleTimeString(typeof uiLocale==="function"?uiLocale():"ar")});
+    S.quizHistory=S.quizHistory.slice(0,20);
+  }
   save();
   const r=$("quizResult");r.classList.remove("hidden");
   const mist=quizResults.filter(x=>!x.ok&&x.q.w);
   const mistRows=mist.length?mist.map(x=>{
     const right=x.q.kind==="article"?x.q.opts[x.q.correct]:(x.q.correctText||x.q.writeAnswer||"");
     return '<div class="mist-err">❌ <b>'+escapeHtml(fullDe(x.q.w))+'</b> — '+escapeHtml(wordMeaning(x.q.w))+'<br>'+t("sc_quiz_your")+' <b>'+escapeHtml(x.picked||"—")+'</b> | '+t("sc_quiz_right")+' <b style="color:var(--green)">'+escapeHtml(right)+'</b></div>';
-  }).join(""):'<div class="muted">'+t("sc_quiz_noerr")+'</div>';
-  r.innerHTML='<h3>'+t("sc_quiz_done")+escapeHtml(quizTypeName(quizType))+'</h3>'+
+  }).join(""):(answered>0&&wrong===0?'<div class="muted">'+t("sc_quiz_noerr")+'</div>':'<div class="muted">'+escapeHtml(quizAbandonMsg("none"))+'</div>');
+  r.innerHTML='<h3>'+(answered>0?t("sc_quiz_done"):escapeHtml(quizAbandonMsg("incomplete")))+escapeHtml(quizTypeName(quizType))+'</h3>'+
     '<div class="stat-num" style="font-size:44px">'+pct+'%</div>'+
     '<div class="progress" style="margin:10px 0"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
-    '<div class="row-flex" style="justify-content:center">'+window.t("sc_q_correct_n")+' <b>'+score+'</b> &nbsp; '+window.t("sc_q_wrong_n")+' <b>'+wrong+'</b> &nbsp; '+window.t("sc_xp")+' <b>+'+quizXpEarned+'</b> &nbsp; '+window.t("sc_best_combo")+' <b>'+(S.maxCombo||0)+'</b></div>'+
-    '<p>'+(pct>=80?window.t("sc_res_excellent"):pct>=50?window.t("sc_res_good"):window.t("sc_res_review"))+'</p>'+
+    '<div class="row-flex" style="justify-content:center">'+window.t("sc_q_correct_n")+' <b>'+score+'</b> &nbsp; '+window.t("sc_q_wrong_n")+' <b>'+wrong+'</b>'+(skipped?' &nbsp; ⏭ '+escapeHtml(quizAbandonMsg("skip"))+' <b>'+skipped+'</b>':'')+' &nbsp; '+window.t("sc_xp")+' <b>+'+quizXpEarned+'</b> &nbsp; '+window.t("sc_best_combo")+' <b>'+(S.maxCombo||0)+'</b></div>'+
+    (answered>0?'<p>'+(pct>=80?window.t("sc_res_excellent"):pct>=50?window.t("sc_res_good"):window.t("sc_res_review"))+'</p>':'')+
     '<h3>'+window.t("sc_res_mistwords")+' ('+mist.length+')</h3>'+mistRows+
     '<div class="row-flex"><button class="btn btn-primary sm" id="retryQuiz">'+window.t("sc_retry")+'</button><button class="btn btn-red sm" id="goMistakes">'+window.t("sc_go_mistakes")+'</button><button class="btn btn-ghost sm" id="goHome">'+window.t("sx_home")+'</button></div>';
   $("retryQuiz").addEventListener("click",()=>{r.classList.add("hidden");if(quizType==="mistakes")startMistakesQuiz();else $("startQuiz").click();});
@@ -4733,7 +5444,7 @@ function renderQuizHistory(){
   if(!S.quizHistory.length){box.innerHTML='<div class="muted">'+window.t("sc_empty_quizhist")+'</div>';return;}
   S.quizHistory.forEach(h=>{
     const d=document.createElement("div");d.className="history-item";
-    d.innerHTML='<span>📝 '+escapeHtml(h.type)+' • '+escapeHtml(h.date)+'</span><b>'+h.score+'/'+h.total+' ('+h.pct+'%)'+(h.xp?" ⭐+"+h.xp:"")+'</b>';
+    d.innerHTML='<span>📝 '+escapeHtml(h.type)+' • '+escapeHtml(h.date)+'</span><b>'+h.score+'/'+h.total+' ('+h.pct+'%)'+(h.skipped?" ⏭ "+h.skipped:"")+(h.xp?" ⭐+"+h.xp:"")+'</b>';
     box.appendChild(d);
   });
 }
@@ -5405,9 +6116,10 @@ $("wipeData").addEventListener("click",()=>{
 function openWordDetail(id){
   const w=wordById(id);if(!w)return;
   const st=getStatus(w.id);const fav=S.favs.includes(w.id);
-  const artCls=w.art==="der"?"der":w.art==="die"?"die":w.art==="das"?"das":"none";
-  const head=w.art!=="-"?'<span class="article '+artCls+'">'+w.art+'</span><span>'+escapeHtml(w.de)+'</span>':'<span>'+escapeHtml(w.de)+'</span>';
-  const pl=(isNounType(w.type)&&w.plural)?'<div class="detail-pl"><span class="article '+artCls+' sm">'+w.art+'</span> '+escapeHtml(w.plural)+' <button class="icon-btn" id="dtSpeakPl" title="'+t("sc_say_pl")+'">🔊</button></div>':'';
+  const art=wordArticle(w).toLowerCase();
+  const artCls=art==="der"?"der":art==="die"?"die":art==="das"?"das":"none";
+  const head=(art&&art!=="-")?'<span class="article '+artCls+'">'+escapeHtml(art)+'</span><span>'+escapeHtml(w.de)+'</span>':'<span>'+escapeHtml(w.de)+'</span>';
+  const pl=(isNounType(w.type)&&w.plural)?'<div class="detail-pl"><span class="article '+artCls+' sm">'+escapeHtml(art)+'</span> '+escapeHtml(w.plural)+' <button class="icon-btn" id="dtSpeakPl" title="'+t("sc_say_pl")+'">🔊</button></div>':'';
 
   // Find related content
   const relatedSentences=SENTENCES.filter(s=>s.de.includes(w.de)).slice(0,3);
@@ -5489,6 +6201,28 @@ function applyAll(){
   applyTheme();syncSpeed(S.settings.speed||1);
   renderAll();buildFlash();
 }
+
+/* Multi-tab reconciliation: another tab wrote the SAME identity snapshot.
+   Merge SRS per card by newest mod instead of blindly replacing newer local
+   schedules with a stale snapshot, then re-render the flashcard session. */
+try{
+  window.addEventListener("storage",function(e){
+    try{
+      if(!e||e.key!==activeStateKey()||!e.newValue)return;
+      const incoming=normalizeState(JSON.parse(e.newValue));
+      if(incoming.srs&&typeof DMProgress!=="undefined"&&DMProgress&&typeof DMProgress.srsMerge==="function"){
+        incoming.srs=DMProgress.srsMerge(S.srs,incoming.srs);
+      }
+      if(incoming.flashSession&&S.flashSession){
+        const lt=Date.parse(S.flashSession.updated||"")||0;
+        const it=Date.parse(incoming.flashSession.updated||"")||0;
+        if(lt>it)incoming.flashSession=S.flashSession;
+      }
+      Object.assign(S,incoming);
+      try{if(document.querySelector("#page-flashcards.active"))renderFlash();}catch(e2){}
+    }catch(err){}
+  });
+}catch(e){}
 
 /* ============ INIT ============ */
 fillCategories();fillKapitels();

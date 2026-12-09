@@ -28,20 +28,17 @@ function makeNorm() {
 }
 const norm = makeNorm();
 
-// ---- build real word list: A1 RAW + all CURR datasets ----
+// ---- build real word list: image deck RAW_K1..K10 + all CURR datasets ----
 const words = [];
 for (const m of src.matchAll(/const (RAW_K\d+)\s*=\s*\[([\s\S]*?)\n\];/g)) {
   const kap = m[1].replace("RAW_", "");
-  for (const r of m[2].matchAll(/\["((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"(?:,\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)")?\]/g)) {
-    words.push({ de: r[1], art: r[2], ar: r[3], en: "", pron: r[4], type: r[5], kap, level: "A1", plural: "", ex: r[7] || "" });
+  let rows = [];
+  try { rows = eval("[" + m[2] + "]"); } catch (e) { continue; }
+  for (const r of rows) {
+    /* RAW row: [de, art, ar, pron, type, cat, ex, exAr, plural, id] */
+    words.push({ de: r[0], art: r[1], ar: r[2], en: "", pron: r[3], type: r[4], kap, level: "A1", plural: r[8] || "", ex: r[6] || "" });
   }
 }
-const PL = {};
-try {
-  const plBlock = src.match(/const PLURAL\s*=\s*\{([\s\S]*?)\n\};/);
-  if (plBlock) for (const m of plBlock[1].matchAll(/"([^"]+)\|([^"]+)":"([^"]+)"/g)) PL[m[1] + "|" + m[2]] = m[3];
-} catch (e) {}
-words.forEach(w => { w.plural = PL[w.de + "|" + w.art] || ""; });
 function loadCurr(file, key) {
   const code = RD("client/" + file);
   return new Function("window", code + "\nreturn window." + key + ";")({});
@@ -88,7 +85,7 @@ const plW = vocab.find(w => w.plural && w.plural.length > 2) || null;
 const a2W = vocab.find(w => w.level === "A2");
 const b1W = vocab.find(w => w.level === "B1");
 const b2W = vocab.find(w => w.level === "B2");
-console.log("INFO fixtures: exact=" + exact.de + " tisch=" + tisch.de + " umlaut=" + (umlautW && umlautW.de) + " ss=" + (ssW && ssW.de) + " en=" + (enW && enW.de) + " plural=" + (plW && plW.de));
+console.log("INFO fixtures: exact=" + exact.de + " tisch=" + tisch.de + " umlaut=" + (umlautW && umlautW.de) + " ss=" + (ssW && ssW.de) + " en=" + (enW ? enW.de : "none") + " plural=" + (plW && plW.de));
 
 // ---- mandatory cases ----
 ok("T1 exact match", has(exact.de, exact.de), exact.de);

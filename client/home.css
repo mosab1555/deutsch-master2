@@ -39,8 +39,8 @@ html[data-theme="light"] .hm-visual{background:rgba(255,255,255,.6)}
 .cmd-sub{color:var(--muted);font-size:clamp(14px,1.9vw,17px);line-height:1.95;max-width:58ch;overflow-wrap:anywhere}
 .cmd-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
 .cmd-cta .btn{min-height:54px;padding:14px 30px;font-size:17px;border-radius:15px}
-.cmd-cta .btn-primary{box-shadow:0 8px 30px rgba(var(--v1),.55),inset 0 1px 0 rgba(255,255,255,.25)}
-.cmd-cta .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(var(--v1),.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.cmd-cta .btn-primary{box-shadow:0 8px 30px rgba(var(--v1),.55),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1)}
+.cmd-cta .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(var(--v1),.45),inset 0 1px 0 rgba(255,255,255,.25)}
 .cmd-cta .btn:active{transform:translateY(1px) scale(.99)}
 .cmd-cta .btn:focus-visible,.orbit-node:focus-visible,.cmd-chipbtn:focus-visible,.cmd-stepbtn:focus-visible,.cmd-mini-opt:focus-visible,.cmd-cardbtn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .cmd-trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-size:13.5px;font-weight:700}
@@ -287,5 +287,6 @@ html[data-theme="light"] .cmd-dots i{background:rgba(0,0,0,.1)}
 @media (prefers-reduced-motion:reduce){
   .cmd-ambient i,.orbit-ring.r1,.cmd-stop.is-current::before{animation:none}
   .cmd-sec.reveal.visible .cmd-feat,.cmd-sec.reveal.visible .cmd-why-card{animation:none}
+  .cmd-cta .btn-primary{transition:none}
   .cmd-cta .btn-primary:hover,.cmd-stepbtn:hover,.cmd-feat:hover,.cmd-why-card:hover,.orbit-node:hover{transform:none}
 }

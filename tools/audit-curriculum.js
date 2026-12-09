@@ -88,6 +88,10 @@ const K11_IMAGE_DUP_EXEMPT = new Set([
   "viel zu|-", "vorgestern|-", "weiterhören|-", "weit|-", "wortteil|der", "zeitschrift|die",
   "zuhaben|-", "zurückschicken|-", "zu|-", "öffnen|-", "öffnungszeiten|die",
 ]);
+/* "Herr" is intentionally taught twice: the K1 image deck lists it as an
+   address form without an article, and the A1X curriculum lists the same
+   form. Keep both chapter-scoped rows and do not flag this single overlap. */
+const CURR_DUP_EXEMPT = new Set(["herr|-"]);
 const k11DupSeen = new Map();
 let k11ExemptRows = 0;
 /* Build the duplicate baseline from every non-exempt row first. K11 image
@@ -100,8 +104,10 @@ for (const DK of Object.keys(levels)) {
   (D.words || []).forEach((w) => {
     const key = (w[0] + "|" + w[1]).toLowerCase();
     if (L === "B1" && w[7] === "K11" && K11_IMAGE_DUP_EXEMPT.has(key)) return;
-    if (seen.has(key)) dupW.push(w[0] + " (" + L + " dup of " + seen.get(key) + ")");
-    else seen.set(key, L);
+    if (seen.has(key)) {
+      if (L === "A1" && CURR_DUP_EXEMPT.has(key)) return;
+      dupW.push(w[0] + " (" + L + " dup of " + seen.get(key) + ")");
+    } else seen.set(key, L);
   });
 }
 for (const DK of Object.keys(levels)) {

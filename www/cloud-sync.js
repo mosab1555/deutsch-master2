@@ -615,6 +615,36 @@ const CloudSync = (function () {
             }
         });
 
+        // Flashcards SRS: per-card newest-wins by mod/normalized timestamp.
+        // A blanket cloud-wins/local-wins object merge would roll a newer
+        // schedule back to an older one whenever the other device synced last.
+        // Records carry mod (epoch ms); legacy records fall back to last/due.
+        if (local.srs || cloud.srs) {
+            const DP = (typeof DMProgress !== "undefined" && DMProgress) ||
+                (typeof window !== "undefined" && window.DMProgress) || null;
+            if (DP && typeof DP.srsMerge === "function") {
+                merged.srs = DP.srsMerge(local.srs, cloud.srs);
+            } else {
+                const L = (local.srs && typeof local.srs === "object" && !Array.isArray(local.srs)) ? local.srs : {};
+                const C = (cloud.srs && typeof cloud.srs === "object" && !Array.isArray(cloud.srs)) ? cloud.srs : {};
+                const out = { ...C };
+                Object.keys(L).forEach(k => {
+                    const lm = Number(L[k] && L[k].mod) || 0;
+                    const cm = Number(out[k] && out[k].mod) || 0;
+                    if (!out[k] || lm >= cm) out[k] = L[k];
+                });
+                merged.srs = out;
+            }
+        }
+
+        // Session resume/completion: newest session wins; never resurrect a
+        // finished session over a newer active one.
+        if (local.flashSession || cloud.flashSession) {
+            const lt = Date.parse((local.flashSession && local.flashSession.updated) || "") || 0;
+            const ct = Date.parse((cloud.flashSession && cloud.flashSession.updated) || "") || 0;
+            merged.flashSession = lt >= ct ? local.flashSession : cloud.flashSession;
+        }
+
         // Merge max fields (take maximum)
         maxFields.forEach(field => {
             const localVal = Number(local[field]) || 0;

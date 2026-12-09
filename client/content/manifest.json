@@ -1,2067 +1,1771 @@
 {
- "version": 2,
- "seed": "deutsch-master-library-v2",
- "generated": "2026-10-10T16:28:57.142Z",
- "files": [
-  {
-   "src": "content/src/vocab-01.json",
-   "runtime": "content/dm-vocab-01.js",
-   "kind": "vocab",
-   "count": 2500,
-   "load": "sync",
-   "bytes": 529467
-  },
-  {
-   "src": "content/src/vocab-02.json",
-   "runtime": "content/dm-vocab-02.js",
-   "kind": "vocab",
-   "count": 2500,
-   "load": "sync",
-   "bytes": 511449
-  },
-  {
-   "src": "content/src/vocab-03.json",
-   "runtime": "content/dm-vocab-03.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1036537
-  },
-  {
-   "src": "content/src/vocab-04.json",
-   "runtime": "content/dm-vocab-04.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1071729
-  },
-  {
-   "src": "content/src/vocab-05.json",
-   "runtime": "content/dm-vocab-05.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1152979
-  },
-  {
-   "src": "content/src/vocab-06.json",
-   "runtime": "content/dm-vocab-06.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1157149
-  },
-  {
-   "src": "content/src/vocab-07.json",
-   "runtime": "content/dm-vocab-07.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1378901
-  },
-  {
-   "src": "content/src/vocab-08.json",
-   "runtime": "content/dm-vocab-08.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1048878
-  },
-  {
-   "src": "content/src/vocab-09.json",
-   "runtime": "content/dm-vocab-09.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1123244
-  },
-  {
-   "src": "content/src/vocab-10.json",
-   "runtime": "content/dm-vocab-10.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1048134
-  },
-  {
-   "src": "content/src/vocab-11.json",
-   "runtime": "content/dm-vocab-11.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1243729
-  },
-  {
-   "src": "content/src/vocab-12.json",
-   "runtime": "content/dm-vocab-12.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1085889
-  },
-  {
-   "src": "content/src/vocab-13.json",
-   "runtime": "content/dm-vocab-13.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1126393
-  },
-  {
-   "src": "content/src/vocab-14.json",
-   "runtime": "content/dm-vocab-14.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1304438
-  },
-  {
-   "src": "content/src/vocab-15.json",
-   "runtime": "content/dm-vocab-15.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1302855
-  },
-  {
-   "src": "content/src/vocab-16.json",
-   "runtime": "content/dm-vocab-16.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1180618
-  },
-  {
-   "src": "content/src/vocab-17.json",
-   "runtime": "content/dm-vocab-17.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1143256
-  },
-  {
-   "src": "content/src/vocab-18.json",
-   "runtime": "content/dm-vocab-18.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1311780
-  },
-  {
-   "src": "content/src/vocab-19.json",
-   "runtime": "content/dm-vocab-19.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1394895
-  },
-  {
-   "src": "content/src/vocab-20.json",
-   "runtime": "content/dm-vocab-20.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1162294
-  },
-  {
-   "src": "content/src/vocab-21.json",
-   "runtime": "content/dm-vocab-21.js",
-   "kind": "vocab",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1221793
-  },
-  {
-   "src": "content/src/vocab-22.json",
-   "runtime": "content/dm-vocab-22.js",
-   "kind": "vocab",
-   "count": 4640,
-   "load": "lazy",
-   "bytes": 1203688
-  },
-  {
-   "src": "content/src/sent-01.json",
-   "runtime": "content/dm-sent-01.js",
-   "kind": "sent",
-   "count": 4000,
-   "load": "sync",
-   "bytes": 689889
-  },
-  {
-   "src": "content/src/sent-02.json",
-   "runtime": "content/dm-sent-02.js",
-   "kind": "sent",
-   "count": 4000,
-   "load": "sync",
-   "bytes": 698166
-  },
-  {
-   "src": "content/src/sent-03.json",
-   "runtime": "content/dm-sent-03.js",
-   "kind": "sent",
-   "count": 4000,
-   "load": "sync",
-   "bytes": 698686
-  },
-  {
-   "src": "content/src/sent-04.json",
-   "runtime": "content/dm-sent-04.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 874315
-  },
-  {
-   "src": "content/src/sent-05.json",
-   "runtime": "content/dm-sent-05.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 875344
-  },
-  {
-   "src": "content/src/sent-06.json",
-   "runtime": "content/dm-sent-06.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 878597
-  },
-  {
-   "src": "content/src/sent-07.json",
-   "runtime": "content/dm-sent-07.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 879779
-  },
-  {
-   "src": "content/src/sent-08.json",
-   "runtime": "content/dm-sent-08.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 881863
-  },
-  {
-   "src": "content/src/sent-09.json",
-   "runtime": "content/dm-sent-09.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 882323
-  },
-  {
-   "src": "content/src/sent-10.json",
-   "runtime": "content/dm-sent-10.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 882352
-  },
-  {
-   "src": "content/src/sent-11.json",
-   "runtime": "content/dm-sent-11.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 882370
-  },
-  {
-   "src": "content/src/sent-12.json",
-   "runtime": "content/dm-sent-12.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 883076
-  },
-  {
-   "src": "content/src/sent-13.json",
-   "runtime": "content/dm-sent-13.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 884785
-  },
-  {
-   "src": "content/src/sent-14.json",
-   "runtime": "content/dm-sent-14.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 884026
-  },
-  {
-   "src": "content/src/sent-15.json",
-   "runtime": "content/dm-sent-15.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 885420
-  },
-  {
-   "src": "content/src/sent-16.json",
-   "runtime": "content/dm-sent-16.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 884284
-  },
-  {
-   "src": "content/src/sent-17.json",
-   "runtime": "content/dm-sent-17.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 886744
-  },
-  {
-   "src": "content/src/sent-18.json",
-   "runtime": "content/dm-sent-18.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 885410
-  },
-  {
-   "src": "content/src/sent-19.json",
-   "runtime": "content/dm-sent-19.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 887554
-  },
-  {
-   "src": "content/src/sent-20.json",
-   "runtime": "content/dm-sent-20.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 889736
-  },
-  {
-   "src": "content/src/sent-21.json",
-   "runtime": "content/dm-sent-21.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 889289
-  },
-  {
-   "src": "content/src/sent-22.json",
-   "runtime": "content/dm-sent-22.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 891170
-  },
-  {
-   "src": "content/src/sent-23.json",
-   "runtime": "content/dm-sent-23.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 889556
-  },
-  {
-   "src": "content/src/sent-24.json",
-   "runtime": "content/dm-sent-24.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 893301
-  },
-  {
-   "src": "content/src/sent-25.json",
-   "runtime": "content/dm-sent-25.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 892145
-  },
-  {
-   "src": "content/src/sent-26.json",
-   "runtime": "content/dm-sent-26.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 890584
-  },
-  {
-   "src": "content/src/sent-27.json",
-   "runtime": "content/dm-sent-27.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 892905
-  },
-  {
-   "src": "content/src/sent-28.json",
-   "runtime": "content/dm-sent-28.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 891720
-  },
-  {
-   "src": "content/src/sent-29.json",
-   "runtime": "content/dm-sent-29.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 892599
-  },
-  {
-   "src": "content/src/sent-30.json",
-   "runtime": "content/dm-sent-30.js",
-   "kind": "sent",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 892648
-  },
-  {
-   "src": "content/src/sent-31.json",
-   "runtime": "content/dm-sent-31.js",
-   "kind": "sent",
-   "count": 3000,
-   "load": "lazy",
-   "bytes": 535761
-  },
-  {
-   "src": "content/src/gram-01.json",
-   "runtime": "content/dm-gram-01.js",
-   "kind": "gram",
-   "count": 900,
-   "load": "sync",
-   "bytes": 1105620
-  },
-  {
-   "src": "content/src/gram-02.json",
-   "runtime": "content/dm-gram-02.js",
-   "kind": "gram",
-   "count": 2169,
-   "load": "lazy",
-   "bytes": 2238246
-  },
-  {
-   "src": "content/src/ex-01.json",
-   "runtime": "content/dm-ex-01.js",
-   "kind": "ex",
-   "count": 7550,
-   "load": "defer",
-   "bytes": 1159606
-  },
-  {
-   "src": "content/src/ex-02.json",
-   "runtime": "content/dm-ex-02.js",
-   "kind": "ex",
-   "count": 7550,
-   "load": "defer",
-   "bytes": 1342440
-  },
-  {
-   "src": "content/src/ex-03.json",
-   "runtime": "content/dm-ex-03.js",
-   "kind": "ex",
-   "count": 7550,
-   "load": "defer",
-   "bytes": 1545064
-  },
-  {
-   "src": "content/src/ex-04.json",
-   "runtime": "content/dm-ex-04.js",
-   "kind": "ex",
-   "count": 7550,
-   "load": "defer",
-   "bytes": 1200194
-  },
-  {
-   "src": "content/src/ex-05.json",
-   "runtime": "content/dm-ex-05.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1251350
-  },
-  {
-   "src": "content/src/ex-06.json",
-   "runtime": "content/dm-ex-06.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1233698
-  },
-  {
-   "src": "content/src/ex-07.json",
-   "runtime": "content/dm-ex-07.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1190618
-  },
-  {
-   "src": "content/src/ex-08.json",
-   "runtime": "content/dm-ex-08.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1543624
-  },
-  {
-   "src": "content/src/ex-09.json",
-   "runtime": "content/dm-ex-09.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2042495
-  },
-  {
-   "src": "content/src/ex-10.json",
-   "runtime": "content/dm-ex-10.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1951095
-  },
-  {
-   "src": "content/src/ex-11.json",
-   "runtime": "content/dm-ex-11.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2199211
-  },
-  {
-   "src": "content/src/ex-12.json",
-   "runtime": "content/dm-ex-12.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1973801
-  },
-  {
-   "src": "content/src/ex-13.json",
-   "runtime": "content/dm-ex-13.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2101893
-  },
-  {
-   "src": "content/src/ex-14.json",
-   "runtime": "content/dm-ex-14.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1948867
-  },
-  {
-   "src": "content/src/ex-15.json",
-   "runtime": "content/dm-ex-15.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2290819
-  },
-  {
-   "src": "content/src/ex-16.json",
-   "runtime": "content/dm-ex-16.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1926468
-  },
-  {
-   "src": "content/src/ex-17.json",
-   "runtime": "content/dm-ex-17.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2134128
-  },
-  {
-   "src": "content/src/ex-18.json",
-   "runtime": "content/dm-ex-18.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1960431
-  },
-  {
-   "src": "content/src/ex-19.json",
-   "runtime": "content/dm-ex-19.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2333440
-  },
-  {
-   "src": "content/src/ex-20.json",
-   "runtime": "content/dm-ex-20.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1821570
-  },
-  {
-   "src": "content/src/ex-21.json",
-   "runtime": "content/dm-ex-21.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1610579
-  },
-  {
-   "src": "content/src/ex-22.json",
-   "runtime": "content/dm-ex-22.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1622540
-  },
-  {
-   "src": "content/src/ex-23.json",
-   "runtime": "content/dm-ex-23.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1899014
-  },
-  {
-   "src": "content/src/ex-24.json",
-   "runtime": "content/dm-ex-24.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1901591
-  },
-  {
-   "src": "content/src/ex-25.json",
-   "runtime": "content/dm-ex-25.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1906300
-  },
-  {
-   "src": "content/src/ex-26.json",
-   "runtime": "content/dm-ex-26.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1910857
-  },
-  {
-   "src": "content/src/ex-27.json",
-   "runtime": "content/dm-ex-27.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1911307
-  },
-  {
-   "src": "content/src/ex-28.json",
-   "runtime": "content/dm-ex-28.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1914173
-  },
-  {
-   "src": "content/src/ex-29.json",
-   "runtime": "content/dm-ex-29.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1916779
-  },
-  {
-   "src": "content/src/ex-30.json",
-   "runtime": "content/dm-ex-30.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1914466
-  },
-  {
-   "src": "content/src/ex-31.json",
-   "runtime": "content/dm-ex-31.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1918242
-  },
-  {
-   "src": "content/src/ex-32.json",
-   "runtime": "content/dm-ex-32.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1917153
-  },
-  {
-   "src": "content/src/ex-33.json",
-   "runtime": "content/dm-ex-33.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1920727
-  },
-  {
-   "src": "content/src/ex-34.json",
-   "runtime": "content/dm-ex-34.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1923164
-  },
-  {
-   "src": "content/src/ex-35.json",
-   "runtime": "content/dm-ex-35.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1926234
-  },
-  {
-   "src": "content/src/ex-36.json",
-   "runtime": "content/dm-ex-36.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1927346
-  },
-  {
-   "src": "content/src/ex-37.json",
-   "runtime": "content/dm-ex-37.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1926689
-  },
-  {
-   "src": "content/src/ex-38.json",
-   "runtime": "content/dm-ex-38.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1927830
-  },
-  {
-   "src": "content/src/ex-39.json",
-   "runtime": "content/dm-ex-39.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1927310
-  },
-  {
-   "src": "content/src/ex-40.json",
-   "runtime": "content/dm-ex-40.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1928376
-  },
-  {
-   "src": "content/src/ex-41.json",
-   "runtime": "content/dm-ex-41.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1919074
-  },
-  {
-   "src": "content/src/ex-42.json",
-   "runtime": "content/dm-ex-42.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1923773
-  },
-  {
-   "src": "content/src/ex-43.json",
-   "runtime": "content/dm-ex-43.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1926139
-  },
-  {
-   "src": "content/src/ex-44.json",
-   "runtime": "content/dm-ex-44.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1931288
-  },
-  {
-   "src": "content/src/ex-45.json",
-   "runtime": "content/dm-ex-45.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1936428
-  },
-  {
-   "src": "content/src/ex-46.json",
-   "runtime": "content/dm-ex-46.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1935237
-  },
-  {
-   "src": "content/src/ex-47.json",
-   "runtime": "content/dm-ex-47.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1936255
-  },
-  {
-   "src": "content/src/ex-48.json",
-   "runtime": "content/dm-ex-48.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1938277
-  },
-  {
-   "src": "content/src/ex-49.json",
-   "runtime": "content/dm-ex-49.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1939731
-  },
-  {
-   "src": "content/src/ex-50.json",
-   "runtime": "content/dm-ex-50.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1940019
-  },
-  {
-   "src": "content/src/ex-51.json",
-   "runtime": "content/dm-ex-51.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1939772
-  },
-  {
-   "src": "content/src/ex-52.json",
-   "runtime": "content/dm-ex-52.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1945717
-  },
-  {
-   "src": "content/src/ex-53.json",
-   "runtime": "content/dm-ex-53.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1947210
-  },
-  {
-   "src": "content/src/ex-54.json",
-   "runtime": "content/dm-ex-54.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1947418
-  },
-  {
-   "src": "content/src/ex-55.json",
-   "runtime": "content/dm-ex-55.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1950793
-  },
-  {
-   "src": "content/src/ex-56.json",
-   "runtime": "content/dm-ex-56.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1949283
-  },
-  {
-   "src": "content/src/ex-57.json",
-   "runtime": "content/dm-ex-57.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1951598
-  },
-  {
-   "src": "content/src/ex-58.json",
-   "runtime": "content/dm-ex-58.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1950073
-  },
-  {
-   "src": "content/src/ex-59.json",
-   "runtime": "content/dm-ex-59.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2035853
-  },
-  {
-   "src": "content/src/ex-60.json",
-   "runtime": "content/dm-ex-60.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2145865
-  },
-  {
-   "src": "content/src/ex-61.json",
-   "runtime": "content/dm-ex-61.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2150782
-  },
-  {
-   "src": "content/src/ex-62.json",
-   "runtime": "content/dm-ex-62.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2148026
-  },
-  {
-   "src": "content/src/ex-63.json",
-   "runtime": "content/dm-ex-63.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2153436
-  },
-  {
-   "src": "content/src/ex-64.json",
-   "runtime": "content/dm-ex-64.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2157327
-  },
-  {
-   "src": "content/src/ex-65.json",
-   "runtime": "content/dm-ex-65.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 2157839
-  },
-  {
-   "src": "content/src/ex-66.json",
-   "runtime": "content/dm-ex-66.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1938975
-  },
-  {
-   "src": "content/src/ex-67.json",
-   "runtime": "content/dm-ex-67.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1884344
-  },
-  {
-   "src": "content/src/ex-68.json",
-   "runtime": "content/dm-ex-68.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1883288
-  },
-  {
-   "src": "content/src/ex-69.json",
-   "runtime": "content/dm-ex-69.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1886852
-  },
-  {
-   "src": "content/src/ex-70.json",
-   "runtime": "content/dm-ex-70.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1887674
-  },
-  {
-   "src": "content/src/ex-71.json",
-   "runtime": "content/dm-ex-71.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1893956
-  },
-  {
-   "src": "content/src/ex-72.json",
-   "runtime": "content/dm-ex-72.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1896721
-  },
-  {
-   "src": "content/src/ex-73.json",
-   "runtime": "content/dm-ex-73.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1894397
-  },
-  {
-   "src": "content/src/ex-74.json",
-   "runtime": "content/dm-ex-74.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3096338
-  },
-  {
-   "src": "content/src/ex-75.json",
-   "runtime": "content/dm-ex-75.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3564452
-  },
-  {
-   "src": "content/src/ex-76.json",
-   "runtime": "content/dm-ex-76.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3565789
-  },
-  {
-   "src": "content/src/ex-77.json",
-   "runtime": "content/dm-ex-77.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3564615
-  },
-  {
-   "src": "content/src/ex-78.json",
-   "runtime": "content/dm-ex-78.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3564097
-  },
-  {
-   "src": "content/src/ex-79.json",
-   "runtime": "content/dm-ex-79.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3555662
-  },
-  {
-   "src": "content/src/ex-80.json",
-   "runtime": "content/dm-ex-80.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3335726
-  },
-  {
-   "src": "content/src/ex-81.json",
-   "runtime": "content/dm-ex-81.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 5910234
-  },
-  {
-   "src": "content/src/ex-82.json",
-   "runtime": "content/dm-ex-82.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 3225282
-  },
-  {
-   "src": "content/src/ex-83.json",
-   "runtime": "content/dm-ex-83.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1894078
-  },
-  {
-   "src": "content/src/ex-84.json",
-   "runtime": "content/dm-ex-84.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1942776
-  },
-  {
-   "src": "content/src/ex-85.json",
-   "runtime": "content/dm-ex-85.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1948307
-  },
-  {
-   "src": "content/src/ex-86.json",
-   "runtime": "content/dm-ex-86.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1945684
-  },
-  {
-   "src": "content/src/ex-87.json",
-   "runtime": "content/dm-ex-87.js",
-   "kind": "ex",
-   "count": 8000,
-   "load": "lazy",
-   "bytes": 1945362
-  },
-  {
-   "src": "content/src/ex-88.json",
-   "runtime": "content/dm-ex-88.js",
-   "kind": "ex",
-   "count": 3130,
-   "load": "lazy",
-   "bytes": 761373
-  },
-  {
-   "src": "content/src/dlg-01.json",
-   "runtime": "content/dm-dlg-01.js",
-   "kind": "dlg",
-   "count": 1000,
-   "load": "sync",
-   "bytes": 425842
-  },
-  {
-   "src": "content/src/dlg-02.json",
-   "runtime": "content/dm-dlg-02.js",
-   "kind": "dlg",
-   "count": 4500,
-   "load": "lazy",
-   "bytes": 2668170
-  },
-  {
-   "src": "content/src/dlg-03.json",
-   "runtime": "content/dm-dlg-03.js",
-   "kind": "dlg",
-   "count": 4500,
-   "load": "lazy",
-   "bytes": 2888146
-  },
-  {
-   "src": "content/src/read-01.json",
-   "runtime": "content/dm-read-01.js",
-   "kind": "read",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 5726002
-  },
-  {
-   "src": "content/src/lis-01.json",
-   "runtime": "content/dm-lis-01.js",
-   "kind": "lis",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 3339401
-  },
-  {
-   "src": "content/src/lis-02.json",
-   "runtime": "content/dm-lis-02.js",
-   "kind": "lis",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 3334686
-  },
-  {
-   "src": "content/src/exam-01.json",
-   "runtime": "content/dm-exam-01.js",
-   "kind": "exam",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1405637
-  },
-  {
-   "src": "content/src/exam-02.json",
-   "runtime": "content/dm-exam-02.js",
-   "kind": "exam",
-   "count": 5000,
-   "load": "lazy",
-   "bytes": 1406941
-  }
- ],
- "counts": {
-  "vocab": 104640,
-  "sent": 150000,
-  "gram": 3069,
-  "ex": 697330,
-  "dlg": 10000,
-  "read": 5000,
-  "lis": 10000,
-  "exam": 10000
- },
- "lazyIndex": [
-  {
-   "file": "content/dm-vocab-03.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1036537
-  },
-  {
-   "file": "content/dm-vocab-04.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1071729
-  },
-  {
-   "file": "content/dm-vocab-05.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1152979
-  },
-  {
-   "file": "content/dm-vocab-06.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1157149
-  },
-  {
-   "file": "content/dm-vocab-07.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1378901
-  },
-  {
-   "file": "content/dm-vocab-08.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1048878
-  },
-  {
-   "file": "content/dm-vocab-09.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1123244
-  },
-  {
-   "file": "content/dm-vocab-10.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1048134
-  },
-  {
-   "file": "content/dm-vocab-11.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1243729
-  },
-  {
-   "file": "content/dm-vocab-12.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1085889
-  },
-  {
-   "file": "content/dm-vocab-13.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1126393
-  },
-  {
-   "file": "content/dm-vocab-14.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1304438
-  },
-  {
-   "file": "content/dm-vocab-15.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1302855
-  },
-  {
-   "file": "content/dm-vocab-16.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1180618
-  },
-  {
-   "file": "content/dm-vocab-17.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1143256
-  },
-  {
-   "file": "content/dm-vocab-18.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1311780
-  },
-  {
-   "file": "content/dm-vocab-19.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1394895
-  },
-  {
-   "file": "content/dm-vocab-20.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1162294
-  },
-  {
-   "file": "content/dm-vocab-21.js",
-   "kind": "vocab",
-   "count": 5000,
-   "bytes": 1221793
-  },
-  {
-   "file": "content/dm-vocab-22.js",
-   "kind": "vocab",
-   "count": 4640,
-   "bytes": 1203688
-  },
-  {
-   "file": "content/dm-sent-04.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 876227
-  },
-  {
-   "file": "content/dm-sent-05.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 877345
-  },
-  {
-   "file": "content/dm-sent-06.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 880420
-  },
-  {
-   "file": "content/dm-sent-07.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 881389
-  },
-  {
-   "file": "content/dm-sent-08.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 883508
-  },
-  {
-   "file": "content/dm-sent-09.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 884174
-  },
-  {
-   "file": "content/dm-sent-10.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 884124
-  },
-  {
-   "file": "content/dm-sent-11.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 884145
-  },
-  {
-   "file": "content/dm-sent-12.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 885031
-  },
-  {
-   "file": "content/dm-sent-13.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 886381
-  },
-  {
-   "file": "content/dm-sent-14.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 885730
-  },
-  {
-   "file": "content/dm-sent-15.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 887350
-  },
-  {
-   "file": "content/dm-sent-16.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 885869
-  },
-  {
-   "file": "content/dm-sent-17.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 888430
-  },
-  {
-   "file": "content/dm-sent-18.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 887423
-  },
-  {
-   "file": "content/dm-sent-19.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 889283
-  },
-  {
-   "file": "content/dm-sent-20.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 891492
-  },
-  {
-   "file": "content/dm-sent-21.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 891232
-  },
-  {
-   "file": "content/dm-sent-22.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 892880
-  },
-  {
-   "file": "content/dm-sent-23.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 891133
-  },
-  {
-   "file": "content/dm-sent-24.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 895171
-  },
-  {
-   "file": "content/dm-sent-25.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 893959
-  },
-  {
-   "file": "content/dm-sent-26.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 892416
-  },
-  {
-   "file": "content/dm-sent-27.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 894681
-  },
-  {
-   "file": "content/dm-sent-28.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 893678
-  },
-  {
-   "file": "content/dm-sent-29.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 894305
-  },
-  {
-   "file": "content/dm-sent-30.js",
-   "kind": "sent",
-   "count": 5000,
-   "bytes": 894589
-  },
-  {
-   "file": "content/dm-sent-31.js",
-   "kind": "sent",
-   "count": 3000,
-   "bytes": 536754
-  },
-  {
-   "file": "content/dm-gram-02.js",
-   "kind": "gram",
-   "count": 2169,
-   "bytes": 2238246
-  },
-  {
-   "file": "content/dm-ex-05.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1251350
-  },
-  {
-   "file": "content/dm-ex-06.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1233698
-  },
-  {
-   "file": "content/dm-ex-07.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1190618
-  },
-  {
-   "file": "content/dm-ex-08.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1543624
-  },
-  {
-   "file": "content/dm-ex-09.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2042495
-  },
-  {
-   "file": "content/dm-ex-10.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1951095
-  },
-  {
-   "file": "content/dm-ex-11.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2199211
-  },
-  {
-   "file": "content/dm-ex-12.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1973801
-  },
-  {
-   "file": "content/dm-ex-13.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2101893
-  },
-  {
-   "file": "content/dm-ex-14.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1948867
-  },
-  {
-   "file": "content/dm-ex-15.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2290819
-  },
-  {
-   "file": "content/dm-ex-16.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1926468
-  },
-  {
-   "file": "content/dm-ex-17.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2134128
-  },
-  {
-   "file": "content/dm-ex-18.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1960431
-  },
-  {
-   "file": "content/dm-ex-19.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2333440
-  },
-  {
-   "file": "content/dm-ex-20.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1821570
-  },
-  {
-   "file": "content/dm-ex-21.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1610579
-  },
-  {
-   "file": "content/dm-ex-22.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1622540
-  },
-  {
-   "file": "content/dm-ex-23.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1899014
-  },
-  {
-   "file": "content/dm-ex-24.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1901591
-  },
-  {
-   "file": "content/dm-ex-25.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1906300
-  },
-  {
-   "file": "content/dm-ex-26.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1910857
-  },
-  {
-   "file": "content/dm-ex-27.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1911307
-  },
-  {
-   "file": "content/dm-ex-28.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1914173
-  },
-  {
-   "file": "content/dm-ex-29.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1916779
-  },
-  {
-   "file": "content/dm-ex-30.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1914466
-  },
-  {
-   "file": "content/dm-ex-31.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1918242
-  },
-  {
-   "file": "content/dm-ex-32.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1917153
-  },
-  {
-   "file": "content/dm-ex-33.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1920727
-  },
-  {
-   "file": "content/dm-ex-34.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1923164
-  },
-  {
-   "file": "content/dm-ex-35.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1926234
-  },
-  {
-   "file": "content/dm-ex-36.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1927346
-  },
-  {
-   "file": "content/dm-ex-37.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1926689
-  },
-  {
-   "file": "content/dm-ex-38.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1927830
-  },
-  {
-   "file": "content/dm-ex-39.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1927310
-  },
-  {
-   "file": "content/dm-ex-40.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1928376
-  },
-  {
-   "file": "content/dm-ex-41.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1919074
-  },
-  {
-   "file": "content/dm-ex-42.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1923773
-  },
-  {
-   "file": "content/dm-ex-43.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1926139
-  },
-  {
-   "file": "content/dm-ex-44.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1931288
-  },
-  {
-   "file": "content/dm-ex-45.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1936428
-  },
-  {
-   "file": "content/dm-ex-46.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1935237
-  },
-  {
-   "file": "content/dm-ex-47.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1936255
-  },
-  {
-   "file": "content/dm-ex-48.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1938277
-  },
-  {
-   "file": "content/dm-ex-49.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1939731
-  },
-  {
-   "file": "content/dm-ex-50.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1940019
-  },
-  {
-   "file": "content/dm-ex-51.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1939772
-  },
-  {
-   "file": "content/dm-ex-52.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1945717
-  },
-  {
-   "file": "content/dm-ex-53.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1947210
-  },
-  {
-   "file": "content/dm-ex-54.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1947418
-  },
-  {
-   "file": "content/dm-ex-55.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1950793
-  },
-  {
-   "file": "content/dm-ex-56.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1949283
-  },
-  {
-   "file": "content/dm-ex-57.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1951598
-  },
-  {
-   "file": "content/dm-ex-58.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1950073
-  },
-  {
-   "file": "content/dm-ex-59.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2035853
-  },
-  {
-   "file": "content/dm-ex-60.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2145865
-  },
-  {
-   "file": "content/dm-ex-61.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2150782
-  },
-  {
-   "file": "content/dm-ex-62.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2148026
-  },
-  {
-   "file": "content/dm-ex-63.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2153436
-  },
-  {
-   "file": "content/dm-ex-64.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2157327
-  },
-  {
-   "file": "content/dm-ex-65.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 2157839
-  },
-  {
-   "file": "content/dm-ex-66.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1938975
-  },
-  {
-   "file": "content/dm-ex-67.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1884344
-  },
-  {
-   "file": "content/dm-ex-68.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1883288
-  },
-  {
-   "file": "content/dm-ex-69.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1886852
-  },
-  {
-   "file": "content/dm-ex-70.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1887674
-  },
-  {
-   "file": "content/dm-ex-71.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1893956
-  },
-  {
-   "file": "content/dm-ex-72.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1896721
-  },
-  {
-   "file": "content/dm-ex-73.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1894397
-  },
-  {
-   "file": "content/dm-ex-74.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3096338
-  },
-  {
-   "file": "content/dm-ex-75.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3564452
-  },
-  {
-   "file": "content/dm-ex-76.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3565789
-  },
-  {
-   "file": "content/dm-ex-77.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3564615
-  },
-  {
-   "file": "content/dm-ex-78.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3564097
-  },
-  {
-   "file": "content/dm-ex-79.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3555662
-  },
-  {
-   "file": "content/dm-ex-80.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3335726
-  },
-  {
-   "file": "content/dm-ex-81.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 5910234
-  },
-  {
-   "file": "content/dm-ex-82.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 3225282
-  },
-  {
-   "file": "content/dm-ex-83.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1894078
-  },
-  {
-   "file": "content/dm-ex-84.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1942776
-  },
-  {
-   "file": "content/dm-ex-85.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1948307
-  },
-  {
-   "file": "content/dm-ex-86.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1945684
-  },
-  {
-   "file": "content/dm-ex-87.js",
-   "kind": "ex",
-   "count": 8000,
-   "bytes": 1945362
-  },
-  {
-   "file": "content/dm-ex-88.js",
-   "kind": "ex",
-   "count": 3130,
-   "bytes": 761373
-  },
-  {
-   "file": "content/dm-dlg-02.js",
-   "kind": "dlg",
-   "count": 4500,
-   "bytes": 2668170
-  },
-  {
-   "file": "content/dm-dlg-03.js",
-   "kind": "dlg",
-   "count": 4500,
-   "bytes": 2888146
-  },
-  {
-   "file": "content/dm-read-01.js",
-   "kind": "read",
-   "count": 5000,
-   "bytes": 5726002
-  },
-  {
-   "file": "content/dm-lis-01.js",
-   "kind": "lis",
-   "count": 5000,
-   "bytes": 3339401
-  },
-  {
-   "file": "content/dm-lis-02.js",
-   "kind": "lis",
-   "count": 5000,
-   "bytes": 3334686
-  },
-  {
-   "file": "content/dm-exam-01.js",
-   "kind": "exam",
-   "count": 5000,
-   "bytes": 1405637
-  },
-  {
-   "file": "content/dm-exam-02.js",
-   "kind": "exam",
-   "count": 5000,
-   "bytes": 1406941
-  }
- ]
+  "version": 2,
+  "seed": "deutsch-master-library-v2",
+  "generated": "2026-10-10T16:28:57.142Z",
+  "files": [
+    {
+      "src": "content/src/sent-01.json",
+      "runtime": "content/dm-sent-01.js",
+      "kind": "sent",
+      "count": 4000,
+      "load": "sync",
+      "bytes": 689889
+    },
+    {
+      "src": "content/src/sent-02.json",
+      "runtime": "content/dm-sent-02.js",
+      "kind": "sent",
+      "count": 4000,
+      "load": "sync",
+      "bytes": 698166
+    },
+    {
+      "src": "content/src/sent-03.json",
+      "runtime": "content/dm-sent-03.js",
+      "kind": "sent",
+      "count": 4000,
+      "load": "sync",
+      "bytes": 698686
+    },
+    {
+      "src": "content/src/sent-04.json",
+      "runtime": "content/dm-sent-04.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 874315
+    },
+    {
+      "src": "content/src/sent-05.json",
+      "runtime": "content/dm-sent-05.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 875344
+    },
+    {
+      "src": "content/src/sent-06.json",
+      "runtime": "content/dm-sent-06.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 878597
+    },
+    {
+      "src": "content/src/sent-07.json",
+      "runtime": "content/dm-sent-07.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 879779
+    },
+    {
+      "src": "content/src/sent-08.json",
+      "runtime": "content/dm-sent-08.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 881863
+    },
+    {
+      "src": "content/src/sent-09.json",
+      "runtime": "content/dm-sent-09.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 882323
+    },
+    {
+      "src": "content/src/sent-10.json",
+      "runtime": "content/dm-sent-10.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 882352
+    },
+    {
+      "src": "content/src/sent-11.json",
+      "runtime": "content/dm-sent-11.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 882370
+    },
+    {
+      "src": "content/src/sent-12.json",
+      "runtime": "content/dm-sent-12.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 883076
+    },
+    {
+      "src": "content/src/sent-13.json",
+      "runtime": "content/dm-sent-13.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 884785
+    },
+    {
+      "src": "content/src/sent-14.json",
+      "runtime": "content/dm-sent-14.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 884026
+    },
+    {
+      "src": "content/src/sent-15.json",
+      "runtime": "content/dm-sent-15.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 885420
+    },
+    {
+      "src": "content/src/sent-16.json",
+      "runtime": "content/dm-sent-16.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 884284
+    },
+    {
+      "src": "content/src/sent-17.json",
+      "runtime": "content/dm-sent-17.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 886744
+    },
+    {
+      "src": "content/src/sent-18.json",
+      "runtime": "content/dm-sent-18.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 885410
+    },
+    {
+      "src": "content/src/sent-19.json",
+      "runtime": "content/dm-sent-19.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 887554
+    },
+    {
+      "src": "content/src/sent-20.json",
+      "runtime": "content/dm-sent-20.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 889736
+    },
+    {
+      "src": "content/src/sent-21.json",
+      "runtime": "content/dm-sent-21.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 889289
+    },
+    {
+      "src": "content/src/sent-22.json",
+      "runtime": "content/dm-sent-22.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 891170
+    },
+    {
+      "src": "content/src/sent-23.json",
+      "runtime": "content/dm-sent-23.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 889556
+    },
+    {
+      "src": "content/src/sent-24.json",
+      "runtime": "content/dm-sent-24.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 893301
+    },
+    {
+      "src": "content/src/sent-25.json",
+      "runtime": "content/dm-sent-25.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 892145
+    },
+    {
+      "src": "content/src/sent-26.json",
+      "runtime": "content/dm-sent-26.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 890584
+    },
+    {
+      "src": "content/src/sent-27.json",
+      "runtime": "content/dm-sent-27.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 892905
+    },
+    {
+      "src": "content/src/sent-28.json",
+      "runtime": "content/dm-sent-28.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 891720
+    },
+    {
+      "src": "content/src/sent-29.json",
+      "runtime": "content/dm-sent-29.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 892599
+    },
+    {
+      "src": "content/src/sent-30.json",
+      "runtime": "content/dm-sent-30.js",
+      "kind": "sent",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 892648
+    },
+    {
+      "src": "content/src/sent-31.json",
+      "runtime": "content/dm-sent-31.js",
+      "kind": "sent",
+      "count": 3000,
+      "load": "lazy",
+      "bytes": 535761
+    },
+    {
+      "src": "content/src/gram-01.json",
+      "runtime": "content/dm-gram-01.js",
+      "kind": "gram",
+      "count": 900,
+      "load": "sync",
+      "bytes": 1105620
+    },
+    {
+      "src": "content/src/gram-02.json",
+      "runtime": "content/dm-gram-02.js",
+      "kind": "gram",
+      "count": 2169,
+      "load": "lazy",
+      "bytes": 2238246
+    },
+    {
+      "src": "content/src/ex-01.json",
+      "runtime": "content/dm-ex-01.js",
+      "kind": "ex",
+      "count": 7550,
+      "load": "defer",
+      "bytes": 1159606
+    },
+    {
+      "src": "content/src/ex-02.json",
+      "runtime": "content/dm-ex-02.js",
+      "kind": "ex",
+      "count": 7550,
+      "load": "defer",
+      "bytes": 1342440
+    },
+    {
+      "src": "content/src/ex-03.json",
+      "runtime": "content/dm-ex-03.js",
+      "kind": "ex",
+      "count": 7550,
+      "load": "defer",
+      "bytes": 1545064
+    },
+    {
+      "src": "content/src/ex-04.json",
+      "runtime": "content/dm-ex-04.js",
+      "kind": "ex",
+      "count": 7550,
+      "load": "defer",
+      "bytes": 1200194
+    },
+    {
+      "src": "content/src/ex-05.json",
+      "runtime": "content/dm-ex-05.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1251350
+    },
+    {
+      "src": "content/src/ex-06.json",
+      "runtime": "content/dm-ex-06.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1233698
+    },
+    {
+      "src": "content/src/ex-07.json",
+      "runtime": "content/dm-ex-07.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1190618
+    },
+    {
+      "src": "content/src/ex-08.json",
+      "runtime": "content/dm-ex-08.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1543624
+    },
+    {
+      "src": "content/src/ex-09.json",
+      "runtime": "content/dm-ex-09.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2042495
+    },
+    {
+      "src": "content/src/ex-10.json",
+      "runtime": "content/dm-ex-10.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1951095
+    },
+    {
+      "src": "content/src/ex-11.json",
+      "runtime": "content/dm-ex-11.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2199211
+    },
+    {
+      "src": "content/src/ex-12.json",
+      "runtime": "content/dm-ex-12.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1973801
+    },
+    {
+      "src": "content/src/ex-13.json",
+      "runtime": "content/dm-ex-13.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2101893
+    },
+    {
+      "src": "content/src/ex-14.json",
+      "runtime": "content/dm-ex-14.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1948867
+    },
+    {
+      "src": "content/src/ex-15.json",
+      "runtime": "content/dm-ex-15.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2290819
+    },
+    {
+      "src": "content/src/ex-16.json",
+      "runtime": "content/dm-ex-16.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1926468
+    },
+    {
+      "src": "content/src/ex-17.json",
+      "runtime": "content/dm-ex-17.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2134128
+    },
+    {
+      "src": "content/src/ex-18.json",
+      "runtime": "content/dm-ex-18.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1960431
+    },
+    {
+      "src": "content/src/ex-19.json",
+      "runtime": "content/dm-ex-19.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2333440
+    },
+    {
+      "src": "content/src/ex-20.json",
+      "runtime": "content/dm-ex-20.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1821570
+    },
+    {
+      "src": "content/src/ex-21.json",
+      "runtime": "content/dm-ex-21.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1610579
+    },
+    {
+      "src": "content/src/ex-22.json",
+      "runtime": "content/dm-ex-22.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1622540
+    },
+    {
+      "src": "content/src/ex-23.json",
+      "runtime": "content/dm-ex-23.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1899014
+    },
+    {
+      "src": "content/src/ex-24.json",
+      "runtime": "content/dm-ex-24.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1901591
+    },
+    {
+      "src": "content/src/ex-25.json",
+      "runtime": "content/dm-ex-25.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1906300
+    },
+    {
+      "src": "content/src/ex-26.json",
+      "runtime": "content/dm-ex-26.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1910857
+    },
+    {
+      "src": "content/src/ex-27.json",
+      "runtime": "content/dm-ex-27.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1911307
+    },
+    {
+      "src": "content/src/ex-28.json",
+      "runtime": "content/dm-ex-28.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1914173
+    },
+    {
+      "src": "content/src/ex-29.json",
+      "runtime": "content/dm-ex-29.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1916779
+    },
+    {
+      "src": "content/src/ex-30.json",
+      "runtime": "content/dm-ex-30.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1914466
+    },
+    {
+      "src": "content/src/ex-31.json",
+      "runtime": "content/dm-ex-31.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1918242
+    },
+    {
+      "src": "content/src/ex-32.json",
+      "runtime": "content/dm-ex-32.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1917153
+    },
+    {
+      "src": "content/src/ex-33.json",
+      "runtime": "content/dm-ex-33.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1920727
+    },
+    {
+      "src": "content/src/ex-34.json",
+      "runtime": "content/dm-ex-34.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1923164
+    },
+    {
+      "src": "content/src/ex-35.json",
+      "runtime": "content/dm-ex-35.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1926234
+    },
+    {
+      "src": "content/src/ex-36.json",
+      "runtime": "content/dm-ex-36.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1927346
+    },
+    {
+      "src": "content/src/ex-37.json",
+      "runtime": "content/dm-ex-37.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1926689
+    },
+    {
+      "src": "content/src/ex-38.json",
+      "runtime": "content/dm-ex-38.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1927830
+    },
+    {
+      "src": "content/src/ex-39.json",
+      "runtime": "content/dm-ex-39.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1927310
+    },
+    {
+      "src": "content/src/ex-40.json",
+      "runtime": "content/dm-ex-40.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1928376
+    },
+    {
+      "src": "content/src/ex-41.json",
+      "runtime": "content/dm-ex-41.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1919074
+    },
+    {
+      "src": "content/src/ex-42.json",
+      "runtime": "content/dm-ex-42.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1923773
+    },
+    {
+      "src": "content/src/ex-43.json",
+      "runtime": "content/dm-ex-43.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1926139
+    },
+    {
+      "src": "content/src/ex-44.json",
+      "runtime": "content/dm-ex-44.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1931288
+    },
+    {
+      "src": "content/src/ex-45.json",
+      "runtime": "content/dm-ex-45.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1936428
+    },
+    {
+      "src": "content/src/ex-46.json",
+      "runtime": "content/dm-ex-46.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1935237
+    },
+    {
+      "src": "content/src/ex-47.json",
+      "runtime": "content/dm-ex-47.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1936255
+    },
+    {
+      "src": "content/src/ex-48.json",
+      "runtime": "content/dm-ex-48.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1938277
+    },
+    {
+      "src": "content/src/ex-49.json",
+      "runtime": "content/dm-ex-49.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1939731
+    },
+    {
+      "src": "content/src/ex-50.json",
+      "runtime": "content/dm-ex-50.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1940019
+    },
+    {
+      "src": "content/src/ex-51.json",
+      "runtime": "content/dm-ex-51.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1939772
+    },
+    {
+      "src": "content/src/ex-52.json",
+      "runtime": "content/dm-ex-52.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1945717
+    },
+    {
+      "src": "content/src/ex-53.json",
+      "runtime": "content/dm-ex-53.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1947210
+    },
+    {
+      "src": "content/src/ex-54.json",
+      "runtime": "content/dm-ex-54.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1947418
+    },
+    {
+      "src": "content/src/ex-55.json",
+      "runtime": "content/dm-ex-55.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1950793
+    },
+    {
+      "src": "content/src/ex-56.json",
+      "runtime": "content/dm-ex-56.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1949283
+    },
+    {
+      "src": "content/src/ex-57.json",
+      "runtime": "content/dm-ex-57.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1951598
+    },
+    {
+      "src": "content/src/ex-58.json",
+      "runtime": "content/dm-ex-58.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1950073
+    },
+    {
+      "src": "content/src/ex-59.json",
+      "runtime": "content/dm-ex-59.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2035853
+    },
+    {
+      "src": "content/src/ex-60.json",
+      "runtime": "content/dm-ex-60.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2145865
+    },
+    {
+      "src": "content/src/ex-61.json",
+      "runtime": "content/dm-ex-61.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2150782
+    },
+    {
+      "src": "content/src/ex-62.json",
+      "runtime": "content/dm-ex-62.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2148026
+    },
+    {
+      "src": "content/src/ex-63.json",
+      "runtime": "content/dm-ex-63.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2153436
+    },
+    {
+      "src": "content/src/ex-64.json",
+      "runtime": "content/dm-ex-64.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2157327
+    },
+    {
+      "src": "content/src/ex-65.json",
+      "runtime": "content/dm-ex-65.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 2157839
+    },
+    {
+      "src": "content/src/ex-66.json",
+      "runtime": "content/dm-ex-66.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1938975
+    },
+    {
+      "src": "content/src/ex-67.json",
+      "runtime": "content/dm-ex-67.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1884344
+    },
+    {
+      "src": "content/src/ex-68.json",
+      "runtime": "content/dm-ex-68.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1883288
+    },
+    {
+      "src": "content/src/ex-69.json",
+      "runtime": "content/dm-ex-69.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1886852
+    },
+    {
+      "src": "content/src/ex-70.json",
+      "runtime": "content/dm-ex-70.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1887674
+    },
+    {
+      "src": "content/src/ex-71.json",
+      "runtime": "content/dm-ex-71.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1893956
+    },
+    {
+      "src": "content/src/ex-72.json",
+      "runtime": "content/dm-ex-72.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1896721
+    },
+    {
+      "src": "content/src/ex-73.json",
+      "runtime": "content/dm-ex-73.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1894397
+    },
+    {
+      "src": "content/src/ex-74.json",
+      "runtime": "content/dm-ex-74.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3096338
+    },
+    {
+      "src": "content/src/ex-75.json",
+      "runtime": "content/dm-ex-75.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3564452
+    },
+    {
+      "src": "content/src/ex-76.json",
+      "runtime": "content/dm-ex-76.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3565789
+    },
+    {
+      "src": "content/src/ex-77.json",
+      "runtime": "content/dm-ex-77.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3564615
+    },
+    {
+      "src": "content/src/ex-78.json",
+      "runtime": "content/dm-ex-78.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3564097
+    },
+    {
+      "src": "content/src/ex-79.json",
+      "runtime": "content/dm-ex-79.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3555662
+    },
+    {
+      "src": "content/src/ex-80.json",
+      "runtime": "content/dm-ex-80.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3335726
+    },
+    {
+      "src": "content/src/ex-81.json",
+      "runtime": "content/dm-ex-81.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 5910234
+    },
+    {
+      "src": "content/src/ex-82.json",
+      "runtime": "content/dm-ex-82.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 3225282
+    },
+    {
+      "src": "content/src/ex-83.json",
+      "runtime": "content/dm-ex-83.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1894078
+    },
+    {
+      "src": "content/src/ex-84.json",
+      "runtime": "content/dm-ex-84.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1942776
+    },
+    {
+      "src": "content/src/ex-85.json",
+      "runtime": "content/dm-ex-85.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1948307
+    },
+    {
+      "src": "content/src/ex-86.json",
+      "runtime": "content/dm-ex-86.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1945684
+    },
+    {
+      "src": "content/src/ex-87.json",
+      "runtime": "content/dm-ex-87.js",
+      "kind": "ex",
+      "count": 8000,
+      "load": "lazy",
+      "bytes": 1945362
+    },
+    {
+      "src": "content/src/ex-88.json",
+      "runtime": "content/dm-ex-88.js",
+      "kind": "ex",
+      "count": 3130,
+      "load": "lazy",
+      "bytes": 761373
+    },
+    {
+      "src": "content/src/dlg-01.json",
+      "runtime": "content/dm-dlg-01.js",
+      "kind": "dlg",
+      "count": 1000,
+      "load": "sync",
+      "bytes": 425842
+    },
+    {
+      "src": "content/src/dlg-02.json",
+      "runtime": "content/dm-dlg-02.js",
+      "kind": "dlg",
+      "count": 4500,
+      "load": "lazy",
+      "bytes": 2668170
+    },
+    {
+      "src": "content/src/dlg-03.json",
+      "runtime": "content/dm-dlg-03.js",
+      "kind": "dlg",
+      "count": 4500,
+      "load": "lazy",
+      "bytes": 2888146
+    },
+    {
+      "src": "content/src/read-01.json",
+      "runtime": "content/dm-read-01.js",
+      "kind": "read",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 5726002
+    },
+    {
+      "src": "content/src/lis-01.json",
+      "runtime": "content/dm-lis-01.js",
+      "kind": "lis",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 3339401
+    },
+    {
+      "src": "content/src/lis-02.json",
+      "runtime": "content/dm-lis-02.js",
+      "kind": "lis",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 3334686
+    },
+    {
+      "src": "content/src/exam-01.json",
+      "runtime": "content/dm-exam-01.js",
+      "kind": "exam",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 1405637
+    },
+    {
+      "src": "content/src/exam-02.json",
+      "runtime": "content/dm-exam-02.js",
+      "kind": "exam",
+      "count": 5000,
+      "load": "lazy",
+      "bytes": 1406941
+    }
+  ],
+  "counts": {
+    "vocab": 0,
+    "sent": 150000,
+    "gram": 3069,
+    "ex": 697330,
+    "dlg": 10000,
+    "read": 5000,
+    "lis": 10000,
+    "exam": 10000
+  },
+  "lazyIndex": [
+    {
+      "file": "content/dm-sent-04.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 876227
+    },
+    {
+      "file": "content/dm-sent-05.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 877345
+    },
+    {
+      "file": "content/dm-sent-06.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 880420
+    },
+    {
+      "file": "content/dm-sent-07.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 881389
+    },
+    {
+      "file": "content/dm-sent-08.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 883508
+    },
+    {
+      "file": "content/dm-sent-09.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 884174
+    },
+    {
+      "file": "content/dm-sent-10.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 884124
+    },
+    {
+      "file": "content/dm-sent-11.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 884145
+    },
+    {
+      "file": "content/dm-sent-12.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 885031
+    },
+    {
+      "file": "content/dm-sent-13.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 886381
+    },
+    {
+      "file": "content/dm-sent-14.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 885730
+    },
+    {
+      "file": "content/dm-sent-15.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 887350
+    },
+    {
+      "file": "content/dm-sent-16.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 885869
+    },
+    {
+      "file": "content/dm-sent-17.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 888430
+    },
+    {
+      "file": "content/dm-sent-18.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 887423
+    },
+    {
+      "file": "content/dm-sent-19.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 889283
+    },
+    {
+      "file": "content/dm-sent-20.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 891492
+    },
+    {
+      "file": "content/dm-sent-21.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 891232
+    },
+    {
+      "file": "content/dm-sent-22.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 892880
+    },
+    {
+      "file": "content/dm-sent-23.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 891133
+    },
+    {
+      "file": "content/dm-sent-24.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 895171
+    },
+    {
+      "file": "content/dm-sent-25.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 893959
+    },
+    {
+      "file": "content/dm-sent-26.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 892416
+    },
+    {
+      "file": "content/dm-sent-27.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 894681
+    },
+    {
+      "file": "content/dm-sent-28.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 893678
+    },
+    {
+      "file": "content/dm-sent-29.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 894305
+    },
+    {
+      "file": "content/dm-sent-30.js",
+      "kind": "sent",
+      "count": 5000,
+      "bytes": 894589
+    },
+    {
+      "file": "content/dm-sent-31.js",
+      "kind": "sent",
+      "count": 3000,
+      "bytes": 536754
+    },
+    {
+      "file": "content/dm-gram-02.js",
+      "kind": "gram",
+      "count": 2169,
+      "bytes": 2238246
+    },
+    {
+      "file": "content/dm-ex-05.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1251350
+    },
+    {
+      "file": "content/dm-ex-06.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1233698
+    },
+    {
+      "file": "content/dm-ex-07.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1190618
+    },
+    {
+      "file": "content/dm-ex-08.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1543624
+    },
+    {
+      "file": "content/dm-ex-09.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2042495
+    },
+    {
+      "file": "content/dm-ex-10.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1951095
+    },
+    {
+      "file": "content/dm-ex-11.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2199211
+    },
+    {
+      "file": "content/dm-ex-12.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1973801
+    },
+    {
+      "file": "content/dm-ex-13.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2101893
+    },
+    {
+      "file": "content/dm-ex-14.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1948867
+    },
+    {
+      "file": "content/dm-ex-15.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2290819
+    },
+    {
+      "file": "content/dm-ex-16.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1926468
+    },
+    {
+      "file": "content/dm-ex-17.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2134128
+    },
+    {
+      "file": "content/dm-ex-18.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1960431
+    },
+    {
+      "file": "content/dm-ex-19.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2333440
+    },
+    {
+      "file": "content/dm-ex-20.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1821570
+    },
+    {
+      "file": "content/dm-ex-21.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1610579
+    },
+    {
+      "file": "content/dm-ex-22.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1622540
+    },
+    {
+      "file": "content/dm-ex-23.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1899014
+    },
+    {
+      "file": "content/dm-ex-24.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1901591
+    },
+    {
+      "file": "content/dm-ex-25.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1906300
+    },
+    {
+      "file": "content/dm-ex-26.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1910857
+    },
+    {
+      "file": "content/dm-ex-27.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1911307
+    },
+    {
+      "file": "content/dm-ex-28.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1914173
+    },
+    {
+      "file": "content/dm-ex-29.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1916779
+    },
+    {
+      "file": "content/dm-ex-30.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1914466
+    },
+    {
+      "file": "content/dm-ex-31.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1918242
+    },
+    {
+      "file": "content/dm-ex-32.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1917153
+    },
+    {
+      "file": "content/dm-ex-33.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1920727
+    },
+    {
+      "file": "content/dm-ex-34.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1923164
+    },
+    {
+      "file": "content/dm-ex-35.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1926234
+    },
+    {
+      "file": "content/dm-ex-36.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1927346
+    },
+    {
+      "file": "content/dm-ex-37.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1926689
+    },
+    {
+      "file": "content/dm-ex-38.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1927830
+    },
+    {
+      "file": "content/dm-ex-39.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1927310
+    },
+    {
+      "file": "content/dm-ex-40.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1928376
+    },
+    {
+      "file": "content/dm-ex-41.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1919074
+    },
+    {
+      "file": "content/dm-ex-42.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1923773
+    },
+    {
+      "file": "content/dm-ex-43.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1926139
+    },
+    {
+      "file": "content/dm-ex-44.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1931288
+    },
+    {
+      "file": "content/dm-ex-45.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1936428
+    },
+    {
+      "file": "content/dm-ex-46.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1935237
+    },
+    {
+      "file": "content/dm-ex-47.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1936255
+    },
+    {
+      "file": "content/dm-ex-48.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1938277
+    },
+    {
+      "file": "content/dm-ex-49.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1939731
+    },
+    {
+      "file": "content/dm-ex-50.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1940019
+    },
+    {
+      "file": "content/dm-ex-51.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1939772
+    },
+    {
+      "file": "content/dm-ex-52.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1945717
+    },
+    {
+      "file": "content/dm-ex-53.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1947210
+    },
+    {
+      "file": "content/dm-ex-54.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1947418
+    },
+    {
+      "file": "content/dm-ex-55.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1950793
+    },
+    {
+      "file": "content/dm-ex-56.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1949283
+    },
+    {
+      "file": "content/dm-ex-57.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1951598
+    },
+    {
+      "file": "content/dm-ex-58.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1950073
+    },
+    {
+      "file": "content/dm-ex-59.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2035853
+    },
+    {
+      "file": "content/dm-ex-60.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2145865
+    },
+    {
+      "file": "content/dm-ex-61.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2150782
+    },
+    {
+      "file": "content/dm-ex-62.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2148026
+    },
+    {
+      "file": "content/dm-ex-63.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2153436
+    },
+    {
+      "file": "content/dm-ex-64.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2157327
+    },
+    {
+      "file": "content/dm-ex-65.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 2157839
+    },
+    {
+      "file": "content/dm-ex-66.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1938975
+    },
+    {
+      "file": "content/dm-ex-67.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1884344
+    },
+    {
+      "file": "content/dm-ex-68.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1883288
+    },
+    {
+      "file": "content/dm-ex-69.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1886852
+    },
+    {
+      "file": "content/dm-ex-70.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1887674
+    },
+    {
+      "file": "content/dm-ex-71.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1893956
+    },
+    {
+      "file": "content/dm-ex-72.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1896721
+    },
+    {
+      "file": "content/dm-ex-73.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1894397
+    },
+    {
+      "file": "content/dm-ex-74.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3096338
+    },
+    {
+      "file": "content/dm-ex-75.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3564452
+    },
+    {
+      "file": "content/dm-ex-76.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3565789
+    },
+    {
+      "file": "content/dm-ex-77.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3564615
+    },
+    {
+      "file": "content/dm-ex-78.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3564097
+    },
+    {
+      "file": "content/dm-ex-79.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3555662
+    },
+    {
+      "file": "content/dm-ex-80.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3335726
+    },
+    {
+      "file": "content/dm-ex-81.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 5910234
+    },
+    {
+      "file": "content/dm-ex-82.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 3225282
+    },
+    {
+      "file": "content/dm-ex-83.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1894078
+    },
+    {
+      "file": "content/dm-ex-84.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1942776
+    },
+    {
+      "file": "content/dm-ex-85.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1948307
+    },
+    {
+      "file": "content/dm-ex-86.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1945684
+    },
+    {
+      "file": "content/dm-ex-87.js",
+      "kind": "ex",
+      "count": 8000,
+      "bytes": 1945362
+    },
+    {
+      "file": "content/dm-ex-88.js",
+      "kind": "ex",
+      "count": 3130,
+      "bytes": 761373
+    },
+    {
+      "file": "content/dm-dlg-02.js",
+      "kind": "dlg",
+      "count": 4500,
+      "bytes": 2668170
+    },
+    {
+      "file": "content/dm-dlg-03.js",
+      "kind": "dlg",
+      "count": 4500,
+      "bytes": 2888146
+    },
+    {
+      "file": "content/dm-read-01.js",
+      "kind": "read",
+      "count": 5000,
+      "bytes": 5726002
+    },
+    {
+      "file": "content/dm-lis-01.js",
+      "kind": "lis",
+      "count": 5000,
+      "bytes": 3339401
+    },
+    {
+      "file": "content/dm-lis-02.js",
+      "kind": "lis",
+      "count": 5000,
+      "bytes": 3334686
+    },
+    {
+      "file": "content/dm-exam-01.js",
+      "kind": "exam",
+      "count": 5000,
+      "bytes": 1405637
+    },
+    {
+      "file": "content/dm-exam-02.js",
+      "kind": "exam",
+      "count": 5000,
+      "bytes": 1406941
+    }
+  ]
 }

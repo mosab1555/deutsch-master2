@@ -380,9 +380,45 @@
         } catch (e) {}
     }
 
+    // Apply the learner auth policy (transition | google_only). UI-only:
+    // provider endpoints and existing accounts are untouched. In
+    // google_only the legacy methods are removed from the normal sign-in
+    // surface; the separate account-link panel remains the migration path.
+    function applyAuthPolicy() {
+        var API = null;
+        try { API = window.DMAuthPolicy || null; } catch (e) {}
+        var policy = null;
+        try { policy = window.DM_AUTH_POLICY || null; } catch (e2) {}
+        var googleOnly = !!(API && typeof API.isGoogleOnly === "function" && API.isGoogleOnly(policy));
+        var section = document.getElementById("legacyAuthSection");
+        var toggle = document.getElementById("btnLegacyToggle");
+        var tabs = document.getElementById("tabSignIn") ? document.getElementById("tabSignIn").parentNode : null;
+        var recovery = document.getElementById("authPaneRecovery");
+        try {
+            if (section) {
+                section.classList.add("hidden");
+                section.setAttribute("data-auth-mode", googleOnly ? "hidden" : "transition");
+            }
+            if (toggle) toggle.classList.toggle("hidden", googleOnly);
+            if (tabs) tabs.classList.toggle("hidden", googleOnly);
+            if (recovery && googleOnly) recovery.classList.add("hidden");
+            var card = document.getElementById("authCard");
+            if (card) card.setAttribute("data-auth-policy", googleOnly ? "google_only" : "transition");
+        } catch (e3) {}
+        return googleOnly;
+    }
+
     // Wire the premium auth views: tabs, password toggle, phone toggle,
     // recovery form. All AuthModule calls stay identical (UI-only wiring).
     function initAuthViews() {
+        document.getElementById("btnLegacyToggle")?.addEventListener("click", function() {
+            var sec = document.getElementById("legacyAuthSection");
+            var tog = document.getElementById("btnLegacyToggle");
+            if (!sec || !tog) return;
+            var open = sec.classList.contains("hidden");
+            sec.classList.toggle("hidden", !open);
+            try { tog.setAttribute("aria-expanded", open ? "true" : "false"); } catch (e) {}
+        });
         document.getElementById("tabSignIn")?.addEventListener("click", function() { setAuthMode("signin"); });
         document.getElementById("tabSignUp")?.addEventListener("click", function() { setAuthMode("signup"); });
         document.getElementById("btnBackToSignIn")?.addEventListener("click", function() { setAuthMode("signin"); });
@@ -1264,6 +1300,10 @@
                 handleSession(session || null, event);
             });
         }
+
+        // Learner auth policy (transition by default; google_only is a
+        // deliberate release gate, not a local code change).
+        applyAuthPolicy();
 
         // Initialize auth UI buttons (guarded - auth forms exist on index.html only)
         initAuthUI();

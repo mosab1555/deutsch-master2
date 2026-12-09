@@ -11,10 +11,14 @@
  *                matched pronunciation recordings with license attribution.
  *   5. openthesaurus (openthesaurus.de API) — synonyms / related terms with
  *                attribution. Graceful "unavailable" if blocked (never faked).
- *   6. mymemory (api.mymemory.translated.net) — German->Arabic machine
- *                translation fallback for sentences lacking a human translation.
+ *   6. deepl    (Supabase Edge Function -> official DeepL API) — preferred
+ *                German->Arabic translation for full phrases/sentences. The
+ *                DeepL key exists only as a server-side secret; the browser
+ *                calls the project's constrained translation function.
+ *   7. mymemory (api.mymemory.translated.net) — public keyless fallback used
+ *                only when DeepL is unavailable or returns an invalid answer.
  *                Always labelled machine-generated, never authoritative.
- *   7. forvo    — registered as OPTIONAL (needs private key). Never called from
+ *   8. forvo    — registered as OPTIONAL (needs private key). Never called from
  *                the browser, never blocks search, never caches audio.
  *
  * Rules honoured: per-provider timeout (8s) + result caps, AbortController
@@ -42,6 +46,12 @@
     "api.mymemory.translated.net"
   ];
   var TIMEOUT_MS = 8000;
+  /* DeepL is tried first, so it gets a slightly shorter client timeout than
+   * MyMemory: a failed DeepL call must not exhaust the user's whole wait
+   * budget before the fallback can run. Server timeout is 6s. */
+  var DEEPL_TIMEOUT_MS = 7000;
+  var DEEPL_MAX_CHARS = 1000;
+  var DEEPL_MAX_BYTES = 4000;
   var CACHE_TTL = 10 * 60 * 1000;
   var CACHE_MAX = 120;
 
@@ -63,6 +73,9 @@
     { id: "openthesaurus", name: "OpenThesaurus", home: "https://www.openthesaurus.de/",
       docs: "https://www.openthesaurus.de/about/api",
       caps: ["synonyms"], needsKey: false },
+    { id: "deepl", name: "DeepL", home: "https://www.deepl.com/",
+      docs: "https://developers.deepl.com/docs",
+      caps: ["mt-ar"], needsKey: true },
     { id: "mymemory", name: "MyMemory (MT)", home: "https://mymemory.translated.net/",
       docs: "https://mymemory.translated.net/doc/spec.php",
       caps: ["mt-ar"], needsKey: false },
@@ -73,7 +86,10 @@
 
   /* ================= tiny utils (no DOM at load) ================= */
   function sstr(x) { return String(x == null ? "" : x); }
-  function normQ(q) { return sstr(q).replace(/\s+/g, " ").trim().slice(0, 200); }
+  /* Search inputs are bounded to the same 1000-character ceiling the
+   * translation proxy accepts. This keeps the complete user phrase on the
+   * wire (the old 200-char slice silently dropped long sentences). */
+  function normQ(q) { return sstr(q).replace(/\s+/g, " ").trim().slice(0, DEEPL_MAX_CHARS); }
   /* Arabic-script detection for the reverse vocabulary lookup. Covers the
    * Arabic block, supplement, extended-A and the presentation forms so a
    * query typed with either normal or shaped Arabic is still detected. */
@@ -203,7 +219,23 @@
   function hostOf(url) {
     try { return new URL(url).hostname.toLowerCase(); } catch (e) { return ""; }
   }
+  /* The browser never calls DeepL directly. It calls only this project's
+   * constrained Supabase function, whose URL is derived from the existing
+   * browser-safe Supabase config (or an explicitly configured override).
+   * No key ever enters this file or the URL. */
+  function translationProxyUrl() {
+    try {
+      var cfg = root.SUPABASE_CONFIG || {};
+      var explicit = sstr(cfg.translationProxyUrl || "").trim();
+      var base = sstr(cfg.url || "").trim().replace(/\/+$/, "");
+      var url = explicit || (base ? base + "/functions/v1/translate-de-ar" : "");
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/translate-de-ar$/i.test(url)) return "";
+      return url;
+    } catch (e) { return ""; }
+  }
   function allowedUrl(url) {
+    var proxy = translationProxyUrl();
+    if (proxy && url === proxy) return true;
     var h = hostOf(url);
     if (!h) return false;
     for (var i = 0; i < ALLOW_HOSTS.length; i++) {
@@ -222,7 +254,7 @@
   /* Outer-signal aware fetch: outerSignal aborts as "aborted" (intentional
    * cancellation), timeout aborts as "timeout". No AbortSignal.any/timeout
    * helpers: feature-detected addEventListener only, compatible fallback. */
-  function fetchJson(url, timeoutMs, outerSignal) {
+  function fetchJson(url, timeoutMs, outerSignal, init) {
     if (!allowedUrl(url)) return Promise.resolve({ ok: false, error: "blocked-host" });
     if (!httpFetch) return Promise.resolve({ ok: false, error: "no-fetch" });
     try {
@@ -232,7 +264,9 @@
     try {
       if (typeof root.AbortController === "function") ctrl = new root.AbortController();
     } catch (e) { ctrl = null; }
-    var opts = { method: "GET", credentials: "omit", redirect: "follow" };
+    var opts = { method: (init && init.method) || "GET", credentials: "omit", redirect: "follow" };
+    if (init && init.headers) opts.headers = init.headers;
+    if (init && typeof init.body === "string") opts.body = init.body;
     if (ctrl) { opts.signal = ctrl.signal; }
     else if (outerSignal) { opts.signal = outerSignal; }
     var ms = timeoutMs || TIMEOUT_MS;
@@ -949,6 +983,137 @@
     return mymemoryTranslate(deText, "de", "ar", outerSignal);
   }
 
+  /* ================= provider: DeepL via server-side proxy =================
+   * The browser posts only the German text to the project's Supabase Edge
+   * Function. DEEPL_AUTH_KEY lives exclusively in that function's server
+   * environment. This adapter validates the proxy response again (defense in
+   * depth) and never forwards an upstream error body to the UI. */
+  function mapDeepLRequestError(err) {
+    if (err === "aborted") return "aborted";
+    if (err === "timeout") return "timeout";
+    if (err === "rate-limited") return "rate-limited";
+    if (err === "too-long" || err === "http-413") return "too-long";
+    if (err === "offline") return "offline";
+    if (err === "bad-json" || err === "http-bad-response") return "bad-response";
+    return "unavailable";
+  }
+  function deepLTranslate(text, from, to, outerSignal, force) {
+    var q = normQ(text);
+    from = from === "ar" ? "ar" : "de";
+    to = to === "de" ? "de" : "ar";
+    if (!q) return Promise.resolve({ status: "empty", provider: "deepl" });
+    /* DeepL is the German->Arabic sentence provider. Reverse vocabulary
+     * lookups keep the existing MyMemory path. */
+    if (from !== "de" || to !== "ar") {
+      return Promise.resolve({ status: "empty", provider: "deepl", reason: "unsupported-language-pair" });
+    }
+    if (q.length > DEEPL_MAX_CHARS || utf8Bytes(q) > DEEPL_MAX_BYTES) {
+      return Promise.resolve({ status: "error", provider: "deepl", error: "too-long" });
+    }
+    var url = translationProxyUrl();
+    if (!url) {
+      return Promise.resolve({ status: "disabled", provider: "deepl", reason: "not-configured" });
+    }
+    function worker(sig) {
+      var s = sig || outerSignal;
+      return fetchJson(url, DEEPL_TIMEOUT_MS, s, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: q })
+      }).then(function (r) {
+        if (!r.ok) {
+          var mapped = mapDeepLRequestError(r.error);
+          if (mapped === "aborted") return { status: "aborted", provider: "deepl" };
+          return { status: "error", provider: "deepl", error: mapped };
+        }
+        var data = r.data || {};
+        /* Accept only the constrained public response shape. The server
+         * already validates DeepL; this second check keeps a misconfigured
+         * or compromised endpoint from being rendered as a DeepL result. */
+        if (data.ok !== true || data.provider !== "deepl" || data.machine !== true ||
+            data.from !== "de" || data.to !== "ar") {
+          return { status: "error", provider: "deepl", error: "bad-response" };
+        }
+        var txt = sstr(data.text).trim();
+        var det = sstr(data.detectedSourceLanguage || data.detected_source_language || "").trim().toUpperCase();
+        if (det && det !== "DE") {
+          return { status: "error", provider: "deepl", error: "bad-response" };
+        }
+        if (!txt) return { status: "empty", provider: "deepl" };
+        if (foldDe(txt) === foldDe(q)) {
+          return { status: "empty", provider: "deepl", reason: "same-as-source" };
+        }
+        return { status: "ok", provider: "deepl", text: txt, machine: true,
+          detectedSourceLanguage: det || "DE", from: from, to: to };
+      }, function () {
+        return { status: "error", provider: "deepl", error: "unavailable" };
+      });
+    }
+    if (force) return Promise.resolve().then(function () { return worker(outerSignal); });
+    return cachedFetch("deepl:de|ar", q, worker, outerSignal);
+  }
+  /* DeepL first, sequentially. MyMemory is contacted only if DeepL is not
+   * configured, fails, times out, is rate-limited, or returns an invalid /
+   * empty answer. The final result always names the provider that actually
+   * answered, so UI labels can never attribute MyMemory output to DeepL. */
+  function deepLErrorCode(dr) {
+    return (dr && (dr.error || dr.reason || dr.status)) || "unavailable";
+  }
+  function cloneResult(src, extra) {
+    var out = {};
+    try { Object.keys(src || {}).forEach(function (k) { out[k] = src[k]; }); } catch (e) {}
+    try { Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; }); } catch (e) {}
+    return out;
+  }
+  function deepLWasAttempted(dr) {
+    return !!(dr && dr.status !== "disabled");
+  }
+  function translateDeAr(text, outerSignal, force) {
+    var q = normQ(text);
+    if (!q) return Promise.resolve({ status: "empty", provider: "translation" });
+    function worker(sig) {
+      var s = sig || outerSignal;
+      return deepLTranslate(q, "de", "ar", s, !!force).then(function (dr) {
+        if (dr && dr.status === "aborted") return dr;
+        if (dr && dr.status === "ok") return dr;
+        var dlCode = deepLErrorCode(dr);
+        return mymemoryTranslate(q, "de", "ar", s, !!force).then(function (mr) {
+          if (!mr) {
+            return { status: "error", provider: "mymemory", error: "unavailable",
+              deepLError: dlCode, translationFallback: true };
+          }
+          if (mr.status === "ok") {
+            var okOut = cloneResult(mr, { provider: "mymemory" });
+            /* Only disclose a DeepL fallback when DeepL was actually
+             * configured/attempted; a deliberately disabled proxy is not a
+             * provider failure the learner needs to see. */
+            if (deepLWasAttempted(dr)) {
+              okOut.fallbackFrom = "deepl";
+              okOut.deepLError = dlCode;
+            }
+            return okOut;
+          }
+          if (mr.status === "aborted") return mr;
+          return cloneResult(mr, {
+            provider: "mymemory",
+            deepLError: dlCode,
+            translationFallback: true
+          });
+        }, function () {
+          return { status: "error", provider: "mymemory", error: "unavailable",
+            deepLError: dlCode, translationFallback: true };
+        });
+      });
+    }
+    if (force) return Promise.resolve().then(function () { return worker(outerSignal); });
+    /* Final cache key is provider-neutral but the stored value keeps the
+     * actual provider, so DeepL and MyMemory results can never be confused. */
+    return cachedFetch("translation:de|ar", q, worker, outerSignal);
+  }
+  function translationSearch(deText, outerSignal) {
+    return translateDeAr(deText, outerSignal);
+  }
+
   /* ================= provider: Forvo (optional, disabled without key) ================= */
   function forvoSearch() {
     return Promise.resolve({ status: "disabled", provider: "forvo",
@@ -964,7 +1129,9 @@
     tatoeba: tatoebaSearch,
     commons: commonsSearch,
     openthesaurus: openthesaurusSearch,
+    deepl: function (deText, outerSignal) { return deepLTranslate(deText, "de", "ar", outerSignal); },
     mymemory: mymemorySearch,
+    translation: translationSearch,
     forvo: forvoSearch
   };
   var REMOTE_ORDER = ["wiktionary", "tatoeba", "commons", "openthesaurus"];
@@ -1038,10 +1205,16 @@
     } catch (e) {}
     activeSearch = { gen: myGen, query: q, ctrl: ctrl };
     var state = { query: q, isSentence: isSentenceQuery(q), offline: isOffline(), local: null, remote: {},
-      gen: myGen };
+      translation: null, gen: myGen };
     if (opts.prior && opts.prior.remote) {
       Object.keys(opts.prior.remote).forEach(function (k) { state.remote[k] = opts.prior.remote[k]; });
     }
+    /* Canonical translation result (DeepL or MyMemory). The legacy
+     * remote.mymemory slot is kept in sync for older callers/tests. */
+    try {
+      if (opts.prior && opts.prior.translation) state.translation = opts.prior.translation;
+      else if (state.remote.mymemory) state.translation = state.remote.mymemory;
+    } catch (e) {}
     if (opts.prior && opts.prior.local) {
       try { state.local = opts.prior.local; } catch (e) {}
     }
@@ -1123,39 +1296,51 @@
           }
         }
         return dictP.then(function () {
-          /* Full-input translation (Fix 1): every multi-word phrase/sentence
-           * is sent to MyMemory as a whole, even when Tatoeba happened to
-           * return an example with Arabic. A sentence translation must not
-           * depend on a keyword-matched example or on a dictionary token.
-           * Respects opts.only so explicit retry runs MT exactly once. */
+          /* Full-input translation: every multi-word phrase/sentence is sent
+           * complete to the provider pipeline (DeepL via the server proxy,
+           * then MyMemory only if DeepL is unavailable/invalid/empty). This
+           * must not depend on a keyword-matched example or a dictionary
+           * token. `mymemory` remains the compatibility provider slot and
+           * `state.translation` is the canonical result.
+           * Respects opts.only so explicit retry runs translation once. */
           var mtInOnly = !!(opts.only && opts.only.indexOf("mymemory") >= 0);
           var wantMT;
           if (opts.only) {
             wantMT = mtInOnly;
           } else {
-            wantMT = opts.needMT !== false && state.isSentence && !state.remote.mymemory;
+            wantMT = opts.needMT !== false && state.isSentence &&
+              !state.translation && !state.remote.mymemory;
           }
           if (wantMT && !isOffline()) {
-            var mmPrevOk = state.remote.mymemory && state.remote.mymemory.status === "ok";
-            /* Explicit retry of an empty/failed MT result must bypass the
-             * cached empty answer; otherwise Retry would re-render the same
-             * cached failure without contacting MyMemory again. */
+            var prevTr = state.translation || state.remote.mymemory;
+            var trPrevOk = !!(prevTr && prevTr.status === "ok");
+            /* Explicit retry of an empty/failed translation must bypass the
+             * cached failing answer; otherwise Retry would re-render the same
+             * cached failure without contacting the providers again. */
             var forceMT = !!opts.forceMT || !!(
               mtInOnly && opts.prior && opts.prior.remote && opts.prior.remote.mymemory &&
               opts.prior.remote.mymemory.status !== "ok");
-            if (!(mmPrevOk && !mtInOnly)) {
-              state.remote.mymemory = { status: "loading", provider: "mymemory" };
+            if (!(trPrevOk && !mtInOnly)) {
+              var loadingTr = { status: "loading", provider: "translation" };
+              state.translation = loadingTr;
+              state.remote.mymemory = loadingTr;
               try { if (typeof opts.onUpdate === "function") opts.onUpdate("mymemory", state); } catch (e) {}
               return Promise.resolve().then(function () {
-                return forceMT
-                  ? mymemoryTranslate(q, "de", "ar", sig, true)
-                  : ADAPTERS.mymemory(q, sig);
-              }).then(function (mr) {
-                state.remote.mymemory = mr;
+                return translateDeAr(q, sig, forceMT);
+              }).then(function (tr) {
+                if (!tr || typeof tr !== "object") {
+                  tr = { status: "error", provider: "translation", error: "bad-result" };
+                }
+                state.translation = tr;
+                /* Compatibility slot is the same result object, so no UI
+                 * consumer can ever see a different provider label. */
+                state.remote.mymemory = tr;
                 try { if (typeof opts.onUpdate === "function") opts.onUpdate("mymemory", state); } catch (e) {}
                 return state;
               }, function () {
-                state.remote.mymemory = { status: "error", provider: "mymemory", error: "exception" };
+                var errTr = { status: "error", provider: "translation", error: "exception" };
+                state.translation = errTr;
+                state.remote.mymemory = errTr;
                 try { if (typeof opts.onUpdate === "function") opts.onUpdate("mymemory", state); } catch (e) {}
                 return state;
               });
@@ -1172,8 +1357,10 @@
   function status() {
     var out = {};
     PROVIDERS.forEach(function (p) {
-      out[p.id] = { name: p.name, home: p.home, caps: p.caps,
-        state: p.id === "forvo" ? "disabled-needs-key" : (p.id === "local" ? "ready" : "ready-no-key") };
+      var state = p.id === "local" ? "ready" : "ready-no-key";
+      if (p.id === "forvo") state = "disabled-needs-key";
+      if (p.id === "deepl") state = translationProxyUrl() ? "server-managed" : "unconfigured";
+      out[p.id] = { name: p.name, home: p.home, caps: p.caps, state: state };
     });
     return out;
   }
@@ -1195,6 +1382,9 @@
       dm_ext_original: "النص الأصلي", dm_ext_full_translation: "ترجمة الجملة كاملة",
       dm_ext_dictionary: "تعريف من قاموس", dm_ext_dict_examples: "أمثلة من القاموس",
       dm_ext_mt_no_result: "لم تُرجع خدمة الترجمة أي ترجمة لهذا النص. أعد المحاولة.",
+      dm_ext_mt_both_fail: "تعذّرت الترجمة عبر DeepL وMyMemory. تحقق من الاتصال وأعد المحاولة.",
+      dm_ext_mt_both_empty: "لم تُرجع DeepL أو MyMemory ترجمة لهذا النص. أعد المحاولة.",
+      dm_ext_mt_fallback: "تعذّر DeepL، فعُرضت ترجمة MyMemory.",
       dm_vocab_ext_title: "نتيجة بحث خارجية", dm_vocab_external_badge: "خارجي — غير محفوظ",
       dm_vocab_your_query: "بحثك:", dm_vocab_not_saved: "هذه النتيجة من مصدر خارجي ولم تُضف إلى مفرداتك.",
       dm_vocab_translation: "الترجمة الآلية", dm_vocab_links: "ابحث في مصادر خارجية",
@@ -1203,6 +1393,8 @@
       dm_vocab_dir_de_ar: "ألماني ← عربي", dm_vocab_dir_ar_de: "عربي ← ألماني",
       dm_vocab_match: "درجة المطابقة: ",
       dm_vocab_no_translation: "لم نتمكن من جلب ترجمة آلية لهذا البحث. جرّب الروابط الخارجية أدناه.",
+      dm_vocab_both_fail: "تعذّر جلب ترجمة من DeepL أو MyMemory. جرّب لاحقًا أو استخدم الروابط الخارجية.",
+      dm_vocab_both_empty: "لم تُرجع DeepL أو MyMemory ترجمة لهذا النص. جرّب صياغة أخرى أو استخدم الروابط الخارجية.",
       dm_vocab_rate_limited: "خدمة الترجمة وصلت إلى حد الاستخدام المجاني مؤقتًا. جرّب لاحقًا أو استخدم الروابط الخارجية.",
       dm_vocab_timeout: "انتهت مهلة الاتصال بخدمة الترجمة. تحقق من الإنترنت أو استخدم الروابط الخارجية.",
       dm_vocab_unavailable: "خدمة الترجمة غير متاحة الآن. جرّب لاحقًا أو استخدم الروابط الخارجية.",
@@ -1222,6 +1414,9 @@
       dm_ext_original: "Original text", dm_ext_full_translation: "Full sentence translation",
       dm_ext_dictionary: "Dictionary definition", dm_ext_dict_examples: "Dictionary examples",
       dm_ext_mt_no_result: "The translation service returned no translation for this text. Try again.",
+      dm_ext_mt_both_fail: "Translation failed via both DeepL and MyMemory. Check your connection and try again.",
+      dm_ext_mt_both_empty: "Neither DeepL nor MyMemory returned a translation for this text. Try again.",
+      dm_ext_mt_fallback: "DeepL was unavailable, so the MyMemory translation is shown.",
       dm_vocab_ext_title: "External search result", dm_vocab_external_badge: "External — not saved",
       dm_vocab_your_query: "Your search:", dm_vocab_not_saved: "This result comes from an external source and was not added to your vocabulary.",
       dm_vocab_translation: "Machine translation", dm_vocab_links: "Search external sources",
@@ -1230,6 +1425,8 @@
       dm_vocab_dir_de_ar: "German → Arabic", dm_vocab_dir_ar_de: "Arabic → German",
       dm_vocab_match: "Match score: ",
       dm_vocab_no_translation: "Could not fetch a machine translation for this search. Try the external links below.",
+      dm_vocab_both_fail: "Could not fetch a translation from DeepL or MyMemory. Try later or use the external links.",
+      dm_vocab_both_empty: "Neither DeepL nor MyMemory returned a translation for this text. Try different wording or use the external links.",
       dm_vocab_rate_limited: "The translation service has temporarily reached its free usage limit. Try later or use the external links.",
       dm_vocab_timeout: "The translation service timed out. Check your connection or use the external links.",
       dm_vocab_unavailable: "The translation service is unavailable right now. Try later or use the external links.",
@@ -1249,6 +1446,9 @@
       dm_ext_original: "Originaltext", dm_ext_full_translation: "Vollständige Satzübersetzung",
       dm_ext_dictionary: "Wörterbuchdefinition", dm_ext_dict_examples: "Wörterbuchbeispiele",
       dm_ext_mt_no_result: "Der Übersetzungsdienst hat für diesen Text keine Übersetzung geliefert. Erneut versuchen.",
+      dm_ext_mt_both_fail: "Die Übersetzung über DeepL und MyMemory ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+      dm_ext_mt_both_empty: "Weder DeepL noch MyMemory haben eine Übersetzung für diesen Text geliefert. Erneut versuchen.",
+      dm_ext_mt_fallback: "DeepL war nicht verfügbar, daher wird die MyMemory-Übersetzung angezeigt.",
       dm_vocab_ext_title: "Externes Suchergebnis", dm_vocab_external_badge: "Extern — nicht gespeichert",
       dm_vocab_your_query: "Deine Suche:", dm_vocab_not_saved: "Dieses Ergebnis stammt aus einer externen Quelle und wurde nicht zu deinem Wortschatz hinzugefügt.",
       dm_vocab_translation: "Maschinelle Übersetzung", dm_vocab_links: "Externe Quellen durchsuchen",
@@ -1257,6 +1457,8 @@
       dm_vocab_dir_de_ar: "Deutsch → Arabisch", dm_vocab_dir_ar_de: "Arabisch → Deutsch",
       dm_vocab_match: "Übereinstimmung: ",
       dm_vocab_no_translation: "Für diese Suche konnte keine maschinelle Übersetzung abgerufen werden. Probiere die externen Links unten.",
+      dm_vocab_both_fail: "Es konnte weder über DeepL noch über MyMemory eine Übersetzung abgerufen werden. Versuche es später oder nutze die externen Links.",
+      dm_vocab_both_empty: "Weder DeepL noch MyMemory haben für diesen Text eine Übersetzung geliefert. Formuliere anders oder nutze die externen Links.",
       dm_vocab_rate_limited: "Der Übersetzungsdienst hat vorübergehend sein kostenloses Nutzungslimit erreicht. Versuche es später oder nutze die externen Links.",
       dm_vocab_timeout: "Zeitüberschreitung beim Übersetzungsdienst. Prüfe deine Verbindung oder nutze die externen Links.",
       dm_vocab_unavailable: "Der Übersetzungsdienst ist derzeit nicht verfügbar. Versuche es später oder nutze die externen Links.",
@@ -1320,6 +1522,34 @@
   }
   function srcBadge(name) {
     return el("span", "dm-ext-src", name);
+  }
+  /* Actual-provider label. A settled success/failure is attributed only to
+   * the provider that answered. Pending/both-failed states use a neutral
+   * pair label instead of falsely claiming DeepL success. */
+  function translationProviderLabel(tr) {
+    if (tr && tr.status === "ok") {
+      if (tr.provider === "deepl") return "DeepL";
+      if (tr.provider === "mymemory") return "MyMemory";
+      return "DeepL / MyMemory";
+    }
+    if (tr && (tr.status === "error" || tr.status === "empty") &&
+        tr.provider === "deepl" && !tr.deepLError) return "DeepL";
+    if (tr && (tr.status === "error" || tr.status === "empty") &&
+        tr.provider === "mymemory") {
+      /* A deliberately disabled/unconfigured proxy was never attempted, so a
+       * MyMemory-only failure must not be reported as a DeepL failure too. */
+      var dl = tr.deepLError || "";
+      if (!dl || dl === "disabled" || dl === "not-configured") return "MyMemory";
+    }
+    return "DeepL / MyMemory";
+  }
+  function deepLFallbackVisible(tr) {
+    return !!(tr && tr.status === "ok" && tr.provider === "mymemory" &&
+      tr.fallbackFrom === "deepl");
+  }
+  function deepLFailureVisible(tr) {
+    var code = tr && tr.deepLError;
+    return !!(code && code !== "disabled" && code !== "not-configured");
   }
   function matchBadge(kind) {
     var b = el("span", "dm-badge " + (kind === "exact" ? "dm-exact" : "dm-sim"),
@@ -1793,9 +2023,11 @@
         }
       } catch (e) {}
     })();
-    /* --- full-input MT (MyMemory, honest incl. rate-limit/error) --- */
+    /* --- full-input translation (DeepL first, MyMemory fallback) ---
+     * The badge is driven by the provider that actually answered; a failure
+     * of both is reported as such, never as a fake translation. */
     (function renderMT() {
-      var mm = state.remote.mymemory;
+      var mm = state.translation || state.remote.mymemory;
       var prev = findSec(wrap, "mt");
       if (!(mm && (mm.status === "ok" || mm.status === "loading" ||
           mm.status === "error" || mm.status === "empty"))) {
@@ -1808,6 +2040,7 @@
       }
       var sentenceMode = !!state.isSentence;
       var sig = mm.status + "|" + (mm.status === "ok" ? (mm.text || "").slice(0, 80) : (mm.error || "")) +
+        "|" + (mm.provider || "") + "|" + (mm.fallbackFrom || "") + "|" + (mm.deepLError || "") +
         "|" + (sentenceMode ? q : "");
       if (prev) {
         try { if (prev.getAttribute("data-dm-sig") === sig) return; } catch (e) {}
@@ -1817,7 +2050,7 @@
       try { s5.setAttribute("data-dm-sec", "mt"); s5.setAttribute("data-dm-sig", sig); } catch (e) {}
       var h5 = el("div", "dm-ext-h");
       h5.appendChild(el("span", "", "🌍 " + T("dm_ext_trans") + " · "));
-      h5.appendChild(srcBadge("MyMemory"));
+      h5.appendChild(srcBadge(translationProviderLabel(mm)));
       s5.appendChild(h5);
       /* The original full query is always shown next to the translation, so
        * a user can verify that no single token was substituted for it. */
@@ -1842,14 +2075,20 @@
         } catch (e) {}
         tf.appendChild(tv);
         s5.appendChild(tf);
+        if (deepLFallbackVisible(mm)) {
+          s5.appendChild(el("div", "dm-ext-note dm-mt-fallback", T("dm_ext_mt_fallback")));
+        }
       } else if (mm.status === "loading") {
         s5.appendChild(el("div", "dm-ext-note dm-loading", "⏳ " + T("dm_ext_loading")));
       } else {
         /* Rate-limited, malformed, empty or failed: report the honest state,
          * never fake success and never fall back to a dictionary token. */
         var why = mm.error || "";
+        var both = deepLFailureVisible(mm);
         var msg = T("dm_vocab_unavailable");
-        if (mm.status === "empty") msg = T("dm_ext_mt_no_result");
+        if (both) {
+          msg = mm.status === "empty" ? T("dm_ext_mt_both_empty") : T("dm_ext_mt_both_fail");
+        } else if (mm.status === "empty") msg = T("dm_ext_mt_no_result");
         else if (why === "offline") msg = T("dm_ext_offline");
         else if (why === "rate-limited") msg = T("dm_vocab_rate_limited");
         else if (why === "timeout") msg = T("dm_vocab_timeout");
@@ -1870,8 +2109,9 @@
        * distinct from failure: the "none" note shows only with zero errors;
        * failures and honest MT-empty states surface through their own
        * sections + retry instead. */
-      var mtBad = !!(state.isSentence && state.remote.mymemory &&
-        (state.remote.mymemory.status === "empty" || state.remote.mymemory.status === "error"));
+      var mtRes = state.translation || state.remote.mymemory;
+      var mtBad = !!(state.isSentence && mtRes &&
+        (mtRes.status === "empty" || mtRes.status === "error"));
       var showNone = (!anyOk && !anyLoading && !state.offline && fails.length === 0 && !mtBad);
       setNote(wrap, ORDER, "none", showNone ? "ℹ️ " + T("dm_ext_none") : "", "dm-ext-note");
       if (!anyOk && !anyLoading) showRetry = true;
@@ -1930,7 +2170,12 @@
        * state when nothing did (local-empty is hidden then, retry offered). */
       var efPrev = findSec(wrap, "errs");
       if (fails.length) {
-        var txt = "⚠️ " + fails.join(", ") + ": " + T("dm_ext_fail");
+        var failNames = fails.map(function (pid) {
+          if (pid === "mymemory") return translationProviderLabel(state.translation || state.remote.mymemory);
+          if (pid === "wiktionary-en") return "Wiktionary EN";
+          return pid.charAt(0).toUpperCase() + pid.slice(1);
+        });
+        var txt = "⚠️ " + failNames.join(", ") + ": " + T("dm_ext_fail");
         if (!efPrev) {
           var ef = el("div", "dm-ext-errs");
           try { ef.setAttribute("data-dm-sec", "errs"); } catch (e) {}
@@ -1991,15 +2236,23 @@
     if (err === "too-long") return T("dm_vocab_too_long");
     return T("dm_vocab_unavailable");
   }
+  /* The vocabulary page explicitly asks for a translation. German multi-word
+   * phrases go through the same DeepL-first pipeline as search; single words
+   * keep the existing MyMemory lookup so dictionary behaviour is unchanged. */
+  function vocabTranslationIsPipeline(q, dir) {
+    return !!(dir && dir.from === "de" && dir.to === "ar" && isMultiwordQuery(q));
+  }
   function renderVocabTranslation(wrap, res, dir, raw, q, myGen) {
     if (!vocabAlive(wrap, q, myGen)) return;
     var sec = null;
     try { sec = wrap.querySelector("[data-dm-vocab-tr]"); } catch (e) {}
     if (!sec) return;
     try { sec.textContent = ""; } catch (e) {}
+    var pipeline = vocabTranslationIsPipeline(q, dir);
     var h = el("div", "dm-ext-h");
     h.appendChild(el("span", "", "🌍 " + T("dm_vocab_translation")));
-    h.appendChild(srcBadge("MyMemory"));
+    h.appendChild(srcBadge(res && res.provider ? translationProviderLabel(res) :
+      (pipeline ? "DeepL / MyMemory" : "MyMemory")));
     h.appendChild(el("span", "dm-badge dm-sim", T("dm_vocab_external_badge")));
     sec.appendChild(h);
     sec.appendChild(el("div", "dm-ext-meta",
@@ -2016,6 +2269,9 @@
             T("dm_vocab_match") + Math.round(res.match * 100) + "%"));
         } catch (e) {}
       }
+      if (deepLFallbackVisible(res)) {
+        sec.appendChild(el("div", "dm-ext-note dm-mt-fallback", T("dm_ext_mt_fallback")));
+      }
       return;
     }
     if (res && res.status === "loading") {
@@ -2023,9 +2279,15 @@
       return;
     }
     if (res && res.status === "aborted") return;
-    var msg = (res && res.status === "empty")
-      ? T("dm_vocab_no_translation")
-      : vocabErrorText(res && res.error);
+    var both = deepLFailureVisible(res);
+    var msg;
+    if (both) {
+      msg = res.status === "empty" ? T("dm_vocab_both_empty") : T("dm_vocab_both_fail");
+    } else {
+      msg = (res && res.status === "empty")
+        ? T("dm_vocab_no_translation")
+        : vocabErrorText(res && res.error);
+    }
     sec.appendChild(el("div", "dm-ext-note", "⚠️ " + msg));
     var retry = el("button", "mini-btn", "↻ " + T("dm_ext_retry"));
     retry.addEventListener("click", function (ev) {
@@ -2046,7 +2308,10 @@
     vocabCtrl = newSearchController();
     var sig = vocabCtrl ? vocabCtrl.signal : null;
     renderVocabTranslation(wrap, { status: "loading" }, dir, raw, q, myGen);
-    mymemoryTranslate(q, dir.from, dir.to, sig, !!retry).then(function (r) {
+    var work = vocabTranslationIsPipeline(q, dir)
+      ? translateDeAr(q, sig, !!retry)
+      : mymemoryTranslate(q, dir.from, dir.to, sig, !!retry);
+    work.then(function (r) {
       if (!vocabAlive(wrap, q, myGen)) return;
       renderVocabTranslation(wrap, r || { status: "error", error: "unavailable" }, dir, raw, q, myGen);
     }, function () {
@@ -2232,11 +2497,12 @@
       if (k === "mymemory" || k === "wiktionary-en") return false;
       return (r.status === "error" || r.status === "empty");
     });
-    /* MT retry: a multi-word input always needs its own full translation,
-     * independent of any Arabic example Tatoeba may also have returned.
-     * The dispatcher accepts "mymemory" in only[] and re-executes it once. */
-    if (lastState.isSentence &&
-        (!lastState.remote.mymemory || lastState.remote.mymemory.status !== "ok")) {
+    /* Translation retry: a multi-word input always needs its own full
+     * translation, independent of any Arabic example Tatoeba may also have
+     * returned. The dispatcher accepts the compatibility "mymemory" id in
+     * only[] and re-runs the DeepL→MyMemory pipeline once. */
+    var lastTr = lastState.translation || lastState.remote.mymemory;
+    if (lastState.isSentence && (!lastTr || lastTr.status !== "ok")) {
       if (failed.indexOf("mymemory") < 0) failed.push("mymemory");
     }
     /* Dictionary fallback retry: DE empty -> retry EN explicitly. */
@@ -2252,7 +2518,9 @@
     var g = ++gen;
     var retryQuery = q;
     failed.forEach(function (pid) {
-      lastState.remote[pid] = { status: "loading", provider: pid };
+      var loading = { status: "loading", provider: pid };
+      lastState.remote[pid] = loading;
+      if (pid === "mymemory") lastState.translation = loading;
     });
     try { renderState(box, lastState); } catch (e) {}
     searchAll(q, {
@@ -2369,7 +2637,11 @@
     /* Vocabulary-page external fallback (used by script.js). */
     vocabDirection: vocabDirection,
     vocabExternalLinks: vocabExternalLinks,
+    vocabTranslationIsPipeline: vocabTranslationIsPipeline,
     mymemoryTranslate: mymemoryTranslate,
+    deeplTranslate: deepLTranslate,
+    translateDeAr: translateDeAr,
+    translationProxyUrl: translationProxyUrl,
     renderVocabFallback: renderVocabFallback,
     hideVocabFallback: hideVocabFallback,
     cancelVocabFallback: cancelVocabFallback,

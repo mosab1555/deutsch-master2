@@ -1542,6 +1542,35 @@ html[data-theme="light"] .dm-vocab-query{background:rgba(216,181,106,.14)}
   .dm-vocab-translation{font-size:17px}
 }
 
+/* ---------- Skip to main content (keyboard only) ---------- */
+.skip-link{
+  position:fixed;
+  inset-inline-start:16px;
+  top:calc(12px + env(safe-area-inset-top, 0px));
+  z-index:100000;
+  display:inline-flex;
+  align-items:center;
+  padding:10px 18px;
+  border-radius:12px;
+  color:var(--text);
+  font-weight:800;
+  text-decoration:none;
+  white-space:nowrap;
+  max-width:calc(100vw - 32px);
+  transform:translateY(calc(-100% - 24px));
+  transition:transform .2s ease;
+}
+.skip-link:focus,.skip-link:focus-visible{
+  transform:translateY(0);
+  outline:2px solid var(--cyan);
+  outline-offset:3px;
+}
+#main-content{scroll-margin-top:calc(var(--dm-header-h, 68px) + 14px + env(safe-area-inset-top, 0px))}
+#main-content:focus{outline:none}
+@media (prefers-reduced-motion:reduce){
+  .skip-link{transition:none}
+}
+
 /* ---------- Flashcards: premium vocabulary trainer (scoped redesign) ---------- */
 #page-flashcards{
   --flash-ink:#f3f7ff;
@@ -1762,6 +1791,64 @@ html[data-theme="light"] .dm-vocab-query{background:rgba(216,181,106,.14)}
 #page-flashcards .flash-connections h4{color:#9fc4ff}
 #page-flashcards .flash-connections .btn{
   border:1px solid rgba(126,163,255,.2);background:rgba(16,30,66,.7);color:#d7e3fb;
+}
+
+/* ---------- Flashcards: real SRS session UI ---------- */
+#page-flashcards .flash-srs-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;min-width:0}
+#page-flashcards .flash-srs-chip{
+  display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 11px;border-radius:999px;
+  border:1px solid rgba(126,163,255,.2);background:rgba(10,20,46,.78);color:#9fb1d4;
+  font-size:11px;font-weight:800;white-space:nowrap;
+}
+#page-flashcards .flash-srs-chip b{color:#eaf2ff;font-size:14px;font-weight:900;line-height:1}
+#page-flashcards .flash-srs-chip.is-overdue{border-color:rgba(255,107,129,.35);color:#ffb3bf}
+#page-flashcards .flash-srs-chip.is-overdue b{color:#ff7a8d}
+#page-flashcards .flash-session-summary{min-height:18px;margin:0 2px 10px;color:#8fa5cb;font-size:12px;font-weight:700;line-height:1.5}
+#page-flashcards .flash-rate-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:92px}
+#page-flashcards .flash-rate-next{display:block;min-height:12px;font-size:10px;font-weight:800;line-height:1.2;opacity:.82;letter-spacing:0}
+#page-flashcards .flash-rate-btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.55)}
+#page-flashcards .flash-rate-btn:disabled:active{transform:none}
+#page-flashcards .flash-done{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+  min-height:300px;padding:34px 22px;border-radius:26px;text-align:center;
+  background:
+    radial-gradient(420px 200px at 50% -20%,rgba(63,124,255,.26),transparent 70%),
+    linear-gradient(145deg,#0a1433,#081027);
+  border:1px solid rgba(126,163,255,.28);color:#a8b9da;
+}
+#page-flashcards .flash-done-ico{font-size:42px;line-height:1;filter:drop-shadow(0 8px 20px rgba(63,124,255,.4))}
+#page-flashcards .flash-done strong{color:#fff;font-size:19px}
+#page-flashcards .flash-done-line{font-size:13px;color:#9fb1d4}
+#page-flashcards .flash-done-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+#page-flashcards .flash-done-chips span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid rgba(126,163,255,.16);font-size:11px;font-weight:800}
+#page-flashcards .flash-done-chips b{color:#fff;font-size:14px}
+#page-flashcards .flash-done-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:2px}
+#page-flashcards .flash-next-due{min-height:16px;color:#8fc7ff;font-size:12px;font-weight:700}
+#page-flashcards .flash-sync{
+  margin-top:16px;padding:16px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(13,25,60,.88),rgba(8,17,40,.9));
+  border:1px solid rgba(126,163,255,.2);min-width:0;
+}
+#page-flashcards .flash-sync-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#page-flashcards .flash-sync-head h4{margin:0;color:#e8efff;font-size:14px;font-weight:900}
+#page-flashcards .flash-sync-badge{padding:4px 9px;border-radius:999px;background:rgba(63,124,255,.16);border:1px solid rgba(99,158,255,.32);color:#9fc4ff;font-size:10px;font-weight:900;letter-spacing:.08em}
+#page-flashcards .flash-sync-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:8px;min-width:0}
+#page-flashcards .flash-sync-deck{display:flex;flex-direction:column;gap:5px;flex:1 1 240px;min-width:0;color:#8fa5cb;font-size:11px;font-weight:800}
+#page-flashcards .flash-sync-deck input{
+  width:100%;min-width:0;min-height:42px;padding:9px 11px;border-radius:11px;
+  border:1px solid rgba(126,163,255,.24);background:#0a142f;color:#e8efff;font-family:inherit;font-size:13px;font-weight:700;outline:none;
+}
+#page-flashcards .flash-sync-deck input:focus{border-color:#5b8dff;box-shadow:0 0 0 3px rgba(77,140,255,.2)}
+#page-flashcards .flash-sync-status{flex:1 1 100%;min-height:16px;color:#8fc7ff;font-size:12px;font-weight:700;line-height:1.45}
+#page-flashcards .flash-sync-status.is-error{color:#ff9aa8}
+#page-flashcards .flash-sync-status.is-ok{color:#7ee2b0}
+#page-flashcards .flash-sync-note{margin:10px 0 0;color:#7083a8;font-size:11px;line-height:1.6}
+@media (max-width:560px){
+  #page-flashcards .flash-srs-chip{min-height:31px;padding:5px 9px;font-size:10px}
+  #page-flashcards .flash-srs-chip b{font-size:13px}
+  #page-flashcards .flash-rate-btn{min-width:0}
+  #page-flashcards .flash-sync{padding:13px}
+  #page-flashcards .flash-sync-row .btn{width:100%}
 }
 
 /* Add-word modal: stays open for consecutive saves */

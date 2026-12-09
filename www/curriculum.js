@@ -7,12 +7,48 @@
 "use strict";
 (function(){
 if(typeof window==="undefined")return;
-window.Curriculum={loaded:{A1:true,A2:false,B1:false,B2:false},loading:{},ds:{}};
+window.Curriculum={loaded:{A1:true,A2:false,B1:false,B2:false},loading:{},ds:{},lib:{phase:"loading",boot:false,done:{},failed:{},pending:{},total:0}};
 /* dataset key -> file; base datasets keep FIXED grammar ids, extras use dynamic ids */
 var DS_FILE={A2:"curr-a2.js",B1:"curr-b1.js",B2:"curr-b2.js",A1X:"curr-a1x.js",A2B:"curr-a2b.js",B1B:"curr-b1b.js",B2B:"curr-b2b.js",B2C:"curr-b2c.js",B2D:"curr-b2d.js",B2E:"curr-b2e.js"};
 var DS_LEVEL={A2:"A2",B1:"B1",B2:"B2",A1X:"A1",A2B:"A2",B1B:"B1",B2B:"B2",B2C:"B2",B2D:"B2",B2E:"B2"};
 var GRAM_FIXED={A2:42,B1:54,B2:66};
 var LVL_DS={A1:["A1X"],A2:["A2","A2B"],B1:["B1","B1B"],B2:["B2","B2B","B2C","B2D","B2E"]};
+var LIB_SEQ=["B1","B2","B1B","B2B","B2C","B2D","B2E","A1X","A2B"];
+/* G1: one truthful library state for the counter surfaces. "loading" means
+   the idle bank sequence is still pending; "ready" means every pack merged;
+   "partial"/"unavailable" are terminal failure states, never fake totals. */
+function libSnapshot(){
+  var L=window.Curriculum.lib;
+  var rows=0;try{rows=(typeof VOCAB!=="undefined"&&VOCAB)?VOCAB.length:0;}catch(e){}
+  /* Only the nine idle packs belong to the library state; A2 is an eager
+     base dataset and must not inflate the done count. */
+  var done=0,failed=[],pending=[];
+  LIB_SEQ.forEach(function(k){
+    if(L.done[k])done++;
+    if(L.failed[k])failed.push(k);
+    if(L.pending[k])pending.push(k);
+  });
+  return {phase:L.phase,boot:!!L.boot,total:L.total,done:done,failed:failed,pending:pending,rows:rows};
+}
+function libEmit(){
+  try{window.dispatchEvent(new CustomEvent("dm-lib-state",{detail:libSnapshot()}));}catch(e){}
+}
+window.Curriculum.libStatus=libSnapshot;
+function libMark(key,okFlag){
+  var L=window.Curriculum.lib;
+  if(LIB_SEQ.indexOf(key)<0)return L.phase;
+  var wasPending=!!L.pending[key];
+  delete L.pending[key];
+  if(okFlag){L.done[key]=1;delete L.failed[key];}
+  else{L.failed[key]=1;delete L.done[key];}
+  if(L.boot&&wasPending&&!Object.keys(L.pending).length){
+    L.boot=false;
+    var haveData=false;try{haveData=!!(typeof VOCAB!=="undefined"&&VOCAB&&VOCAB.length);}catch(e){}
+    L.phase=Object.keys(L.failed).length?(haveData?"partial":"unavailable"):"ready";
+  }
+  libEmit();
+  return L.phase;
+}
 var POS_OF={"اسم":"Nomen","فعل":"Verb","صفة":"Adjektiv","ضمير":"Pronomen","أداة":"Funktionswort","مفردات":"Adverb"};
 window.CURR_READING=window.CURR_READING||[];
 var currFillsDone={},fillSeq=1;
@@ -324,6 +360,9 @@ function afterMergeRefresh(){
      showPage). Search-index warm stays idle-scheduled below. */
   var _vis=null;
   try{if(typeof dmRefreshVisibleAfterMerge==="function")_vis=dmRefreshVisibleAfterMerge();}catch(e){}
+  /* DM-005: curriculum datasets also append VOCAB after dm-lazy merges. Keep
+     the global review badge in lockstep with those counter surfaces. */
+  try{if(typeof dmUpdateReviewBadge==="function")dmUpdateReviewBadge();}catch(e){}
   try{if(typeof refreshFlashList==="function")refreshFlashList();}catch(e){}
   try{currRefreshHooks();}catch(e){}
   try{window.__dmMergeDirty=false;}catch(e){}
@@ -367,7 +406,7 @@ Curriculum.ensure=function(L,cb){
 var DS_DYNAMIC={A1X:1,A2B:1,B1B:1,B2B:1,B2C:1,B2D:1,B2E:1};
 /* dynamic datasets must merge AFTER all fixed-id bases (A2/B1/B2) */
 Curriculum.ensureDs=function(key,cb){
-  if(Curriculum.ds[key]){cb&&cb(0);return;}
+  if(Curriculum.ds[key]){libMark(key,true);cb&&cb(0);return;}
   if(DS_DYNAMIC[key]){
     var bases=["A2","B1","B2"].filter(function(b){return !Curriculum.ds[b];});
     if(bases.length){
@@ -376,24 +415,45 @@ Curriculum.ensureDs=function(key,cb){
       return;
     }
   }
-  if(Curriculum.loading[key]){var iv=setInterval(function(){if(Curriculum.ds[key]){clearInterval(iv);cb&&cb(0);}},300);return;}
+  if(Curriculum.loading[key]){var iv=setInterval(function(){if(Curriculum.ds[key]){clearInterval(iv);libMark(key,true);cb&&cb(0);}},300);return;}
   Curriculum.loading[key]=1;
-  loadScript(DS_FILE[key],function(){
+  loadScript(DS_FILE[key],function(err){
+    if(err){Curriculum.loading[key]=0;libMark(key,false);cb&&cb(0);return;}
     var n=mergeDataset(key);
     Curriculum.loading[key]=0;
+    libMark(key,true);
     afterMergeRefresh();
     cb&&cb(n);
   });
 };
 function idlePreload(){
-  var seq=["B1","B2","B1B","B2B","B2C","B2D","B2E","A1X","A2B"],i=0;
+  var seq=LIB_SEQ.slice(),i=0,L=window.Curriculum.lib;
+  seq.forEach(function(k){
+    if(Curriculum.ds[k]){L.done[k]=1;delete L.failed[k];}else L.pending[k]=1;
+  });
+  L.total=seq.length;
+  L.boot=Object.keys(L.pending).length>0;
+  L.phase=L.boot?"loading":(Object.keys(L.failed).length?"partial":"ready");
+  libEmit();
   function next(){
     if(i>=seq.length){afterMergeRefresh();return;}
     var k=seq[i++];
-    if(Curriculum.ds[k]){next();return;}
+    if(Curriculum.ds[k]){libMark(k,true);next();return;}
     Curriculum.loading[k]=1;
-    loadScript(DS_FILE[k],function(){
+    loadScript(DS_FILE[k],function(err){
+      if(err){
+        Curriculum.loading[k]=0;
+        libMark(k,false);
+        setTimeout(next,800);
+        return;
+      }
       mergeDataset(k);Curriculum.loading[k]=0;
+      libMark(k,true);
+      /* DM-005: idle prefetch had no per-merge counter refresh; badge and
+         dashboard stayed on the pre-merge snapshot until the whole sequence
+         ended (~7s). Refresh the badge now and let the throttled page render
+         trail the burst. */
+      try{if(typeof dmRefreshCountersSoon==="function")dmRefreshCountersSoon();}catch(e){}
       setTimeout(next,800);
     });
   }

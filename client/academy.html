@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Deutsch Master | بوابة الأكاديمية (معاينة)</title>
-<meta name="description" content="Deutsch Master — academy portal preview: learner-app preview. Academy administration (teachers, classes, payments, reports) is not implemented yet.">
+<title>Deutsch Master | بوابة الأكاديمية</title>
+<meta name="description" content="Deutsch Master Academy — portal for academy owners, administrators and teachers: members, classes, enrollment, progress and account linking. Payments, certificates and custom domains are out of scope.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="reference.css">
 <link rel="stylesheet" href="launch.css">
@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
 <script>try{var dmPre=JSON.parse(localStorage.getItem("deutsch_master_v2")||"{}");var dmTheme=dmPre&&dmPre.settings&&dmPre.settings.theme;if(dmTheme==="light"||dmTheme==="dark")document.documentElement.setAttribute("data-theme",dmTheme);}catch(e){}</script>
 </head>
-<body>
+<body data-dm-surface="academy">
 <script src="launch.js"></script>
 <!-- Animated Background -->
 <div class="bg-animated" aria-hidden="true">
@@ -60,13 +60,13 @@
       <button class="nav-item" data-page="howto"><span class="nav-ico">🧭</span> <span data-i18n="howto">طريقة مذاكرة الألماني</span></button>
       <button class="nav-item" data-page="career"><span class="nav-ico">🎓</span> المسار المهني</button>
       <button class="nav-item" data-page="ankidroid"><span class="nav-ico">🧠</span> AnkiDroid</button>
-      <div class="nav-group" data-i18n="acad_nav_grp">🏫 بوابة الأكاديمية</div>
-      <button class="nav-item" data-page="academy-overview"><span class="nav-ico">🏫</span> <span data-i18n="acad_nav_overview">نظرة الأكاديمية</span></button>
-      <button class="nav-item" data-page="academy-settings"><span class="nav-ico">⚙️</span> <span data-i18n="acad_nav_settings">الملف والإعدادات</span></button>
-      <button class="nav-item" data-page="academy-teachers"><span class="nav-ico">🧑‍🏫</span> <span data-i18n="acad_nav_teachers">المعلمون والأعضاء</span></button>
-      <button class="nav-item" data-page="academy-classes"><span class="nav-ico">🏷️</span> <span data-i18n="acad_nav_classes">الفصول</span></button>
-      <button class="nav-item" data-page="academy-enroll"><span class="nav-ico">🎓</span> <span data-i18n="acad_nav_enroll">التسجيل</span></button>
-      <button class="nav-item" data-page="teacher"><span class="nav-ico">📊</span> <span data-i18n="acad_nav_teacher">لوحة المعلم</span></button>
+      <div class="nav-group hidden" data-academy-nav-group data-i18n="acad_nav_grp">🏫 بوابة الأكاديمية</div>
+      <button class="nav-item hidden" data-academy-nav data-page="academy-overview"><span class="nav-ico">🏫</span> <span data-i18n="acad_nav_overview">نظرة الأكاديمية</span></button>
+      <button class="nav-item hidden" data-academy-nav data-page="academy-settings"><span class="nav-ico">⚙️</span> <span data-i18n="acad_nav_settings">الملف والإعدادات</span></button>
+      <button class="nav-item hidden" data-academy-nav data-page="academy-teachers"><span class="nav-ico">🧑‍🏫</span> <span data-i18n="acad_nav_teachers">المعلمون والأعضاء</span></button>
+      <button class="nav-item hidden" data-academy-nav data-page="academy-classes"><span class="nav-ico">🏷️</span> <span data-i18n="acad_nav_classes">الفصول</span></button>
+      <button class="nav-item hidden" data-academy-nav data-page="academy-enroll"><span class="nav-ico">🎓</span> <span data-i18n="acad_nav_enroll">التسجيل</span></button>
+      <button class="nav-item hidden" data-academy-nav data-page="teacher"><span class="nav-ico">📊</span> <span data-i18n="acad_nav_teacher">لوحة المعلم</span></button>
       <div class="nav-group" data-i18n="nav_grp_live">الحياة والممارسة</div>
       <button class="nav-item" data-page="life"><span class="nav-ico">🎙️</span> Deutsch Life</button>
       <button class="nav-item" data-page="simulator"><span class="nav-ico">🏙️</span> محاكاة الحياة في ألمانيا</button>
@@ -133,7 +133,7 @@
       <button class="icon-btn hamburger" id="menuBtn" data-i18n-aria="aria_menu" aria-label="القائمة">☰</button>
       <div class="search-wrap">
         <span class="search-ico">🔍</span>
-        <input type="text" id="globalSearch" data-i18n-ph="search_ph" placeholder="ابحث: Haus / البيت / فعل / قاعدة...">
+        <input type="text" id="globalSearch" data-i18n-ph="search_ph" data-i18n-aria="search_ph" aria-label="ابحث: Haus / البيت / فعل / قاعدة..." placeholder="ابحث: Haus / البيت / فعل / قاعدة...">
         <div class="search-results" id="searchResults"></div>
       </div>
 <div class="top-actions">
@@ -155,13 +155,14 @@
   <!-- Main -->
   <div class="main">
     <main class="content">
+      <div id="dmLibState" role="status" aria-live="polite" data-phase="loading" style="display:none;margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.35);font-size:13px;line-height:1.6"></div>
                         <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
-      <!-- Academy-status notice (Phase 0 honesty): this entry point is a
-           learner-app preview, not an admin console. Static links only. -->
+      <!-- Academy status notice: live only when the approved Academy
+           connection is configured; setup status is shown otherwise. -->
       <div class="panel glass" id="acadNotice">
-        <div class="row-flex"><span class="cmd-pill" data-i18n="acad_badge">بوابة الأكاديمية — المرحلة 1</span></div>
-        <h3 data-i18n="acad_title">بوابة الأكاديمية (المرحلة 1)</h3>
+        <div class="row-flex"><span class="cmd-pill" data-i18n="acad_badge">بوابة الأكاديمية</span></div>
+        <h3 data-i18n="acad_title">بوابة الأكاديمية</h3>
         <p class="muted" data-i18n="acad_lead">أقسام الأكاديمية والمعلم تعمل ببيانات حقيقية عبر Supabase عند تهيئة قاعدة البيانات. بدون الترحيل تُعرض حالة الإعداد فقط — لا تُخترع نتائج. الدفع والشهادات والنطاقات المخصصة خارج النطاق.</p>
         <details id="acadScope">
           <summary data-i18n="acad_scope_t">نطاق التجربة المصاحبة</summary>
@@ -181,7 +182,7 @@
               <div class="cmd-logo">DE</div>
               <div><b>Deutsch Master</b><small data-i18n="cmd_brand_tag">نظام تعلم الألمانية</small></div>
             </div>
-            <span class="hm-eyebrow" data-i18n="acad_eyebrow">معاينة الأكاديمية • المحتوى غير معتمد بعد</span>
+            <span class="hm-eyebrow" data-i18n="acad_eyebrow">بوابة الأكاديمية • المحتوى غير معتمد بعد</span>
             <h1><span data-i18n="cmd_h1a">أتقن الألمانية بـ</span> <span class="grad-text" data-i18n="cmd_h1b">نظامٍ متكامل، لا دروس عشوائية.</span></h1>
             <p class="cmd-sub" data-i18n="cmd_sub">المفردات والقواعد والجمل والنطق والاستماع والتحدث والمراجعة الذكية — كلها تعمل معًا في نظام واحد مبني حول مستواك.</p>
             <p class="typing-line"><span id="typingText"></span><span class="caret">|</span></p>
@@ -398,12 +399,12 @@
       </div>
       </section>
 
-      <!-- ACADEMY PORTAL (Phase 1): functional admin + teacher experience.
+      <!-- ACADEMY PORTAL: functional admin + teacher experience.
            Learner pages below are untouched. Every control here is wired to
-           AcademyCore via the dedicated Staging session (AcademyAuth); without
-           Staging configuration a disabled status is shown instead of fake
-           success. -->
-      <section class="page" id="page-academy-overview">
+           AcademyCore via the dedicated Academy session (AcademyAuth); without
+           an approved Academy connection a disabled status is shown instead of
+           fake success. -->
+      <section class="page hidden" data-academy-page="academy-overview" id="page-academy-overview">
         <div class="page-head"><h2 data-i18n="acad_sec_overview">🏫 نظرة الأكاديمية</h2>
           <button class="btn btn-ghost sm" id="acadRefresh" data-i18n="acad_refresh">🔄 تحديث</button>
         </div>
@@ -412,36 +413,44 @@
         <div class="panel glass"><div id="acadAuthBox"><span class="muted">…</span></div></div>
         <div class="panel glass"><div id="acadSelector"><span class="muted">…</span></div></div>
         <div class="panel glass"><h3 data-i18n="acad_summary">الملخص</h3><div id="acadOverviewBody"><div class="muted">…</div></div></div>
-        <div class="panel glass"><details><summary data-i18n="acad_scope1_t">نطاق المرحلة 1 (بصدق)</summary>
-          <p class="muted" data-i18n="acad_scope1_d">إدارة الأكاديمية والفصول والتسجيل ولوحة المعلم تعمل ببيانات حقيقية عند تهيئة قاعدة البيانات (staging فقط). الدفع والشهادات والنطاقات المخصصة خارج النطاق. المحتوى غير معتمد بعد، والامتحانات داخلية.</p>
+        <div class="panel glass"><details><summary data-i18n="acad_scope1_t">نطاق البوابة (بصدق)</summary>
+          <p class="muted" data-i18n="acad_scope1_d">إدارة الأكاديمية والفصول والتسجيل ولوحة المعلم تعمل ببيانات حقيقية عند تهيئة اتصال الأكاديمية المعتمد. الدفع والشهادات والنطاقات المخصصة خارج النطاق. المحتوى غير معتمد بعد، والامتحانات داخلية.</p>
           <div class="row-flex"><a class="btn btn-ghost sm" href="index.html" data-i18n="acad_open_learner">فتح تطبيق المتعلم ←</a>
           <a class="btn btn-ghost sm" href="privacy.html" data-i18n="acad_priv_terms">الخصوصية والشروط</a></div>
         </details></div>
       </section>
 
-      <section class="page" id="page-academy-settings">
+      <section class="page hidden" data-academy-page="academy-settings" id="page-academy-settings">
         <div class="page-head"><h2 data-i18n="acad_sec_settings">⚙️ الملف والإعدادات</h2></div>
         <div class="panel glass"><div id="acadSettingsBody"><div class="muted">…</div></div></div>
       </section>
 
-      <section class="page" id="page-academy-teachers">
+      <section class="page hidden" data-academy-page="academy-teachers" id="page-academy-teachers">
         <div class="page-head"><h2 data-i18n="acad_sec_teachers">🧑‍🏫 المعلمون والأعضاء</h2></div>
         <div class="panel glass"><div id="acadTeachersBody"><div class="muted">…</div></div></div>
       </section>
 
-      <section class="page" id="page-academy-classes">
+      <section class="page hidden" data-academy-page="academy-classes" id="page-academy-classes">
         <div class="page-head"><h2 data-i18n="acad_sec_classes">🏷️ الفصول</h2></div>
         <div class="panel glass"><div id="acadClassesBody"><div class="muted">…</div></div></div>
       </section>
 
-      <section class="page" id="page-academy-enroll">
+      <section class="page hidden" data-academy-page="academy-enroll" id="page-academy-enroll">
         <div class="page-head"><h2 data-i18n="acad_sec_enroll">🎓 التسجيل</h2></div>
         <div class="panel glass"><div id="acadEnrollBody"><div class="muted">…</div></div></div>
       </section>
 
-      <section class="page" id="page-teacher">
+      <section class="page hidden" data-academy-page="teacher" id="page-teacher">
         <div class="page-head"><h2 data-i18n="acad_sec_teacher">📊 لوحة المعلم</h2></div>
         <div class="panel glass"><div id="acadTeacherBody"><div class="muted">…</div></div></div>
+      </section>
+
+      <section class="page" id="page-academy-denied">
+        <div class="panel glass" style="max-width:640px;margin:2rem auto;text-align:center">
+          <h2 id="academyAccessDeniedTitle" data-i18n="acad_access_denied_title">⛔ وصول غير مصرّح</h2>
+          <p class="muted" id="academyAccessDeniedMsg" data-i18n="acad_access_denied_msg">هذه الصفحة متاحة لموظفي الأكاديمية فقط. يمكنك العودة إلى التطبيق التعليمي.</p>
+          <button class="btn btn-primary" id="academyReturnLearning" data-i18n="acad_return_learning">العودة إلى التعلم</button>
+        </div>
       </section>
 
       <!-- VOCAB -->
@@ -451,13 +460,13 @@
           <button class="btn btn-gold sm" id="openAddWord" data-i18n="add_word">+ إضافة كلمة</button>
         </div>
         <div class="filters glass">
-          <input type="text" id="vocabSearch" data-i18n-ph="vocab_search_ph" placeholder="ابحث بكلمة ألمانية أو عربية...">
-          <select id="filterCategory"><option value="" data-i18n="f_allcats">كل التصنيفات</option></select>
-          <select id="filterType"><option value="" data-i18n="f_alltypes">كل الأنواع</option><option value="اسم" data-i18n="t_noun">اسم</option><option value="فعل" data-i18n="t_verb">فعل</option><option value="صفة" data-i18n="t_adj">صفة</option><option value="ضمير" data-i18n="t_pron">ضمير</option><option value="أداة" data-i18n="t_part">أداة</option><option value="مفردات" data-i18n="t_vocabw">مفردات</option></select>
-          <select id="filterStatus"><option value="" data-i18n="f_allstatus">كل الحالات</option><option value="new" data-i18n="s_new">🆕 جديدة</option><option value="review" data-i18n="s_review">🔁 مراجعة</option><option value="hard" data-i18n="s_hard">🔴 صعبة</option><option value="known" data-i18n="s_known">✅ محفوظة</option><option value="later" data-i18n="s_later">⏳ لاحقًا</option></select>
-          <select id="filterArticle"><option value="" data-i18n="f_allart">der/die/das الكل</option><option value="der">der</option><option value="die">die</option><option value="das">das</option><option value="-" data-i18n="f_noart">بدون أداة</option></select>
-          <select id="filterKapitel"><option value="" data-i18n="f_allkap">كل الكبيتلات</option></select>
-          <select id="filterLevel"><option value="" data-i18n="f_alllevels">كل المستويات</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+          <input type="text" id="vocabSearch" data-i18n-ph="vocab_search_ph" data-i18n-aria="vocab_search_ph" aria-label="ابحث بكلمة ألمانية أو عربية..." placeholder="ابحث بكلمة ألمانية أو عربية...">
+          <select id="filterCategory" data-i18n-aria="f_allcats" aria-label="كل التصنيفات"><option value="" data-i18n="f_allcats">كل التصنيفات</option></select>
+          <select id="filterType" data-i18n-aria="f_alltypes" aria-label="كل الأنواع"><option value="" data-i18n="f_alltypes">كل الأنواع</option><option value="اسم" data-i18n="t_noun">اسم</option><option value="فعل" data-i18n="t_verb">فعل</option><option value="صفة" data-i18n="t_adj">صفة</option><option value="ضمير" data-i18n="t_pron">ضمير</option><option value="أداة" data-i18n="t_part">أداة</option><option value="مفردات" data-i18n="t_vocabw">مفردات</option></select>
+          <select id="filterStatus" data-i18n-aria="f_allstatus" aria-label="كل الحالات"><option value="" data-i18n="f_allstatus">كل الحالات</option><option value="new" data-i18n="s_new">🆕 جديدة</option><option value="review" data-i18n="s_review">🔁 مراجعة</option><option value="hard" data-i18n="s_hard">🔴 صعبة</option><option value="known" data-i18n="s_known">✅ محفوظة</option><option value="later" data-i18n="s_later">⏳ لاحقًا</option></select>
+          <select id="filterArticle" data-i18n-aria="f_allart" aria-label="der/die/das الكل"><option value="" data-i18n="f_allart">der/die/das الكل</option><option value="der">der</option><option value="die">die</option><option value="das">das</option><option value="-" data-i18n="f_noart">بدون أداة</option></select>
+          <select id="filterKapitel" data-i18n-aria="f_allkap" aria-label="كل الكبيتلات"><option value="" data-i18n="f_allkap">كل الكبيتلات</option></select>
+          <select id="filterLevel" data-i18n-aria="f_alllevels" aria-label="كل المستويات"><option value="" data-i18n="f_alllevels">كل المستويات</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
         </div>
         <div class="cards-grid" id="vocabGrid"></div>
       </section>
@@ -505,6 +514,15 @@
           </div>
         </div>
         <div class="flash-wrap">
+          <div class="flash-srs-stats" id="flashSrsStats" aria-live="polite">
+            <span class="flash-srs-chip"><b id="flashNewCount">0</b><span data-i18n="flash_new">جديدة</span></span>
+            <span class="flash-srs-chip"><b id="flashDueCount">0</b><span data-i18n="flash_due">مستحقة</span></span>
+            <span class="flash-srs-chip"><b id="flashLearningCount">0</b><span data-i18n="flash_learning">قيد التعلم</span></span>
+            <span class="flash-srs-chip is-overdue"><b id="flashOverdueCount">0</b><span data-i18n="flash_overdue">متأخرة</span></span>
+            <span class="flash-srs-chip"><b id="flashRemainingCount">0</b><span data-i18n="flash_remaining">متبقية</span></span>
+            <span class="flash-srs-chip"><b id="flashDoneCount">0</b><span data-i18n="flash_done">تمت</span></span>
+          </div>
+          <div class="flash-session-summary" id="flashSessionSummary"></div>
           <div class="flash-progress">
             <div class="flash-progress-top"><span class="flash-progress-label" data-i18n="flash_progress_label">التقدّم</span><span id="flashCounter">1 / 1</span></div>
             <div class="progress"><div class="progress-fill" id="flashBar"></div></div>
@@ -543,16 +561,49 @@
               </div>
             </div>
           </div>
+          <div class="flash-done hidden" id="flashDone" role="status" aria-live="polite">
+            <div class="flash-done-ico" aria-hidden="true">🎉</div>
+            <strong data-i18n="flash_session_done">أتممت جلسة المراجعة</strong>
+            <div class="flash-done-line" data-i18n="flash_done_line">راجعت {x} بطاقة في هذه الجلسة</div>
+            <div class="flash-done-chips">
+              <span><b id="flashDoneTotal">0</b> <span data-i18n="flash_done">تمت</span></span>
+              <span><b id="flashDoneNewCount">0</b> <span data-i18n="flash_new">جديدة</span></span>
+              <span><b id="flashDoneDue">0</b> <span data-i18n="flash_due">مستحقة</span></span>
+            </div>
+            <div class="flash-done-actions">
+              <button class="btn btn-green" id="flashDoneNew" data-i18n="flash_new_session">جلسة جديدة</button>
+              <button class="btn btn-ghost" id="flashDoneResume" data-i18n="flash_resume_session">متابعة الجلسة</button>
+            </div>
+            <div class="flash-next-due" id="flashNextDue"></div>
+          </div>
           <div class="flash-controls">
             <button class="btn btn-ghost" id="flashPrev" data-i18n="flash_prev">⏮ السابق</button>
-            <button class="btn btn-green" data-flash-rate="known" data-i18n="rate_easy">😊 سهل</button>
-            <button class="btn btn-gold" data-flash-rate="review" data-i18n="rate_mid">😐 متوسط</button>
-            <button class="btn btn-red" data-flash-rate="hard" data-i18n="rate_hard">😟 صعب</button>
+            <button class="btn btn-red flash-rate-btn" data-flash-rate="again"><span data-i18n="rate_forgot">😵 نسيت</span><span class="flash-rate-next" data-flash-next="again"></span></button>
+            <button class="btn btn-gold flash-rate-btn" data-flash-rate="hard"><span data-i18n="rate_hard">😟 صعب</span><span class="flash-rate-next" data-flash-next="hard"></span></button>
+            <button class="btn btn-green flash-rate-btn" data-flash-rate="good"><span data-i18n="rate_good">🙂 جيد</span><span class="flash-rate-next" data-flash-next="good"></span></button>
+            <button class="btn btn-primary flash-rate-btn" data-flash-rate="easy"><span data-i18n="rate_easy">😊 سهل</span><span class="flash-rate-next" data-flash-next="easy"></span></button>
             <button class="btn btn-ghost" id="flashNext" data-i18n="quiz_next">التالي ⏭</button>
           </div>
           <div class="flash-connections glass hidden" id="flashConnections" style="margin-top:12px;padding:12px;border-radius:12px;display:none">
             <h4 style="margin-bottom:8px" data-i18n="flash_conn_title">🔗 محتوى متصل</h4>
             <div class="row-flex" style="flex-wrap:wrap;gap:8px" id="flashConnButtons"></div>
+          </div>
+          <div class="flash-sync glass" id="flashSyncPanel">
+            <div class="flash-sync-head"><h4 data-i18n="apkg_title">تصدير / استيراد Anki</h4><span class="flash-sync-badge">.apkg</span></div>
+            <div class="flash-sync-row" id="ankiNativeRow" hidden>
+              <label class="flash-sync-deck"><span data-i18n="anki_native_deck">المجموعة في AnkiDroid</span><input id="ankiDeckName" list="ankiDeckList" value="Deutsch Master::Bildwortschatz" autocomplete="off" dir="ltr"></label>
+              <datalist id="ankiDeckList"></datalist>
+              <button class="btn btn-green sm" id="ankiSendCard" data-i18n="anki_native_send">إرسال البطاقة الحالية</button>
+              <button class="btn btn-ghost sm hidden" id="ankiGrant" data-i18n="anki_native_grant">منح الإذن</button>
+              <span class="flash-sync-status" id="ankiNativeStatus" role="status" aria-live="polite"></span>
+            </div>
+            <div class="flash-sync-row">
+              <button class="btn btn-primary sm" id="apkgExportDeck" data-i18n="apkg_export">تصدير مجموعة .apkg</button>
+              <button class="btn btn-ghost sm" id="apkgImportBtn" data-i18n="apkg_import">استيراد .apkg</button>
+              <input type="file" id="apkgImportFile" accept=".apkg,application/octet-stream,application/zip" class="hidden">
+              <span class="flash-sync-status" id="apkgStatus" role="status" aria-live="polite"></span>
+            </div>
+            <p class="flash-sync-note" data-i18n="apkg_note">التصدير يشمل بنك الصور المتحقق فقط. الاستيراد يضيف إلى «كلماتي» ولا يلمس بنك المفردات.</p>
           </div>
         </div>
       </section>
@@ -1009,6 +1060,7 @@
 <script src="world.js"></script>
 <script src="life.js"></script>
 <script src="study.js"></script>
+<script src="dm-chrome-i18n.js"></script>
 <script src="dm-search.js"></script>
 <script src="push.js"></script>
 <script src="mygermany.js"></script>
@@ -1017,8 +1069,6 @@
 <script src="glab.js"></script>
 <script src="curr-a2.js"></script>
     <script src="curriculum.js"></script>
-    <script src="content/dm-vocab-01.js"></script>
-    <script src="content/dm-vocab-02.js"></script>
     <script src="content/dm-sent-01.js"></script>
     <script src="content/dm-sent-02.js"></script>
     <script src="content/dm-sent-03.js"></script>
@@ -1054,15 +1104,19 @@
 <script src="reference-ency.js"></script>
 <script src="reference.js"></script>
     <script src="progress.js"></script>
+    <script src="vendor/sql-wasm.js"></script>
+    <script src="vendor/fflate.js"></script>
+    <script src="apkg.js"></script>
+    <script src="anki-bridge.js"></script>
     <script src="career.js"></script>
     <script src="home.js"></script>
-    <script src="supabase-config.js"></script>
-    <script src="auth.js"></script>
-    <script src="cloud-sync.js"></script>
-    <script src="profile.js"></script>
+    <!-- Academy surface: dedicated Academy auth/core/portal only.
+         The learner production auth stack (supabase-config.js, auth.js,
+         cloud-sync.js, profile.js, app-init.js) is intentionally NOT loaded
+         here. Academy login/logout runs on AcademyAuth and its own storage
+         key; the learner session on the same origin must stay untouched. -->
     <script src="academy-auth.js"></script>
     <script src="academy-core.js"></script>
-    <script src="app-init.js"></script>
     <script src="academy-portal.js"></script>
     <script src="ankidroid.js"></script>
     <script src="page-state.js"></script>

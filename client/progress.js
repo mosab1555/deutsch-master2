@@ -20,7 +20,7 @@
 /* ============================ PURE ENGINE ============================ */
 var DMProgress = (function () {
   "use strict";
-  var SCHEMA_V = 3;
+  var SCHEMA_V = 4;
   var MAX_EVENTS = 500;   /* retention: bound history, keep app light */
   var MAX_SEEN = 1200;    /* dedupe table bound */
 
@@ -130,8 +130,11 @@ var DMProgress = (function () {
     if (typeof store.evSeq !== "number") store.evSeq = store.events.length;
     /* v2->v3: last-activity pointer for "continue learning". */
     if (!store.lastActivity) store.lastActivity = null;
+    /* v3->v4: canonical Anki-like card records (state/mod/lapses) added
+       without deleting any legacy field. */
+    var sm = srsMigrate(store);
     store.schemaV = SCHEMA_V;
-    return { migrated: true, from: from };
+    return { migrated: true, from: from, srsMigrated: sm.migrated };
   }
 
   function safeSave(store, key) {
@@ -295,36 +298,65 @@ var DMProgress = (function () {
     };
   }
 
-  /* ---- Anki-style card states (single engine; nextReview stays the day
-     interval core) ----
+  /* ---- Anki-like card scheduler (v2, single engine) ----
      States: new -> learning -> review; forgotten review -> relearning.
-     - Learning needs LEARN_STEPS good ratings to graduate (short intraday
-       steps via dueMin, epoch ms; empty/0 = day-granularity due only).
-     - Relearning needs RELEARN_STEPS goods to return to review.
-     - Again: laps reset, ease penalized, back to (re)learning step 0, due
-       in LEARN_STEPS[0] minutes (prompt return, never a fixed forever lag).
-     - Hard: slower growth (interval x1.2, min 1d), ease penalized lightly;
-       learning cards stay in-step with a +30min step.
-     - Good: normal nextReview progression; learning cards advance a step.
-     - Easy: longest interval (at least previous+1 day), ease rewarded.
-     Legacy {e} records migrate to {ease}; unknown shapes default to new.
-     All inputs/outputs are plain JSON (persist + sync safe); nowMs makes
-     scheduling deterministic and testable. */
-  var LEARN_STEPS = [10, 30];
+     - Learning steps [1, 10] minutes; relearning [10] minutes. Steps use
+       epoch-ms dueMin so a card can come back inside the same day.
+     - Again: step 0 and an ease penalty; Hard: repeat/slow the current step;
+       Good: advance one step (graduate after the last step); Easy: graduate
+       immediately (4 days from new/learning) and reward ease.
+     - Review: Hard x1.2, Good x ease, Easy x ease x 1.3 (all at least +1 day).
+       A lapse (Again) enters relearning with interval x0.2 (min 1 day) and a
+       lower ease. Ease is bounded [1.3, 2.8]; intervals are finite integers.
+     - Records carry mod (epoch ms), lapses and a small hist log so cloud /
+       multi-tab merges can choose the newest schedule without losing history.
+     Legacy records ({e,due,laps} from SM-2-lite) stay readable and are upgraded
+     in place by srsMigrate(); no existing field is ever deleted. */
+  var LEARN_STEPS = [1, 10];
   var RELEARN_STEPS = [10];
+  var EASY_DAYS = 4;
+  var GRADUATE_DAYS = 1;
+  var RATING_KEYS = ["again", "hard", "good", "easy"];
+
   function clampEase(e) {
     e = +e; if (!isFinite(e)) e = 2.5;
     return Math.min(2.8, Math.max(1.3, +e.toFixed(2)));
+  }
+  function addDays(now, days) {
+    var d = new Date(now);
+    d.setDate(d.getDate() + Math.max(0, Math.round(days || 0)));
+    return todayKey(d);
+  }
+  function hardStepMinutes(steps, step) {
+    var cur = (steps && steps[step]) || 1;
+    var next = (steps && steps[step + 1]) || cur;
+    return Math.max(cur + 1, Math.round((cur + next) / 2));
+  }
+  function rawMod(raw) {
+    var m = raw && +raw.mod;
+    if (isFinite(m) && m > 0) return m;
+    if (raw && typeof raw.last === "string" && raw.last) {
+      var t = Date.parse(raw.last + "T00:00:00");
+      if (isFinite(t)) return t;
+    }
+    if (raw && typeof raw.due === "string" && raw.due) {
+      var u = Date.parse(raw.due + "T00:00:00");
+      if (isFinite(u)) return u;
+    }
+    return 0;
   }
   function srsCard(store, id, nowMs) {
     var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
     var raw = null;
     try { raw = store && store.srs && store.srs[id]; } catch (e) { raw = null; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = null;
+    var today = todayKey(new Date(now));
     var c = {
-      st: "new", step: 0, iv: 0, laps: 0, ease: 2.5,
-      due: todayKey(new Date(now)), dueMin: 0, last: null, miss: 0, reps: 0
+      id: String(id), st: "new", step: 0, iv: 0, laps: 0, ease: 2.5,
+      due: today, dueMin: 0, last: null, miss: 0, reps: 0, lapses: 0,
+      mod: 0, hist: []
     };
-    if (raw && typeof raw === "object") {
+    if (raw) {
       if (typeof raw.ease === "number" && raw.ease > 0) c.ease = raw.ease;
       else if (typeof raw.e === "number" && raw.e > 0) c.ease = raw.e;
       if (isFinite(+raw.laps)) c.laps = Math.max(0, Math.round(+raw.laps));
@@ -333,9 +365,20 @@ var DMProgress = (function () {
       if (isFinite(+raw.dueMin)) c.dueMin = Math.max(0, Math.round(+raw.dueMin));
       if (typeof raw.last === "string") c.last = raw.last;
       if (isFinite(+raw.reps)) c.reps = Math.max(0, Math.round(+raw.reps));
-      if (typeof raw.st === "string" && /^(new|learning|review|relearning)$/.test(raw.st)) c.st = raw.st;
-      else if (c.laps > 0 || (c.due && c.due <= todayKey(new Date(now)))) c.st = "review";
+      if (isFinite(+raw.lapses)) c.lapses = Math.max(0, Math.round(+raw.lapses));
+      if (Array.isArray(raw.hist)) c.hist = raw.hist.slice(-20);
+      c.mod = rawMod(raw);
+      if (typeof raw.st === "string" && /^(new|learning|review|relearning)$/.test(raw.st)) {
+        c.st = raw.st;
+      } else if (c.laps > 0 || c.iv > 0 || c.reps > 0 || (raw.due && c.due <= today)) {
+        /* Legacy SM-2-lite records are day-based review records. */
+        c.st = "review";
+      }
       if (isFinite(+raw.step)) c.step = Math.max(0, Math.round(+raw.step));
+      var steps = (c.st === "relearning") ? RELEARN_STEPS : LEARN_STEPS;
+      if (c.st === "learning" || c.st === "relearning") {
+        c.step = Math.min(c.step, Math.max(0, steps.length - 1));
+      }
     }
     try { c.miss = Math.max(0, ((store.mistakes && store.mistakes[id] && store.mistakes[id].n) | 0)); } catch (e) {}
     c.ease = clampEase(c.ease);
@@ -344,75 +387,230 @@ var DMProgress = (function () {
   function srsIsDue(card, nowMs) {
     var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
     try {
-      if (card && card.dueMin && card.dueMin > now) return false;
-      var d = card && card.due;
+      if (!card) return true;
+      if (card.st === "new") return true;
+      if (card.dueMin && card.dueMin > now) return false;
+      var d = card.due;
       return !d || d <= todayKey(new Date(now));
     } catch (e) { return true; }
   }
+  function srsInterval(card, nowMs) {
+    var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    if (!card) return { unit: "min", n: 1 };
+    if (card.st === "review") return { unit: "day", n: Math.max(1, Math.round(card.iv || 1)) };
+    var ms = Math.max(0, (card.dueMin || now) - now);
+    var mins = Math.max(1, Math.round(ms / 60000));
+    if (mins >= 1440) return { unit: "day", n: Math.round(mins / 1440) };
+    if (mins >= 60) return { unit: "hour", n: Math.round(mins / 60) };
+    return { unit: "min", n: mins };
+  }
+  function srsIntervalLabel(card, nowMs) {
+    var x = srsInterval(card, nowMs);
+    var ar = x.unit === "day" ? (x.n === 1 ? "يوم" : "أيام") : x.unit === "hour" ? (x.n === 1 ? "ساعة" : "ساعات") : (x.n === 1 ? "دقيقة" : "دقائق");
+    try {
+      var key = "srs_" + x.unit + (x.n === 1 ? "" : "s");
+      if (typeof t === "function") {
+        var v = t(key);
+        if (v && v !== key) return x.n + " " + v;
+      }
+    } catch (e) {}
+    return x.n + " " + ar;
+  }
+  function srsPreview(store, id, nowMs) {
+    var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    var out = {};
+    RATING_KEYS.forEach(function (rating) {
+      var c = srsGrade(store, id, rating, now, true);
+      var iv = srsInterval(c, now);
+      c.interval = iv;
+      c.label = srsIntervalLabel(c, now);
+      out[rating] = c;
+    });
+    return out;
+  }
+  function srsStats(store, items, nowMs) {
+    var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    var today = todayKey(new Date(now));
+    var out = { total: 0, new: 0, learning: 0, review: 0, due: 0, overdue: 0, learningDue: 0, reviewDue: 0, future: 0, remaining: 0 };
+    (items || []).forEach(function (w) {
+      var id = (w && typeof w === "object") ? w.id : w;
+      var c = srsCard(store, id, now);
+      out.total++;
+      if (c.st === "new") { out.new++; out.due++; out.remaining++; return; }
+      if (c.st === "learning" || c.st === "relearning") {
+        out.learning++;
+        if (srsIsDue(c, now)) { out.learningDue++; out.due++; out.remaining++; }
+        else out.future++;
+        return;
+      }
+      out.review++;
+      if (srsIsDue(c, now)) {
+        out.reviewDue++; out.due++; out.remaining++;
+        if (c.due && c.due < today) out.overdue++;
+      } else out.future++;
+    });
+    return out;
+  }
+  /* Anki-like session order: learning due first (earliest dueMin), then
+     review cards by due date (overdue first), then new cards in deck order. */
+  function srsQueue(store, items, nowMs, opts) {
+    var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    var learning = [], review = [], fresh = [], future = [];
+    (items || []).forEach(function (w, i) {
+      var id = (w && typeof w === "object") ? w.id : w;
+      var c = srsCard(store, id, now);
+      var row = { w: w, i: i, c: c };
+      if (c.st === "new") fresh.push(row);
+      else if (c.st === "learning" || c.st === "relearning") {
+        if (srsIsDue(c, now)) learning.push(row); else future.push(row);
+      } else if (srsIsDue(c, now)) review.push(row);
+      else future.push(row);
+    });
+    learning.sort(function (a, b) {
+      var d = (a.c.dueMin || 0) - (b.c.dueMin || 0);
+      return d !== 0 ? d : a.i - b.i;
+    });
+    review.sort(function (a, b) {
+      var d = String(a.c.due || "").localeCompare(String(b.c.due || ""));
+      return d !== 0 ? d : a.i - b.i;
+    });
+    var limitNew = (opts && typeof opts.limitNew === "number") ? Math.max(0, opts.limitNew) : 0;
+    if (limitNew) fresh = fresh.slice(0, limitNew);
+    return learning.concat(review, fresh).map(function (x) { return x.w; });
+  }
   /* Grade a card (mutates store.srs[id] unless dry=true) and return the new
-     snapshot {st,step,iv,laps,ease,due,dueMin,last,miss,reps,intervalD}.
-     rating: "again"|"hard"|"good"|"easy". */
+     snapshot including a human interval label. rating: again|hard|good|easy. */
   function srsGrade(store, id, rating, nowMs, dry) {
     var now = (typeof nowMs === "number" && isFinite(nowMs)) ? nowMs : Date.now();
+    rating = (RATING_KEYS.indexOf(rating) >= 0) ? rating : "good";
     var c = srsCard(store, id, now);
-    var ok = (rating === "good" || rating === "easy");
-    var base = nextReview({ laps: c.laps, ease: c.ease, miss: c.miss, ok: ok });
-    var out = { laps: base.laps, ease: clampEase(base.ease), miss: c.miss, reps: (c.reps | 0) + 1, last: todayKey(new Date(now)) };
-    if (rating === "again") {
-      out.laps = 0;
-      out.st = (c.st === "review" || c.st === "relearning") ? "relearning" : "learning";
-      out.step = 0; out.iv = 0;
-      out.dueMin = now + LEARN_STEPS[0] * 60000;
+    var out = {
+      id: c.id, st: c.st, step: c.step, iv: c.iv, laps: c.laps, ease: c.ease,
+      due: c.due, dueMin: c.dueMin, last: c.last, miss: c.miss, reps: (c.reps | 0) + 1,
+      lapses: c.lapses, mod: now, hist: c.hist.slice(-19)
+    };
+    out.hist.push({ t: now, r: rating });
+    function setMin(minutes, state) {
+      out.st = state; out.dueMin = now + Math.max(1, Math.round(minutes)) * 60000;
       out.due = todayKey(new Date(now));
-      out.ease = clampEase(out.ease - 0.2);
-    } else if (rating === "hard") {
-      out.ease = clampEase(out.ease - 0.15);
-      if (c.st === "learning" || c.st === "relearning" || c.st === "new") {
-        out.st = c.st === "new" ? "learning" : c.st;
-        out.step = c.step | 0;
-        out.dueMin = now + (LEARN_STEPS[Math.min(out.step, LEARN_STEPS.length - 1)] || 30) * 60000;
-        out.due = todayKey(new Date(now));
-        out.iv = Math.max(c.iv | 0, 1);
+    }
+    function graduate(days) {
+      out.st = "review"; out.step = 0; out.dueMin = 0;
+      out.iv = Math.max(1, Math.round(days || 1));
+      out.due = addDays(now, out.iv);
+    }
+    if (c.st === "new") {
+      if (rating === "again") {
+        out.ease = clampEase(c.ease - 0.2);
+        setMin(LEARN_STEPS[0], "learning"); out.iv = 0;
+      } else if (rating === "hard") {
+        out.ease = clampEase(c.ease - 0.15);
+        setMin(hardStepMinutes(LEARN_STEPS, 0), "learning"); out.iv = 0;
+      } else if (rating === "good") {
+        if (LEARN_STEPS.length > 1) {
+          out.step = 1; setMin(LEARN_STEPS[1], "learning"); out.iv = 0;
+        } else graduate(GRADUATE_DAYS);
       } else {
-        out.st = "review"; out.step = 0;
-        out.iv = Math.max(1, Math.round(Math.max(c.iv | 0, base.dueIn, 1) * 1.2));
-        out.dueMin = 0;
-        out.due = todayKey(new Date(now + out.iv * 86400000));
+        out.ease = clampEase(c.ease + 0.15); graduate(EASY_DAYS);
       }
-    } else if (rating === "good") {
-      if (c.st === "new" || c.st === "learning" || c.st === "relearning") {
-        var need = (c.st === "relearning") ? RELEARN_STEPS.length : LEARN_STEPS.length;
-        var step = (c.step | 0) + 1;
-        if (step >= need) {
-          out.st = "review"; out.step = 0;
-          out.iv = Math.max(1, base.dueIn); out.dueMin = 0;
-          out.due = todayKey(new Date(now + out.iv * 86400000));
+      out.laps = (rating === "good" || rating === "easy") ? 1 : 0;
+    } else if (c.st === "learning" || c.st === "relearning") {
+      var steps = (c.st === "relearning") ? RELEARN_STEPS : LEARN_STEPS;
+      if (rating === "again") {
+        out.ease = clampEase(c.ease - 0.2);
+        out.step = 0; setMin(steps[0], c.st); out.iv = Math.max(1, Math.round(c.iv || 1));
+      } else if (rating === "hard") {
+        out.ease = clampEase(c.ease - 0.15);
+        out.step = Math.min(c.step | 0, steps.length - 1);
+        setMin(hardStepMinutes(steps, out.step), c.st);
+        out.iv = Math.max(1, Math.round(c.iv || 1));
+      } else if (rating === "good") {
+        var next = (c.step | 0) + 1;
+        if (next >= steps.length) {
+          graduate(c.st === "relearning" ? Math.max(1, c.iv | 0) : GRADUATE_DAYS);
         } else {
-          out.st = c.st === "new" ? "learning" : c.st;
-          out.step = step;
-          out.dueMin = now + (LEARN_STEPS[Math.min(step, LEARN_STEPS.length - 1)] || 30) * 60000;
-          out.due = todayKey(new Date(now));
-          out.iv = 0;
+          out.step = next; setMin(steps[next], c.st); out.iv = 0;
         }
       } else {
-        out.st = "review"; out.step = 0;
-        out.iv = Math.max(1, base.dueIn); out.dueMin = 0;
-        out.due = todayKey(new Date(now + out.iv * 86400000));
+        out.ease = clampEase(c.ease + 0.15);
+        graduate(c.st === "relearning" ? Math.max(EASY_DAYS, c.iv | 0) : EASY_DAYS);
       }
-    } else { /* easy */
-      out.st = "review"; out.step = 0;
-      out.ease = clampEase(out.ease + 0.15);
-      out.iv = Math.max(base.dueIn, (c.iv | 0) + 1, 1); out.dueMin = 0;
-      out.due = todayKey(new Date(now + out.iv * 86400000));
+      out.laps = (rating === "good" || rating === "easy") ? ((c.laps | 0) + 1) : 0;
+    } else { /* review */
+      if (rating === "again") {
+        out.lapses = (c.lapses | 0) + 1;
+        out.ease = clampEase(c.ease - 0.2);
+        out.iv = Math.max(1, Math.round((c.iv || 1) * 0.2));
+        setMin(RELEARN_STEPS[0], "relearning");
+        out.laps = 0;
+      } else if (rating === "hard") {
+        out.ease = clampEase(c.ease - 0.15);
+        out.iv = Math.max((c.iv | 0) + 1, Math.round((c.iv || 1) * 1.2));
+        out.st = "review"; out.step = 0; out.dueMin = 0;
+        out.due = addDays(now, out.iv); out.laps = 0;
+      } else if (rating === "good") {
+        out.iv = Math.max((c.iv | 0) + 1, Math.round((c.iv || 1) * c.ease));
+        out.st = "review"; out.step = 0; out.dueMin = 0;
+        out.due = addDays(now, out.iv);
+        out.laps = (c.laps | 0) + 1;
+      } else {
+        out.ease = clampEase(c.ease + 0.15);
+        out.iv = Math.max((c.iv | 0) + 2, Math.round((c.iv || 1) * c.ease * 1.3));
+        out.st = "review"; out.step = 0; out.dueMin = 0;
+        out.due = addDays(now, out.iv);
+        out.laps = (c.laps | 0) + 1;
+      }
     }
+    out.ease = clampEase(out.ease);
+    out.last = todayKey(new Date(now));
+    out.intervalD = (out.st === "review") ? out.iv : 0;
+    out.interval = srsInterval(out, now);
+    out.label = srsIntervalLabel(out, now);
     if (!dry) {
       try {
         if (!store.srs || typeof store.srs !== "object") store.srs = {};
-        store.srs[id] = { st: out.st, step: out.step, iv: out.iv, laps: out.laps, ease: out.ease, e: out.ease, due: out.due, dueMin: out.dueMin, last: out.last, miss: out.miss, reps: out.reps };
+        store.srs[id] = {
+          st: out.st, step: out.step, iv: out.iv, laps: out.laps,
+          ease: out.ease, e: out.ease, due: out.due, dueMin: out.dueMin,
+          last: out.last, miss: out.miss, reps: out.reps,
+          lapses: out.lapses, mod: out.mod, hist: out.hist
+        };
       } catch (e) {}
     }
-    out.intervalD = (out.st === "review") ? out.iv : 0;
     return out;
+  }
+  /* Safe, monotonically-merged SRS maps: whole-record newest-wins by mod
+     (legacy records fall back to last/due). Local wins exact ties. */
+  function srsMerge(localSrs, cloudSrs) {
+    function isMap(v) { return v && typeof v === "object" && !Array.isArray(v); }
+    var L = isMap(localSrs) ? localSrs : {};
+    var C = isMap(cloudSrs) ? cloudSrs : {};
+    var out = {};
+    Object.keys(C).forEach(function (k) { out[k] = C[k]; });
+    Object.keys(L).forEach(function (k) {
+      if (!out[k]) { out[k] = L[k]; return; }
+      var lm = rawMod(L[k]), cm = rawMod(out[k]);
+      out[k] = (lm >= cm) ? L[k] : out[k];
+    });
+    return out;
+  }
+  /* Upgrade legacy records in place (additive only). Called once by migrate(). */
+  function srsMigrate(store) {
+    var n = 0;
+    if (!store || !store.srs || typeof store.srs !== "object") return { migrated: false, n: 0 };
+    Object.keys(store.srs).forEach(function (id) {
+      var raw = store.srs[id];
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+      var before = raw.st;
+      var c = srsCard(store, id, Date.now());
+      if (typeof raw.st !== "string" || !/^(new|learning|review|relearning)$/.test(raw.st)) raw.st = c.st;
+      if (!isFinite(+raw.step)) raw.step = c.step;
+      if (!isFinite(+raw.lapses)) raw.lapses = c.lapses;
+      if (!isFinite(+raw.mod)) raw.mod = rawMod(raw);
+      if (!Array.isArray(raw.hist)) raw.hist = [];
+      if (before !== raw.st) n++;
+    });
+    return { migrated: n > 0, n: n };
   }
 
   return {
@@ -422,7 +620,11 @@ var DMProgress = (function () {
     rebuildTotals: rebuildTotals, migrate: migrate, safeSave: safeSave,
     nextReview: nextReview, buildQueue: buildQueue,
     LEARN_STEPS: LEARN_STEPS, RELEARN_STEPS: RELEARN_STEPS,
+    RATING_KEYS: RATING_KEYS, EASY_DAYS: EASY_DAYS,
     srsCard: srsCard, srsIsDue: srsIsDue, srsGrade: srsGrade,
+    srsPreview: srsPreview, srsInterval: srsInterval,
+    srsIntervalLabel: srsIntervalLabel, srsStats: srsStats,
+    srsQueue: srsQueue, srsMerge: srsMerge, srsMigrate: srsMigrate,
     SKILLS: SKILLS, classifyError: classifyError, skillOfMistake: skillOfMistake, skillText: skillText,
     continueTarget: continueTarget, weeklySummary: weeklySummary
   };

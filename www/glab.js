@@ -33,16 +33,19 @@ questions:[
 g3:{intro:"الحرف الكبير لأول الجملة وكل الأسماء وضمير Sie الرسمي.",
 examples:[["Das Buch ist neu.","الكتاب جديد."],["Ich lerne Deutsch.","أتعلم الألمانية."],["Kommen Sie, Herr Ali!","تعال حضرتك يا علي!"],["Montag ist gut.","الاثنين جيد."]],
 questions:[
-{t:"أي كتابة صحيحة؟",ar:"اختر الكلمة المكتوبة correctly",opts:["Buch","buch","BUCH"],correct:0,why:"الأسماء تبدأ بحرف كبير: Buch"},
-{t:"أي كتابة صحيحة؟",ar:"اختر الكلمة المكتوبة correctly",opts:["tisch","Tisch","TISCH"],correct:1,why:"Tisch اسم → حرف كبير"},
-{t:"أي بداية جملة صحيحة؟",ar:"اختر الصحيح",opts:["ich lerne.","Ich lerne.","ICH LERNE."],correct:1,why:"أول الجملة حرف كبير: Ich"},
-{t:"كيف تخاطب مديرك رسميًا؟",ar:"اختر الصحيح",opts:["Kommen sie!","Kommen Sie!","kommen Sie!"],correct:1,why:"ضمير المخاطب الرسمي Sie كبير دائمًا"},
-{t:"أي كتابة صحيحة ليوم الاثنين؟",ar:"اختر الصحيح",opts:["montag","Montag","MonTag"],correct:1,why:"أيام الأسبوع أسماء: Montag"},
-{t:"أي كتابة صحيحة؟",ar:"اختر الصحيح",opts:["frau","Frau","fRAu"],correct:1,why:"Frau اسم → حرف كبير"},
-{t:"أي كتابة صحيحة؟",ar:"اختر الصحيح",opts:["Wasser","wasser","WASSER"],correct:0,why:"Wasser اسم → حرف كبير"},
-{t:"أي كتابة صحيحة؟",ar:"اختر الصحيح",opts:["kind","Kind","kINd"],correct:1,why:"Kind اسم → حرف كبير"},
-{t:"أي كتابة صحيحة؟",ar:"اختر الصحيح",opts:["haus","Haus","HAUS"],correct:1,why:"Haus اسم → حرف كبير"},
-{t:"أي كتابة صحيحة؟",ar:"اختر الصحيح",opts:["Schule","schule","SCHULE"],correct:0,why:"Schule اسم → حرف كبير"}]},
+/* DM-015: options must not collapse under case folding. These items still
+   teach noun capitalisation, but the distractors are real lowercase
+   verbs/adjectives instead of casing variants of the same noun. */
+{t:"أي كلمة اسم تُكتب بحرف كبير؟",ar:"اختر الاسم",opts:["Buch","lesen","schnell"],correct:0,why:"Buch اسم → يبدأ بحرف كبير؛ lesen فعل وschnell صفة."},
+{t:"أي كلمة اسم؟",ar:"اختر الاسم",opts:["gehen","Tisch","blau"],correct:1,why:"Tisch اسم → حرف كبير؛ gehen فعل وblau صفة."},
+{t:"أي بداية جملة صحيحة؟",ar:"اختر الصحيح",opts:["Ich lerne.","wir lernen.","du lernst."],correct:0,why:"أول الجملة حرف كبير: Ich lerne."},
+{t:"كيف تخاطب مديرك رسميًا؟",ar:"اختر الصحيح",opts:["Kommen Sie!","Kommst du!","Kommen sie schnell!"],correct:0,why:"ضمير المخاطب الرسمي Sie كبير دائمًا: Kommen Sie!"},
+{t:"أي كلمة اسم تُكتب بحرف كبير؟",ar:"اختر الاسم",opts:["Montag","gehen","schnell"],correct:0,why:"أيام الأسبوع أسماء: Montag يبدأ بحرف كبير."},
+{t:"أي كلمة اسم؟",ar:"اختر الاسم",opts:["Frau","gehen","schnell"],correct:0,why:"Frau اسم → حرف كبير؛ gehen فعل وschnell صفة."},
+{t:"أي كلمة اسم تُكتب بحرف كبير؟",ar:"اختر الاسم",opts:["Wasser","trinken","kalt"],correct:0,why:"Wasser اسم → حرف كبير؛ trinken فعل وkalt صفة."},
+{t:"أي كلمة اسم؟",ar:"اختر الاسم",opts:["Kind","laufen","klein"],correct:0,why:"Kind اسم → حرف كبير؛ laufen فعل وklein صفة."},
+{t:"أي كلمة اسم تُكتب بحرف كبير؟",ar:"اختر الاسم",opts:["Haus","wohnen","groß"],correct:0,why:"Haus اسم → حرف كبير؛ wohnen فعل وgroß صفة."},
+{t:"أي كلمة اسم؟",ar:"اختر الاسم",opts:["Schule","lernen","neu"],correct:0,why:"Schule اسم → حرف كبير؛ lernen فعل وneu صفة."}]},
 g4:{intro:"ضمائر الفاعل: ich du er/es/sie wir ihr sie Sie.",
 examples:[["Ich bin Ali.","أنا علي."],["Du lernst gut.","أنت تتعلم جيدًا."],["Wir wohnen in Kairo.","نحن نسكن في القاهرة."],["Sprechen Sie Deutsch?","هل تتحدث حضرتك الألمانية؟"]],
 questions:[

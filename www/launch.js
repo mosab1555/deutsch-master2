@@ -30,7 +30,7 @@
   function logo() { return '<div class="dm-logo"><b>DE</b>' + flag() + '</div>'; }
   var sp = document.createElement("div");
   sp.id = "dmSplash";
-  sp.innerHTML = logo() + '<div class="dm-name">Deutsch Master</div><div class="dm-tag">Learn German. Master Your Future.</div><div class="dm-loader"></div>';
+  sp.innerHTML = logo() + '<div class="dm-name">Deutsch Master</div><div class="dm-tag">تعلّم الألمانية. اصنع مستقبلك.</div><div class="dm-loader"></div>';
   document.body.appendChild(sp);
   function welcomed() { try { return localStorage.getItem("dm_welcomed") === "1"; } catch (e) { return true; } }
   setTimeout(function () {
@@ -48,11 +48,11 @@
     var w = document.createElement("div");
     w.id = "dmWelcome";
     w.innerHTML = '<div class="dm-card">' + logo() +
-      '<div class="dm-hello">Willkommen! 🇩🇪</div>' +
+      '<div class="dm-hello">مرحبًا! 🇩🇪</div>' +
       '<div class="dm-name" style="font-size:24px">Deutsch Master</div>' +
-      '<div class="dm-tag">Your German journey starts here.</div>' +
+      '<div class="dm-tag">رحلتك الألمانية تبدأ هنا.</div>' +
       '<div class="dm-feats"><span>📚 800+ كلمة</span><span>📝 اختبارات</span><span>🔥 Streak</span></div>' +
-      '<button class="dm-start" id="dmStartBtn">Start Learning →</button></div>';
+      '<button class="dm-start" id="dmStartBtn">ابدأ التعلم →</button></div>';
     document.body.appendChild(w);
     document.getElementById("dmStartBtn").addEventListener("click", function () { dismissWelcome(w); });
     /* Search-recovery: the welcome overlay (z-index 99999) otherwise covers

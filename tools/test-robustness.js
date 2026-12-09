@@ -134,7 +134,11 @@ for (const f of ["client/index.html", "client/academy.html"]) {
   const sw = RD("client/sw.js");
   // *.example.js templates are docs, not app scripts: never loaded by HTML
   // (R25 proves it) and must NOT be precached (they hold placeholder keys).
-  const jsFiles = fs.readdirSync(path.join(root, "client")).filter(f => /\.js$/.test(f) && f !== "sw.js" && !/\.example\.js$/.test(f));
+  // flash-book-vocab.js is the preserved K1..K10 candidate dataset, not an
+  // active app script: no page loads it and the SW must not precache it.
+  // test-flashdeck-source.js proves the active 1,589-row deck instead.
+  const inactive = new Set(["flash-book-vocab.js"]);
+  const jsFiles = fs.readdirSync(path.join(root, "client")).filter(f => /\.js$/.test(f) && f !== "sw.js" && !/\.example\.js$/.test(f) && !inactive.has(f));
   const missing = jsFiles.filter(f => sw.indexOf('"./' + f + '"') < 0);
   check("R28 sw precaches all app scripts (" + jsFiles.length + ")", missing.length === 0, missing.join(","));
   check("R29 sw cache version current", /german-academy-v(3[3-9]|[4-9][0-9])/.test(sw));

@@ -639,7 +639,10 @@ function parseSearch(q) {
     var neg = tok[0] === "-" ? tok.slice(1) : tok;
     var m = neg.match(/^([a-z]+):(.*)$/);
     if (!m) return { kind: "text", v: norm(neg), neg: tok[0] === "-" };
-    return { kind: m[1].toLowerCase(), v: norm(m[2]), neg: tok[0] === "-" };
+    /* Keep the raw value as well: deck IDs are opaque base36 strings and the
+       German search normalizer folds ae/oe/ue, which can corrupt an ID that
+       happens to contain those letters (e.g. d…biue…). */
+    return { kind: m[1].toLowerCase(), v: norm(m[2]), raw: m[2], neg: tok[0] === "-" };
   });
 }
 function cardMatches(a, card, note, F, conds, nowMs) {
@@ -660,8 +663,9 @@ function cardMatches(a, card, note, F, conds, nowMs) {
        * deck path (prefix/substring, children included). IDs survive norm()
        * (lowercase alnum), so a freshly created card is findable by the
        * deck ID the creation result returned. */
-      var rawId = String(cd.v || "");
-      if (rawId && a.decks[rawId]) { hit = descendants(a, rawId).indexOf(card.deck) >= 0; }
+      var rawId = String(cd.raw != null ? cd.raw : cd.v || "");
+      var liveId = rawId && a.decks[rawId] ? rawId : (rawId && a.decks[rawId.toLowerCase()] ? rawId.toLowerCase() : "");
+      if (liveId) { hit = descendants(a, liveId).indexOf(card.deck) >= 0; }
       else hit = norm(deckPath(a, card.deck)).indexOf(cd.v) === 0 || norm(deckPath(a, card.deck)).indexOf(cd.v) >= 0;
     } else if (cd.kind === "tag") {
       hit = (note.tags || []).some(function (t) { return norm(t) === cd.v || norm(t).indexOf(cd.v) >= 0; });

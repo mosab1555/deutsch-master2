@@ -1,8 +1,8 @@
 /* Deutsch Master Academy - offline support (PWA) */
-var DM_CACHE = "german-academy-v63";
+var DM_CACHE = "german-academy-v71";
 var DM_FILES = [
   "./", "./index.html", "./academy.html", "./privacy.html", "./terms.html",
-  "./style.css", "./reference.css", "./home.css", "./premium.css", "./radical.css", "./lux.css", "./sovereign.css", "./obsidian.css", "./dm-ultimate.css", "./lux.js", "./sovereign.js", "./dm-ultimate.js", "./back-handler.js", "./script.js", "./explain.js", "./learn.js", "./play.js", "./sentex.js", "./sentx-a2.js", "./sentx-b1.js", "./sentx-b2.js", "./world.js", "./study.js",
+  "./style.css", "./reference.css", "./home.css", "./premium.css", "./radical.css", "./lux.css", "./sovereign.css", "./obsidian.css", "./dm-ultimate.css", "./lux.js", "./sovereign.js", "./dm-ultimate.js", "./back-handler.js", "./dm-chrome-i18n.js", "./script.js", "./explain.js", "./learn.js", "./play.js", "./sentex.js", "./sentx-a2.js", "./sentx-b1.js", "./sentx-b2.js", "./world.js", "./study.js",
   "./life.js", "./mygermany.js", "./dlife.js", "./simulator.js", "./glab.js", "./labsx.js", "./smart.js", "./assess.js", "./testcenter.js", "./adv.js", "./howto.js",
   "./dm-search.js",
   "./feats.js", "./sent-a1.js",
@@ -14,13 +14,13 @@ var DM_FILES = [
   "./curr-a2.js", "./curr-a1x.js", "./curr-a2b.js",
   "./curr-b1.js", "./curr-b1b.js",   "./curr-b2.js", "./curr-b2b.js", "./curr-b2c.js", "./curr-b2d.js", "./curr-b2e.js",
   "./curriculum.js",
-  "./content/dm-vocab-01.js", "./content/dm-vocab-02.js",
   "./content/dm-sent-01.js", "./content/dm-sent-02.js", "./content/dm-sent-03.js",
   "./content/dm-gram-01.js", "./content/dm-dlg-01.js",   "./content/dm-lib.js",
   "./content/dm-lazy.js",
   "./content/dm-ex-01.js", "./content/dm-ex-02.js", "./content/dm-ex-03.js", "./content/dm-ex-04.js",
   "./progress.js", "./career.js", "./home.js", "./page-state.js", "./ankidroid.js",
-  "./auth.js", "./cloud-sync.js", "./profile.js", "./dm-consent.js", "./academy-core.js", "./academy-auth.js", "./app-init.js", "./academy-portal.js",
+  "./apkg.js", "./anki-bridge.js", "./vendor/sql-wasm.js", "./vendor/sql-wasm.wasm", "./vendor/fflate.js",
+  "./auth-policy.js", "./auth.js", "./cloud-sync.js", "./profile.js", "./dm-consent.js", "./dm-account-link.js", "./academy-core.js", "./academy-auth.js", "./app-init.js", "./academy-portal.js",
   "./supabase-config.js",
   "./push.js",
   "./launch.css", "./launch.js",

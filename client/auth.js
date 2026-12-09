@@ -9,6 +9,7 @@ const AuthModule = (function () {
 
     let supabaseClient = null;
     let authStateCallback = null;
+    let authStateListeners = [];
     let currentSession = null;
     let currentUser = null;
     let deviceId = null;
@@ -62,6 +63,13 @@ const AuthModule = (function () {
                     console.error("[Auth] State callback error:", e);
                 }
             }
+            authStateListeners.slice().forEach((listener) => {
+                try {
+                    listener(event, session);
+                } catch (e) {
+                    console.error("[Auth] State listener error:", e);
+                }
+            });
         });
 
         return true;
@@ -88,9 +96,20 @@ const AuthModule = (function () {
         return !!currentUser;
     }
 
-    // Set auth state change callback
+    // Set the primary auth state callback (single-slot, kept for app-init).
     function onAuthStateChange(callback) {
         authStateCallback = callback;
+    }
+
+    // Additional observers must not overwrite the primary callback. The
+    // returned function removes the listener.
+    function addAuthStateListener(callback) {
+        if (typeof callback !== "function") return function () {};
+        if (authStateListeners.indexOf(callback) < 0) authStateListeners.push(callback);
+        return function () {
+            const i = authStateListeners.indexOf(callback);
+            if (i >= 0) authStateListeners.splice(i, 1);
+        };
     }
 
     // Initialize auth (check existing session)
@@ -144,6 +163,44 @@ const AuthModule = (function () {
             logAuthEvent("sign_in", "google", false, e.message, null);
             return { error: e.message };
         }
+    }
+
+    // Link a Google identity to the CURRENT authenticated user (migration
+    // pathway for existing email/phone/Facebook accounts). Supabase performs
+    // an explicit authenticated link, so the original auth.users.id (and all
+    // progress keyed by it) is preserved. Never auto-merges by email.
+    // Requires an existing session and a PKCE callback back to this app.
+    async function linkGoogleIdentity() {
+        if (!supabaseClient) return { error: "Supabase not initialized" };
+        if (!currentUser) return { error: "Sign in to the existing account first." };
+        try {
+            const redirectUrl = getRedirectUrl();
+            const { data, error } = await supabaseClient.auth.linkIdentity({
+                provider: "google",
+                options: {
+                    redirectTo: redirectUrl,
+                    queryParams: {
+                        access_type: "offline",
+                        prompt: "consent"
+                    }
+                }
+            });
+            return { data, error };
+        } catch (e) {
+            return { error: e.message };
+        }
+    }
+
+    // Observability only: list provider ids already attached to the live user.
+    function getLinkedProviders() {
+        try {
+            const ids = currentUser && Array.isArray(currentUser.identities) ? currentUser.identities : [];
+            return ids.map(function (i) { return i && i.provider ? String(i.provider) : null; }).filter(Boolean);
+        } catch (e) { return []; }
+    }
+
+    function hasGoogleIdentity() {
+        try { return getLinkedProviders().indexOf("google") >= 0; } catch (e) { return false; }
     }
 
     // Sign in with Facebook (official Supabase OAuth provider id: "facebook").
@@ -681,7 +738,11 @@ const AuthModule = (function () {
         getUser,
         isAuthenticated,
         onAuthStateChange,
+        addAuthStateListener,
         signInWithGoogle,
+        linkGoogleIdentity,
+        getLinkedProviders,
+        hasGoogleIdentity,
         signInWithFacebook,
         signInWithEmail,
         signUpWithEmail,

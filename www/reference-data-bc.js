@@ -32,7 +32,7 @@ var REF_B=[
  notes:["sie الصغيرة (هي/هم) ≠ Sie الكبيرة (حضرتك).","اللغات كأسماء تُكتب كبيرة: Deutsch."],
  mistakes:[{w:"ich habe ein buch.",r:"Ich habe ein Buch.",why:"بداية الجملة كبيرة + Buch اسم فيكبر."}],
  related:["b-nomen-genus","c-personal"],
- quiz:[{q:"أي كتابة صحيحة؟",opts:["ich habe ein buch.","Ich habe ein Buch.","Ich habe ein buch."],correct:1,why:"بداية كبيرة + الاسم كبير."},{q:"جنس Handschuh؟",opts:["مذكر (der)","مؤنث (die)","محايد (das)"],correct:0,why:"من آخر جزء: der Schuh."}]},
+ quiz:[{q:"أي كتابة صحيحة؟",opts:["Ich habe ein Buch.","Ich habe einen Buch.","Ich habe ein Buch"],correct:0,why:"بداية الجملة كبيرة + Buch اسم كبير + الجملة تنتهي بنقطة."},{q:"جنس Handschuh؟",opts:["مذكر (der)","مؤنث (die)","محايد (das)"],correct:0,why:"من آخر جزء: der Schuh."}]},
 {id:"b-artikel-bestimmt",level:"A1",de:"Bestimmte Artikel",ar:"أدوات التعريف",en:"Definite articles",
  what:"أداة التعريف للشيء المعروف: der (مذكر) — die (مؤنث) — das (محايد) — die (جمع). تتغير حسب الحالة الإعرابية.",
  rule:"Nominativ للفاعل، Akkusativ للمفعول المباشر، Dativ بعد حروف جر وأفعال معينة، Genitiv للملكية (B1).",

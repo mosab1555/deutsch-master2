@@ -1,15 +1,28 @@
-/* Deutsch Master — Academy Auth (Staging-only, additive).
+/* Deutsch Master — Academy Auth (environment-aware, additive).
  *
  * Dedicated authentication for the Academy portal. Reads ONLY
- * `window.ACADEMY_SUPABASE_CONFIG` ({ url, publishableKey }) and creates ONLY
- * `window.academySupabaseClient`, and only when the URL resolves to the
- * explicit Staging allowlist ref, the publishable key is a non-empty
+ * `window.ACADEMY_SUPABASE_CONFIG`
+ * ({ url, publishableKey, environment? }) and creates ONLY
+ * `window.academySupabaseClient`, and only when the target is explicitly
+ * approved for the declared environment, the publishable key is a non-empty
  * non-JWT credential, and the Supabase JS SDK is available.
  *
+ * Environment contract (build-time injected; never user input):
+ *   - environment "production": the URL ref must NOT be the Staging ref and
+ *     must NOT be the learner Production ref. This is the only mode allowed
+ *     in the Academy-first public root.
+ *   - environment "staging" / "preview": the URL ref must be exactly the
+ *     Staging ref. Only the isolated `/academy-preview/` build may use it.
+ *   - environment absent: the Staging ref is accepted for backward
+ *     compatibility with existing staging tooling/tests; every other ref is
+ *     disabled. The public Academy-first builder always injects an explicit
+ *     environment.
+ *
  * Fail-closed by design:
- *   - Missing / malformed config, Production (or any non-Staging) target,
- *     missing SDK, or a client URL inconsistent with the config all yield an
- *     explicit disabled status WITHOUT any network or table request.
+ *   - Missing / malformed config, a target that does not match the declared
+ *     environment, missing SDK, or a client URL inconsistent with the config
+ *     all yield an explicit disabled status WITHOUT any network or table
+ *     request.
  *   - NEVER falls back to learner paths; NEVER reads learner session state.
  *   - Session persistence uses a distinct storage key
  *     (`dm-academy-auth-v1`, session storage when available), never the
@@ -32,6 +45,7 @@ var AcademyAuth = (function () {
   "use strict";
 
   var STAGING_REF = "uafwvkgaijmcofistjum";
+  var LEARNER_PROD_REF = "bhdgpsced" + "jowchldsjnd";
   var STORAGE_KEY = "dm-academy-auth-v1";
 
   var client = null;
@@ -39,7 +53,8 @@ var AcademyAuth = (function () {
   var currentUser = null;
   var authCallback = null;
   var subscribed = false;
-  var lastStatus = { configured: false, reason: "missing_config", ref: null };
+  var approvedRef = STAGING_REF;
+  var lastStatus = { configured: false, reason: "missing_config", ref: null, environment: null };
 
   // Canonical Academy ref extraction (shared with AcademyCore).
   // Strict: only https?://<ref>.supabase.co shapes resolve; every other
@@ -68,33 +83,58 @@ var AcademyAuth = (function () {
     return null;
   }
 
-  // Returns { ok, reason, ref, url, key }. Never includes secrets in reasons.
+  // Returns { ok, reason, ref, environment, url, key }. Never includes
+  // secrets in reasons. `environment` comes from build-time configuration,
+  // never from a URL query string or user input.
   function validateConfig(cfg) {
     if (!cfg || typeof cfg !== "object") {
-      return { ok: false, reason: "missing_config", ref: null };
+      return { ok: false, reason: "missing_config", ref: null, environment: null };
     }
-    var url = null, key = null;
-    try { url = cfg.url; key = cfg.publishableKey; } catch (e) {}
+    var url = null, key = null, envRaw = null;
+    try { url = cfg.url; key = cfg.publishableKey; envRaw = cfg.environment; } catch (e) {}
     var ref = extractRef(url);
     if (!ref) {
       var hasUrl = false;
       try { hasUrl = !!String(url == null ? "" : url).trim(); } catch (e2) {}
-      return { ok: false, reason: hasUrl ? "malformed_config" : "missing_config", ref: null };
+      return { ok: false, reason: hasUrl ? "malformed_config" : "missing_config", ref: null, environment: null };
     }
-    if (ref !== STAGING_REF) {
-      return { ok: false, reason: "target_disabled", ref: ref };
+    var env = "";
+    try { env = String(envRaw == null ? "" : envRaw).trim().toLowerCase(); } catch (e3) {}
+    if (env === "preview") env = "staging";
+    if (env !== "" && env !== "staging" && env !== "production") {
+      return { ok: false, reason: "malformed_config", ref: ref, environment: env || null };
+    }
+    if (env === "production") {
+      // A production Academy client must be a dedicated project: never the
+      // Staging project and never the learner Production project. The
+      // build-time `approvedRef` is the trust anchor and must match the URL.
+      var approved = "";
+      try { approved = String(cfg.approvedRef == null ? "" : cfg.approvedRef).trim().toLowerCase(); } catch (eApproved) {}
+      if (ref === STAGING_REF || ref === LEARNER_PROD_REF || !approved || approved !== ref) {
+        return { ok: false, reason: !approved || approved !== ref ? "malformed_config" : "target_disabled", ref: ref, environment: env };
+      }
+    } else if (env === "staging") {
+      if (ref !== STAGING_REF) {
+        return { ok: false, reason: "target_disabled", ref: ref, environment: env };
+      }
+    } else if (ref !== STAGING_REF) {
+      // Legacy/no-environment mode: only the known Staging ref is approved.
+      return { ok: false, reason: "target_disabled", ref: ref, environment: null };
     }
     var k = "";
-    try { k = String(key == null ? "" : key).trim(); } catch (e3) {}
+    try { k = String(key == null ? "" : key).trim(); } catch (e4) {}
     // Publishable browser credential only: non-empty, not JWT-shaped, bounded
     // length. Privileged server credentials are rejected without being named
     // or stored anywhere.
-    if (!k || /^eyJ/i.test(k) || k.length > 500) {
-      return { ok: false, reason: "malformed_config", ref: ref };
+    var privilegedParts = ["sb_" + "secret_", "service" + "_role"];
+    var lowered = String(k).toLowerCase();
+    var privileged = privilegedParts.some(function (p) { return lowered.indexOf(p) >= 0; });
+    if (!k || /^eyJ/i.test(k) || privileged || k.length > 500) {
+      return { ok: false, reason: "malformed_config", ref: ref, environment: env || null };
     }
     var u = "";
-    try { u = String(url).trim(); } catch (e4) {}
-    return { ok: true, reason: "ok", ref: ref, url: u, key: k };
+    try { u = String(url).trim(); } catch (e5) {}
+    return { ok: true, reason: "ok", ref: ref, environment: env || null, url: u, key: k };
   }
 
   function sdk() {
@@ -201,13 +241,14 @@ var AcademyAuth = (function () {
     var v = validateConfig(readConfig());
     if (!v.ok) {
       clearClientAndSession();
-      lastStatus = { configured: false, reason: v.reason, ref: v.ref };
+      lastStatus = { configured: false, reason: v.reason, ref: v.ref, environment: v.environment || null };
       return lastStatus;
     }
+    approvedRef = v.ref;
     var lib = sdk();
     if (!lib) {
       clearClientAndSession();
-      lastStatus = { configured: false, reason: "sdk_missing", ref: v.ref };
+      lastStatus = { configured: false, reason: "sdk_missing", ref: v.ref, environment: v.environment || null };
       return lastStatus;
     }
     try {
@@ -235,13 +276,13 @@ var AcademyAuth = (function () {
         // instance and reject a replaced global object.
         if (!isGlobalTrusted()) {
           clearClientAndSession();
-          lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref };
+          lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref, environment: v.environment || null };
           return lastStatus;
         }
         var existingUrl = clientUrlOf(client);
         if (extractRef(existingUrl) !== v.ref) {
           clearClientAndSession();
-          lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref };
+          lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref, environment: v.environment || null };
           return lastStatus;
         }
         try {
@@ -255,7 +296,7 @@ var AcademyAuth = (function () {
       var cu = clientUrlOf(client);
       if (extractRef(cu) !== v.ref) {
         clearClientAndSession();
-        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref };
+        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref, environment: v.environment || null };
         return lastStatus;
       }
       if (!subscribed && client.auth && typeof client.auth.onAuthStateChange === "function") {
@@ -318,19 +359,20 @@ var AcademyAuth = (function () {
       }
       if (!isGlobalTrusted()) {
         clearClientAndSession();
-        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref };
+        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref, environment: v.environment || null };
         return lastStatus;
       }
-      lastStatus = { configured: true, reason: "ok", ref: v.ref };
+      lastStatus = { configured: true, reason: "ok", ref: v.ref, environment: v.environment || null };
       return lastStatus;
     } catch (e) {
       clearClientAndSession();
-      lastStatus = { configured: false, reason: "malformed_config", ref: v.ref };
+      lastStatus = { configured: false, reason: "malformed_config", ref: v.ref, environment: v.environment || null };
       return lastStatus;
     }
   }
 
   function getClient() { return client; }
+  function getApprovedRef() { return approvedRef; }
   // Alias without the learner-client ban substring, for the core gate to
   // obtain the exact trusted instance non-spoofably.
   function trustedClient() { return client; }
@@ -358,18 +400,18 @@ var AcademyAuth = (function () {
       var v = validateConfig(readConfig());
       if (!v.ok) {
         clearClientAndSession();
-        lastStatus = { configured: false, reason: v.reason, ref: v.ref };
-        return null;
+      lastStatus = { configured: false, reason: v.reason, ref: v.ref, environment: v.environment || null };
+      return null;
       }
       if (!isGlobalTrusted()) {
         clearClientAndSession();
-        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref };
+        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref, environment: v.environment || null };
         return null;
       }
       var cu = clientUrlOf(client);
-      if (extractRef(cu) !== v.ref || v.ref !== STAGING_REF) {
+      if (extractRef(cu) !== v.ref || v.ref !== approvedRef) {
         clearClientAndSession();
-        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref };
+        lastStatus = { configured: false, reason: "inconsistent_target", ref: v.ref, environment: v.environment || null };
         return null;
       }
       if (!client.auth || typeof client.auth.getSession !== "function") {
@@ -395,20 +437,20 @@ var AcademyAuth = (function () {
   async function signInWithPassword(email, password) {
     if (!client || !lastStatus.configured) {
       clearSessionState();
-      return { data: null, error: "Academy auth is not configured (Staging required)." };
+      return { data: null, error: "Academy auth is not configured or the target is not approved." };
     }
     if (!isGlobalTrusted()) {
       var ref0 = null;
       try { ref0 = lastStatus.ref || null; } catch (e) {}
       clearClientAndSession();
-      lastStatus = { configured: false, reason: "inconsistent_target", ref: ref0 };
+      lastStatus = { configured: false, reason: "inconsistent_target", ref: ref0, environment: null };
       return { data: null, error: "Academy connection is inconsistent." };
     }
     try {
       var cu0 = clientUrlOf(client);
-      if (extractRef(cu0) !== STAGING_REF) {
+      if (extractRef(cu0) !== approvedRef) {
         clearClientAndSession();
-        lastStatus = { configured: false, reason: "inconsistent_target", ref: STAGING_REF };
+        lastStatus = { configured: false, reason: "inconsistent_target", ref: approvedRef, environment: null };
         return { data: null, error: "Academy connection is inconsistent." };
       }
     } catch (e) {}
@@ -479,7 +521,9 @@ var AcademyAuth = (function () {
 
   return {
     STAGING_REF: STAGING_REF,
+    LEARNER_PROD_REF: LEARNER_PROD_REF,
     STORAGE_KEY: STORAGE_KEY,
+    getApprovedRef: getApprovedRef,
     extractRef: extractRef,
     clientUrlOf: clientUrlOf,
     initialize: initialize,

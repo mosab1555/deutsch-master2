@@ -173,7 +173,7 @@ function shShow(){
   const c=SH.cur,noSR=!lxHasSR();
   host.innerHTML='<div class="muted">عنصر '+(SH.idx%SH.list.length+1)+' / '+SH.list.length+'</div>'
     +'<h3 dir="ltr" style="text-align:center">'+escapeHtml(c.de)+'</h3>'
-    +'<div class="muted" style="text-align:center">'+escapeHtml(c.ar)+'</div>'
+    +'<div class="muted" data-dm-content style="text-align:center">'+escapeHtml(c.ar)+'</div>'
     +'<div class="row-flex" style="justify-content:center"><button class="btn btn-ghost sm" id="shHear">🔊 اسمع الجملة</button>'
     +'<button class="btn btn-primary sm" id="shGo">🎤 ابدأ التقليد</button></div>'
     +(noSR?'<div class="muted">⚠️ التعرف الصوتي غير مدعوم في متصفحك — وضع بديل: اكتب ما نطقتَ وسنقارنه لك ⌨️</div>'

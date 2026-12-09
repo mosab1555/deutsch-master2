@@ -59,7 +59,53 @@ var AcademyCore = (function () {
    * WITHOUT any `.from(...)` table request.
    */
   var ACADEMY_STAGING_REF = "uafwvkgaijmcofistjum";
+  var LEARNER_PROD_REF = "bhdgpsced" + "jowchldsjnd";
+  // Backward-compatible static allowlist (legacy/no-environment builds).
+  // The live allowed set is environment-exclusive:
+  //   production => approvedRef only (must match url; never Staging/learner)
+  //   staging/preview/absent => the explicit Staging ref only
+  // An unknown environment allows nothing.
   var ACADEMY_ALLOWED_REFS = [ACADEMY_STAGING_REF];
+
+  function academyConfig() {
+    try {
+      if (typeof window !== "undefined" && window && window.ACADEMY_SUPABASE_CONFIG) {
+        return window.ACADEMY_SUPABASE_CONFIG;
+      }
+    } catch (e) {}
+    try {
+      if (typeof globalThis !== "undefined" && globalThis && globalThis.ACADEMY_SUPABASE_CONFIG) {
+        return globalThis.ACADEMY_SUPABASE_CONFIG;
+      }
+    } catch (e2) {}
+    return null;
+  }
+  function liveAllowedRefs() {
+    try {
+      var cfg = academyConfig();
+      var env = "";
+      try { env = String((cfg && cfg.environment) || "").trim().toLowerCase(); } catch (e0) {}
+      if (env === "production") {
+        // A production Academy build must never connect to Staging, even if
+        // its runtime config is tampered with. Only the build-approved ref
+        // that matches the injected URL is allowed.
+        var urlRef = extractProjectRef(cfg && cfg.url);
+        var approved = "";
+        try { approved = String((cfg && cfg.approvedRef) || "").trim().toLowerCase(); } catch (e1) {}
+        if (urlRef && approved && urlRef === approved && approved !== ACADEMY_STAGING_REF &&
+            approved !== LEARNER_PROD_REF) {
+          return [approved];
+        }
+        return [];
+      }
+      if (env === "staging" || env === "preview" || env === "") {
+        return [ACADEMY_STAGING_REF];
+      }
+      return [];
+    } catch (e2) {
+      return [];
+    }
+  }
 
   function extractProjectRef(url) {
     // Canonical Academy ref extraction, shared with AcademyAuth at runtime
@@ -90,8 +136,8 @@ var AcademyCore = (function () {
       try { hasUrl = !!String(configUrl == null ? "" : configUrl).trim(); } catch (e) {}
       return { ref: ref, allowed: false, reason: hasUrl ? "unrecognized_target" : "missing_config" };
     }
-    if (ACADEMY_ALLOWED_REFS.indexOf(ref) >= 0) {
-      return { ref: ref, allowed: true, reason: "staging_allowed" };
+    if (liveAllowedRefs().indexOf(ref) >= 0) {
+      return { ref: ref, allowed: true, reason: ref === ACADEMY_STAGING_REF ? "staging_allowed" : "production_allowed" };
     }
     return { ref: ref, allowed: false, reason: "target_disabled" };
   }
@@ -183,10 +229,11 @@ var AcademyCore = (function () {
     if (cliRef !== cfgRef) {
       return { ref: cfgRef, configRef: cfgRef, clientRef: cliRef, allowed: false, reason: "inconsistent_target", client: null };
     }
-    if (ACADEMY_ALLOWED_REFS.indexOf(cfgRef) < 0) {
+    if (liveAllowedRefs().indexOf(cfgRef) < 0) {
       return { ref: cfgRef, configRef: cfgRef, clientRef: cliRef, allowed: false, reason: "target_disabled", client: null };
     }
-    return { ref: cfgRef, configRef: cfgRef, clientRef: cliRef, allowed: true, reason: "staging_allowed", client: client };
+    return { ref: cfgRef, configRef: cfgRef, clientRef: cliRef, allowed: true,
+      reason: cfgRef === ACADEMY_STAGING_REF ? "staging_allowed" : "production_allowed", client: client };
   }
 
   function getAcademyAuth() {
@@ -249,7 +296,7 @@ var AcademyCore = (function () {
   }
 
   function academyTargetDisabledMessage() {
-    return "Academy portal is disabled on this deployment. Academy tables are never queried via the learner Production client; a separate Staging Academy connection is required.";
+    return "Academy portal is disabled on this deployment. Academy tables are never queried via the learner Production client; a separate, explicitly approved Academy connection is required.";
   }
 
   function requireAcademyTarget(overrideConfigUrl, overrideClient) {
@@ -384,6 +431,62 @@ var AcademyCore = (function () {
     return false;
   }
 
+  /* ---------- Portal page visibility (pure, verified-role derived) ----------
+   * The portal is an administration surface. Students get NO portal page;
+   * unknown/unverified roles also get none (fail closed). Teachers keep only
+   * the pages their existing authorization supports: overview, assigned
+   * classes, enrollment, and the teacher dashboard. Settings and member
+   * management remain manager-only. This table is UI gating only: RLS stays
+   * the server-side enforcement point.
+   */
+  var PORTAL_PAGES = ["academy-overview", "academy-settings", "academy-teachers",
+    "academy-classes", "academy-enroll", "teacher"];
+  var PORTAL_TEACHER_PAGES = ["academy-overview", "academy-classes", "academy-enroll", "teacher"];
+
+  function isAcademyPortalPage(page) {
+    return PORTAL_PAGES.indexOf(page) >= 0;
+  }
+  function portalPagesForRole(role) {
+    var r = normRole(role);
+    if (!r) return [];
+    if (r === "platform_owner" || isManagerRole(r)) return PORTAL_PAGES.slice();
+    if (r === "teacher") return PORTAL_TEACHER_PAGES.slice();
+    return [];
+  }
+  function canAccessPortalPage(role, page) {
+    return portalPagesForRole(role).indexOf(page) >= 0;
+  }
+  function portalNavVisibility(role) {
+    var pages = portalPagesForRole(role);
+    var buttons = {};
+    for (var i = 0; i < PORTAL_PAGES.length; i++) {
+      buttons[PORTAL_PAGES[i]] = pages.indexOf(PORTAL_PAGES[i]) >= 0;
+    }
+    return { group: pages.length > 0, pages: buttons };
+  }
+  // A membership only counts when it belongs to the selected academy, is
+  // active, and carries a recognized role. No client/localStorage/URL input.
+  function verifiedMembershipFor(memberships, academyId) {
+    if (!academyId || !Array.isArray(memberships)) return null;
+    for (var i = 0; i < memberships.length; i++) {
+      var m = memberships[i];
+      if (!m || m.academy_id !== academyId || m.status !== "active") continue;
+      var role = normRole(m.role);
+      if (role) return { academy_id: academyId, role: role };
+    }
+    return null;
+  }
+  function portalAccessFromMemberships(memberships, academyId) {
+    var found = verifiedMembershipFor(memberships, academyId);
+    var role = found ? found.role : null;
+    return {
+      verified: !!found,
+      academyId: academyId || null,
+      role: role,
+      pages: portalPagesForRole(role)
+    };
+  }
+
   /* ---------- Progress aggregation (real data only, explicit empties) ----------
    * Accepts a user_progress.state object (or null) shaped by DMProgress /
    * cloud-sync (events[], totalAnswered/totalCorrect, mistakes{}, srs{}).
@@ -476,10 +579,10 @@ var AcademyCore = (function () {
   }
   function authed() { return academySessionUser(); }
   function academySigninRequiredMessage() {
-    return "Academy sign-in required: sign in with an operator-provisioned Academy account on the Staging connection.";
+    return "Academy sign-in required: sign in with an operator-provisioned Academy account.";
   }
   function academyInconsistentMessage() {
-    return "Academy connection is inconsistent: the Academy client target does not match the configured Staging target. Academy tables are not queried.";
+    return "Academy connection is inconsistent: the Academy client target does not match the configured Academy target. Academy tables are not queried.";
   }
   // Maps a failed deployment-target status to its public denial code.
   function gateDenial(t) {
@@ -743,7 +846,7 @@ var AcademyCore = (function () {
     if (!isUuid(academyId)) return { data: [], error: "Invalid academy id", code: "VALIDATION" };
     var pg = pageRange(opts.page, opts.size);
     try {
-      var q = client.from("academy_members").select("academy_id,user_id,role,status,created_at", { count: "exact" })
+      var q = client.from("academy_members").select("academy_id,user_id,role,status,student_no,created_at", { count: "exact" })
         .eq("academy_id", academyId).order("created_at", { ascending: false }).range(pg.from, pg.to);
       if (opts.role) q = q.eq("role", opts.role);
       if (opts.status) q = q.eq("status", opts.status);
@@ -1069,6 +1172,115 @@ var AcademyCore = (function () {
     } catch (e) { return { data: [], error: errOf(e).error, code: "DENIED" }; }
   }
 
+  // Edge-function calls stay on the trusted Academy client/session. The
+  // browser never sends a learner UUID for claim: the Production bridge
+  // derives it from the learner JWT.
+  async function invokeAcademyFn(name, payload) {
+    var _pn = await academyPreflight();
+    if (!_pn.ok) { var _en = preflightDenial(_pn, null); _en.data = null; return _en; }
+    var client = _pn.client;
+    if (!client || !client.functions || typeof client.functions.invoke !== "function") {
+      return { data: null, error: "Academy functions are not available.", code: "BRIDGE_DISABLED" };
+    }
+    try {
+      var r = await client.functions.invoke(name, { body: payload || {} });
+      if (!r.error) return { data: r.data || null, error: null, code: null, status: 200 };
+      var body = null, status = 0;
+      try {
+        var ctx = r.error.context;
+        if (ctx && typeof ctx.json === "function") { body = await ctx.json(); status = ctx.status || 0; }
+      } catch (eBody) {}
+      var code = body && typeof body.code === "string" ? body.code : "DENIED";
+      return {
+        data: body,
+        error: (body && (body.error || body.code)) || "Academy function failed.",
+        code: code,
+        status: status
+      };
+    } catch (e) {
+      return { data: null, error: errOf(e).error, code: "DENIED" };
+    }
+  }
+
+  async function getLinkStatus(academyId, studentUserId) {
+    if (!isUuid(academyId) || !isUuid(studentUserId)) {
+      return { data: null, error: "Invalid ids", code: "VALIDATION" };
+    }
+    return invokeAcademyFn("academy-link-codes", { action: "status", academyId: academyId, studentUserId: studentUserId });
+  }
+  async function createLinkCode(academyId, studentUserId) {
+    if (!isUuid(academyId) || !isUuid(studentUserId)) {
+      return { data: null, error: "Invalid ids", code: "VALIDATION" };
+    }
+    return invokeAcademyFn("academy-link-codes", { action: "create", academyId: academyId, studentUserId: studentUserId });
+  }
+  async function revokeLink(academyId, studentUserId) {
+    if (!isUuid(academyId) || !isUuid(studentUserId)) {
+      return { data: null, error: "Invalid ids", code: "VALIDATION" };
+    }
+    return invokeAcademyFn("academy-link-codes", { action: "revoke", academyId: academyId, studentUserId: studentUserId });
+  }
+
+  async function getBridgedProgress(academyId, classId, studentUserId) {
+    var _pb = await academyPreflight();
+    if (!_pb.ok) { var _eb = preflightDenial(_pb, null); _eb.data = null; return _eb; }
+    if (!isUuid(academyId) || !isUuid(classId) || !isUuid(studentUserId)) {
+      return { data: null, error: "Invalid ids", code: "VALIDATION" };
+    }
+    var client = _pb.client;
+    if (!client || !client.functions || typeof client.functions.invoke !== "function") {
+      return { data: null, linked: false, summary: aggregateProgress(null), error: "Progress bridge is not available.", code: "BRIDGE_DISABLED" };
+    }
+    try {
+      var r = await client.functions.invoke("academy-progress", {
+        body: { academyId: academyId, classId: classId, studentUserId: studentUserId }
+      });
+      if (r.error) {
+        var body = null;
+        try {
+          var ctx = r.error.context;
+          if (ctx && typeof ctx.json === "function") body = await ctx.json();
+        } catch (eBody) {}
+        if (body && (body.code === "BRIDGE_DISABLED" || body.code === "LINK_REQUIRED")) {
+          return { data: body, linked: false, summary: aggregateProgress(null), error: null, code: body.code };
+        }
+        return { data: body, linked: false, summary: aggregateProgress(null), error: (body && body.error) || "Not authorized.", code: (body && body.code) || "DENIED" };
+      }
+      var d = r.data || {};
+      if (d.linked === false) {
+        return { data: d, linked: false, summary: aggregateProgress(null), error: null, code: d.code || "LINK_REQUIRED" };
+      }
+      if (d.code === "BRIDGE_DISABLED") {
+        return { data: d, linked: true, summary: aggregateProgress(null), error: null, code: "BRIDGE_DISABLED" };
+      }
+      var summary = d.summary ? cleanSummaryShape(d.summary) : aggregateProgress(null);
+      return { data: d, linked: true, summary: summary, error: null, code: null };
+    } catch (e) {
+      return { data: null, linked: false, summary: aggregateProgress(null), error: errOf(e).error, code: "DENIED" };
+    }
+  }
+
+  // Bridge summaries are numeric/boolean only; reject malformed shapes rather
+  // than rendering unexpected content.
+  function cleanSummaryShape(raw) {
+    if (!raw || typeof raw !== "object") return aggregateProgress(null);
+    var keys = ["totalAnswered", "totalCorrect", "accuracy", "events", "mistakesOpen", "dueReview"];
+    var out = {};
+    for (var i = 0; i < keys.length; i++) {
+      var v = raw[keys[i]];
+      if (typeof v !== "number" || !isFinite(v) || v < 0) return aggregateProgress(null);
+      out[keys[i]] = v;
+    }
+    out.lastActivity = typeof raw.lastActivity === "string" ? raw.lastActivity.slice(0, 64) : null;
+    var w = raw.weekly;
+    if (w && typeof w === "object" && typeof w.hasData === "boolean" &&
+        typeof w.curAns === "number" && typeof w.curPct === "number" && typeof w.prevAns === "number") {
+      out.weekly = { hasData: w.hasData, curAns: w.curAns, curPct: w.curPct, prevAns: w.prevAns };
+    } else out.weekly = null;
+    out.hasData = !!raw.hasData;
+    return out;
+  }
+
   async function logAudit(academyId, action, entityType, entityId, metadata) {
     var _p19 = await academyPreflight();
     if (!_p19.ok) { var _e19 = preflightDenial(_p19, null); _e19.data = null; return _e19; }
@@ -1106,6 +1318,10 @@ var AcademyCore = (function () {
     canGrantRole: canGrantRole, canManageClass: canManageClass, canViewClass: canViewClass,
     canViewStudent: canViewStudent, canEnroll: canEnroll,
     denySelfPrivilegedGrant: denySelfPrivilegedGrant,
+    PORTAL_PAGES: PORTAL_PAGES, PORTAL_TEACHER_PAGES: PORTAL_TEACHER_PAGES,
+    isAcademyPortalPage: isAcademyPortalPage, portalPagesForRole: portalPagesForRole,
+    canAccessPortalPage: canAccessPortalPage, portalNavVisibility: portalNavVisibility,
+    verifiedMembershipFor: verifiedMembershipFor, portalAccessFromMemberships: portalAccessFromMemberships,
     aggregateProgress: aggregateProgress,
     checkSetup: checkSetup, pageRange: pageRange,
     listAcademies: listAcademies, myMemberships: myMemberships,
@@ -1117,6 +1333,8 @@ var AcademyCore = (function () {
     unassignTeacher: unassignTeacher, myTeachingClasses: myTeachingClasses,
     listEnrollments: listEnrollments, enrollStudent: enrollStudent,
     removeEnrollment: removeEnrollment, getStudentProgress: getStudentProgress,
+    getBridgedProgress: getBridgedProgress, invokeAcademyFn: invokeAcademyFn,
+    getLinkStatus: getLinkStatus, createLinkCode: createLinkCode, revokeLink: revokeLink,
     getProfiles: getProfiles, logAudit: logAudit
   };
 })();

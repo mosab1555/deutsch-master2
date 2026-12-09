@@ -80,6 +80,18 @@ Object.assign(I18N.ar,{as_c_varied:"متنوع"});
 Object.assign(I18N.en,{as_c_varied:"Mixed"});
 Object.assign(I18N.de,{as_c_varied:"Gemischt"});
 }catch(__as_i18n_e7){}
+/* ---------- interface language keys, batch 8 (honest shortage/stage states) ---------- */
+try{
+Object.assign(I18N.ar,{as_c_short_avail:"لا يوجد محتوى كافٍ لهذا الاختبار حاليًا — المتاح: {n} من {min}.",as_c_short_honest:"هذه نتيجة صادقة وليست درجة مخترعة. جرّب اختبارًا آخر أو أكمل الدروس أولًا.",as_q_stage_block_t:"تعذر بدء المرحلة التالية",as_q_stage_block_short:"لا يوجد محتوى كافٍ لبدء المرحلة التالية — المتاح: {n}، والحد الأدنى: {min}.",as_q_stage_block_locked:"المرحلة التالية غير متاحة بعد — أكمل المتطلبات أولًا.",as_q_stage_block_honest:"لن نعرض نتيجة مضللة. يمكنك عرض نتيجة المراحل المكتملة أو حفظ التقدم والعودة لاحقًا.",as_q_stage_block_result:"عرض النتيجة حتى الآن",as_q_stage_block_save:"حفظ والعودة",as_q_stage_blocked_note:"ملاحظة: توقف الاختبار لأن المرحلة التالية لم تبدأ — "});
+Object.assign(I18N.en,{as_c_short_avail:"Not enough content for this quiz yet — available: {n} of {min}.",as_c_short_honest:"This is an honest result, not a made-up score. Try another quiz or finish lessons first.",as_q_stage_block_t:"The next stage could not start",as_q_stage_block_short:"Not enough content to start the next stage — available: {n}, minimum: {min}.",as_q_stage_block_locked:"The next stage is not available yet — complete the requirements first.",as_q_stage_block_honest:"We will not show a misleading result. You can view the completed stages or save your progress and return later.",as_q_stage_block_result:"View results so far",as_q_stage_block_save:"Save and return",as_q_stage_blocked_note:"Note: the test stopped because the next stage could not start — "});
+Object.assign(I18N.de,{as_c_short_avail:"Noch nicht genug Inhalt für diesen Test — verfügbar: {n} von {min}.",as_c_short_honest:"Das ist ein ehrliches Ergebnis, keine erfundene Note. Versuche einen anderen Test oder beende zuerst Lektionen.",as_q_stage_block_t:"Die nächste Phase konnte nicht starten",as_q_stage_block_short:"Nicht genug Inhalt für die nächste Phase — verfügbar: {n}, mindestens: {min}.",as_q_stage_block_locked:"Die nächste Phase ist noch nicht verfügbar — erfülle zuerst die Voraussetzungen.",as_q_stage_block_honest:"Wir zeigen kein irreführendes Ergebnis. Du kannst das Ergebnis der abgeschlossenen Phasen ansehen oder deinen Fortschritt speichern und später zurückkehren.",as_q_stage_block_result:"Bisheriges Ergebnis ansehen",as_q_stage_block_save:"Speichern und zurück",as_q_stage_blocked_note:"Hinweis: Der Test wurde beendet, weil die nächste Phase nicht starten konnte — "});
+}catch(__as_i18n_e8){}
+/* ---------- interface language keys, batch 9 (result transparency) ---------- */
+try{
+Object.assign(I18N.ar,{as_r_answered_of:"أجبت على {a} من {t} — تم تخطي {s}.",as_q_speak_translate:"🎤 قل هذه الجملة بالألمانية: "});
+Object.assign(I18N.en,{as_r_answered_of:"Answered {a} of {t} — skipped {s}.",as_q_speak_translate:"🎤 Say this sentence in German: "});
+Object.assign(I18N.de,{as_r_answered_of:"Beantwortet: {a} von {t} — übersprungen: {s}.",as_q_speak_translate:"🎤 Sage diesen Satz auf Deutsch: "});
+}catch(__as_i18n_e9){}
 /* Display-entry selectors (same i18n system; data untouched). */
 function askSkillEntry(m){try{var L=askLang();if(L==="en"&&(m.en||""))return m.en;if(L==="de"&&(m.de||m.en||""))return m.de||m.en;return (m&&(m.ar||""))||"";}catch(e){try{return (m&&(m.ar||""))||"";}catch(e2){return "";}}}
 function askModeEntry(m){try{var L=askLang();if(L!=="ar"&&(m.en||""))return m.en;return (m&&(m.ar||""))||"";}catch(e){try{return (m&&(m.ar||""))||"";}catch(e2){return "";}}}
@@ -87,6 +99,20 @@ function askDiffEntry(m){try{var L=askLang();if(L==="en"&&(m.en||""))return m.en
 /* Interface language for this module (reads the same S.uiLang). */
 function askLang(){try{if(typeof uilang==="function")return uilang();var L=(typeof S!=="undefined"&&S&&S.uiLang)||"ar";return L==="en"?"en":(L==="de"?"de":"ar");}catch(e){return "ar";}}
 function askT(k,fb){try{if(typeof window!=="undefined"&&typeof window.t==="function"){var v=window.t(k);if(v!==null&&v!==undefined&&v!==""&&v!==k)return v;}}catch(e){}return (fb===undefined||fb===null)?k:fb;}
+/* Exam section labels (A1 spec + result breakdown). askSec() was referenced
+   by the A1 spec since the runtime-language commit but never defined, which
+   made exam-a1 throw before a session could start. The as_sk_* keys are the
+   same localized skill labels used everywhere else; the Arabic strings are
+   only a fallback when t() is unavailable. */
+var AS_SEC_FALLBACK = { listening: "الاستماع", reading: "القراءة", vocab: "المفردات", grammar: "القواعد", writing: "الكتابة", speaking: "التحدث" };
+function askSec(s) { return askT("as_sk_" + s, AS_SEC_FALLBACK[s] || s); }
+/* Tiny placeholder formatter for the few counters that must read naturally
+   in Arabic, English and German (word order differs per locale). */
+function askFmt(s, vars) {
+  return String(s == null ? "" : s).replace(/\{(\w+)\}/g, function (m, k) {
+    return (vars && vars[k] !== undefined && vars[k] !== null) ? String(vars[k]) : m;
+  });
+}
 function wMean(w){try{if(typeof wordMeaning==="function")return wordMeaning(w);}catch(e){}try{return (w&&(w.ar||w.en))||"";}catch(e2){return "";}}
 function sMean(s){try{if(typeof sentMeaning==="function")return sentMeaning(s);}catch(e){}try{return (s&&(s.ar||s.en))||"";}catch(e2){return "";}}
 function distractMean(pool,w,n){try{var out=[],seen={},rm=wMean(w);seen[rm]=1;n=n||3;if(!pool||!pool.length)return out;var tries=0,mt=Math.max(24,n*12);while(out.length<n&&tries<mt){tries++;var x=pool[(Math.random()*pool.length)|0];if(!x)continue;var m=wMean(x);if(!m||seen[m])continue;seen[m]=1;out.push(m);}return out;}catch(e){return [];}}
@@ -338,8 +364,27 @@ var DMAssess = (function () {
     return SKILL_KEYS.filter(function (s) { return skills[s] && skills[s].ev === "ok" && skills[s].pct < CONFIG.GOOD_SKILL; })
       .sort(function (a, b) { return skills[a].pct - skills[b].pct; });
   }
+  /* DM-015: option uniqueness for generated grammar items. German nouns keep
+     their capital letter in the option text itself (we never rewrite casing);
+     the comparison key is case-folded only, so a set that differs solely by
+     casing is rejected as a duplicate answer. */
+  function normOptKey(s) {
+    var t = String(s == null ? "" : s);
+    try { if (t.normalize) t = t.normalize("NFC"); } catch (e) {}
+    return t.replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function grammarOptsOk(opts, correct) {
+    if (!opts || opts.length < 3) return false;
+    var seen = {};
+    for (var i = 0; i < opts.length; i++) {
+      var k = normOptKey(opts[i]);
+      if (!k || seen[k]) return false;
+      seen[k] = 1;
+    }
+    return correct == null || (correct >= 0 && correct < opts.length);
+  }
 
-  return { CONFIG: CONFIG, SKILLS: SKILLS, SKILL_KEYS: SKILL_KEYS, shuffled: shuffled, stratify: stratify, scoreAnswers: scoreAnswers, statusOf: statusOf, levelFromStages: levelFromStages, kapitelReadiness: kapitelReadiness, currentKapitel: currentKapitel, weakTopics: weakTopics, strongSkills: strongSkills, weakSkills: weakSkills, clampPct: clampPct, hashSeed: hashSeed, mulberry32: mulberry32, seededRng: seededRng, validateQ: validateQ, filterByDiff: filterByDiff, distribute: distribute };
+  return { CONFIG: CONFIG, SKILLS: SKILLS, SKILL_KEYS: SKILL_KEYS, shuffled: shuffled, stratify: stratify, scoreAnswers: scoreAnswers, statusOf: statusOf, levelFromStages: levelFromStages, kapitelReadiness: kapitelReadiness, currentKapitel: currentKapitel, weakTopics: weakTopics, strongSkills: strongSkills, weakSkills: weakSkills, clampPct: clampPct, hashSeed: hashSeed, mulberry32: mulberry32, seededRng: seededRng, validateQ: validateQ, filterByDiff: filterByDiff, distribute: distribute, normOptKey: normOptKey, grammarOptsOk: grammarOptsOk };
 })();
 /* ================= BROWSER LAYER (needs app globals; all lazy) ============ */
 DMAssess.ui = (function () {
@@ -727,13 +772,34 @@ DMAssess.ui = (function () {
     return q;
   }
   function mkPlural(o) {
-    var pool = memoPool(o.memo, memoKey(o, "pl"), vocabPool(o), function (w) { return w.art && w.art !== "-" && w.plural; });
-    if (!pool.length) return null;
+    /* Only nouns with a real plural may be asked. A "-" placeholder used to
+       pass this filter and produced "die -" options. */
+    var pool = memoPool(o.memo, memoKey(o, "pl"), vocabPool(o), function (w) {
+      return w.art && w.art !== "-" && w.plural &&
+        String(w.plural).trim() !== "" && !/^[-—]$/.test(String(w.plural).trim());
+    });
+    if (pool.length < 3) return null;
     var w = pickOne(pool);
-    function pfull(x) { var p = String(x.plural || ""); if (/^(der|die|das)\s/.test(p)) return p; return "die " + p; }
-    var right = pfull(w), set = {}, opts = [right];
-    set[right] = 1;
-    ["die " + w.de, (w.art === "der" ? "die " : "der ") + String(w.plural).replace(/^(der|die|das)\s+/, ""), "das " + w.de].forEach(function (c) { if (opts.length < 4 && !set[c]) { set[c] = 1; opts.push(c); } });
+    function pfull(x) {
+      var p = String(x.plural || "").trim();
+      if (!p || /^[-—]$/.test(p)) return "";
+      if (/^(der|die|das)\s/.test(p)) return p;
+      return "die " + p;
+    }
+    var right = pfull(w);
+    if (!right) return null;
+    /* Distractors are real plural forms from other nouns — never the
+       singular with a wrong article and never a "-" placeholder. */
+    var set = {}, opts = [right]; set[right] = 1;
+    var tries = 0;
+    while (opts.length < 4 && tries < 80) {
+      tries++;
+      var x = pool[(Math.random() * pool.length) | 0];
+      if (!x || x.id === w.id) continue;
+      var c = pfull(x);
+      if (!c || set[c]) continue;
+      set[c] = 1; opts.push(c);
+    }
     if (opts.length < 3) return null;
     var q = baseQ("mc", "vocab", { topic: "plural", topicAr: "الجمع Plural", kap: w.kap, level: w.level || "A1", diff: "medium", refId: w.id, refKind: "word" });
     q.prompt = askT("as_q_plural", "ما جمع: ") + fullDe(w) + askT("as_q_mark", "؟");
@@ -784,6 +850,8 @@ DMAssess.ui = (function () {
     var useGlab = gl.length && (!gs.length || Math.random() < 0.5);
     if (useGlab) {
       var it = pickOne(gl), gq = it.q;
+      /* DM-015: never offer a set that collapses under case folding. */
+      if (!grammarOptsOk(gq.opts, gq.correct)) return null;
       var order = shuffle(gq.opts.map(function (_, i) { return i; }));
       var q = baseQ("mc", "grammar", { topic: it.gid, topicAr: it.title || it.gid, kap: it.kap, level: it.level, diff: "medium", gid: it.gid });
       q.prompt = "📐 " + (it.title ? it.title + ": " : "") + gq.t;
@@ -794,6 +862,7 @@ DMAssess.ui = (function () {
     }
     if (!gs.length) return null;
     var g = pickOne(gs);
+    if (!grammarOptsOk(g.quiz.opts, g.quiz.correct)) return null;
     var ord = shuffle(g.quiz.opts.map(function (_, i) { return i; }));
     var q2 = baseQ("mc", "grammar", { topic: g.id, topicAr: g.title, kap: g.kap, level: g.level || "A1", diff: "medium", gid: g.id });
     q2.prompt = "📐 " + g.title + ": " + g.quiz.q;
@@ -805,6 +874,19 @@ DMAssess.ui = (function () {
     try { var f = FN("conjugateVerb"); if (!f) return null; return f(inf); } catch (e) { return null; }
   }
   function lastTok(s) { var p = String(s || "").trim().split(/\s+/); return p[p.length - 1] || ""; }
+  /* conjugateVerb() returns full phrases with lowercase subjects, using
+     "er/sie/es" and "sie/Sie" prefixes. Extract only the predicate. */
+  function conjPred(conj, p) {
+    var ph = String((conj && conj[p]) || "").trim();
+    if (!ph) return "";
+    var pre = p === "er" ? "er/sie/es " : (p === "sie" ? "sie/Sie " : (p + " "));
+    var low = ph.toLowerCase();
+    if (low.indexOf(pre) !== 0) {
+      pre = p + " ";
+      if (low.indexOf(pre) !== 0) return "";
+    }
+    return ph.slice(pre.length).trim();
+  }
   function mkVerb(o) {
     var pool = memoPool(o.memo, memoKey(o, "verb"), vocabPool(o), function (w) { return w.type === "فعل"; });
     if (!pool.length) return null;
@@ -814,7 +896,7 @@ DMAssess.ui = (function () {
        across a build stays complete; a single attempt stays sub-millisecond. */
     var sents = sentPool(o);
     var tried = {}, attempts = 0;
-    while (attempts < 6) {
+    while (attempts < 8) {
       attempts++;
       var vi = (Math.random() * pool.length) | 0;
       if (tried[vi]) continue;
@@ -823,9 +905,13 @@ DMAssess.ui = (function () {
       if (!conj) continue;
       var subs = ["Ich", "Du", "Er", "Wir", "Ihr"], persons = ["ich", "du", "er", "wir", "ihr"];
       var pi = Math.floor(Math.random() * subs.length);
-      var form = lastTok(conj[persons[pi]]);
-      if (!form) continue;
       var sub = subs[pi];
+      var pred = conjPred(conj, persons[pi]);
+      /* One-token finite predicates only. A separable verb (“macht … aus”)
+         used to be reduced to its prefix (“aus”), which made the prompt
+         misleading and the explanation “Er aus”. Reject it instead. */
+      if (!pred || pred.split(/\s+/).length !== 1) continue;
+      var form = pred;
       var host = findHost(sents, function (sn) {
         return (" " + sn.de + " ").indexOf(" " + form + " ") >= 0 && sn.de.indexOf(sub) === 0;
       }, 60, false);
@@ -833,16 +919,34 @@ DMAssess.ui = (function () {
       if (host) {
         var rest = host.de.slice(sub.length).trim();
         if (rest.indexOf(form) === 0) tail = rest.slice(form.length);
+        else host = null;
       }
       var distract = [];
-      persons.forEach(function (p, i) { if (i !== pi) { var f2 = lastTok(conj[p]); if (f2 && f2 !== form && distract.indexOf(f2) < 0) distract.push(f2); } });
-      if (!distract.length) distract.push(w.de);
-      while (distract.length < 3) distract.push(w.de);
+      persons.forEach(function (p) {
+        var pr = conjPred(conj, p);
+        if (pr && pr.split(/\s+/).length === 1 && pr !== form && distract.indexOf(pr) < 0) distract.push(pr);
+      });
+      /* Fill missing distractors with real finite forms of other verbs —
+         never repeat the infinitive, never emit duplicate options. */
+      if (distract.length < 3) {
+        for (var oi = 0; oi < 24 && distract.length < 3; oi++) {
+          var ow = pool[(Math.random() * pool.length) | 0];
+          if (!ow || ow === w || ow.de === w.de) continue;
+          var oc = conjVerbForm(ow.de);
+          if (!oc) continue;
+          var of = conjPred(oc, persons[pi]);
+          if (!of || of.split(/\s+/).length !== 1 || of === form || distract.indexOf(of) >= 0) continue;
+          distract.push(of);
+        }
+      }
+      if (distract.length < 2) continue;
       var opts = shuffle([form].concat(distract.slice(0, 3)));
+      if (opts.length < 3 || opts.indexOf(form) < 0) continue;
+      var sentence = sub + " " + form + tail;
       var q = baseQ("mc", "grammar", { topic: "conjugation", topicAr: "تصريف الأفعال", kap: w.kap, level: w.level || "A1", diff: "medium", refId: w.id, refKind: "word" });
-      q.prompt = askT("as_q_conj", "اختر التصريف الصحيح: ") + subs[pi] + askT("as_q_conj_mid", " ___") + tail + " (" + wMean(w) + ")";
-      q.de = subs[pi] + " " + form + tail; q.opts = opts; q.correct = opts.indexOf(form);
-      q.why = askT("as_q_say_w", "مع ") + subs[pi] + askT("as_q_say_s", " نقول: ") + subs[pi] + " " + form + (host ? askT("as_q_say_ex", " — مثال حقيقي: ") + host.de : "");
+      q.prompt = askT("as_q_conj", "اختر التصريف الصحيح: ") + sub + askT("as_q_conj_mid", " ___") + tail + " (" + wMean(w) + ")";
+      q.de = sentence; q.opts = opts; q.correct = opts.indexOf(form);
+      q.why = askT("as_q_say_w", "مع ") + sub + askT("as_q_say_s", " نقول: ") + sentence + (host ? (askT("as_q_say_ex", " — مثال حقيقي: ") + host.de) : ".");
       return q;
     }
     return null;
@@ -953,25 +1057,67 @@ DMAssess.ui = (function () {
   }
   function mkListening(o) {
     var pool = listenPool();
-    if (pool.length < 4) return null;
-    var it = pickOne(pool);
-    var others = pickNUnique(pool.filter(function (x) { return x !== it; }), 3).map(function (x) { return wMean(x); });
-    var opts = shuffle([wMean(it)].concat(others));
-    var q = baseQ("listen", "listening", { topic: "listening", topicAr: "الفهم السمعي", kap: o.kap || null, level: o.level || "A1", diff: "medium" });
-    q.prompt = askT("as_q_listen", "🎧 استمع واختر المعنى الصحيح:");
-    q.listenText = it.de; q.opts = opts; q.correct = opts.indexOf(wMean(it));
-    q.why = it.de + " = " + wMean(it);
-    return q;
+    if (pool.length >= 4) {
+      var it = pickOne(pool);
+      var others = pickNUnique(pool.filter(function (x) { return x !== it; }), 3).map(function (x) { return wMean(x); });
+      var opts = shuffle([wMean(it)].concat(others));
+      if (opts.length >= 4) {
+        var q = baseQ("listen", "listening", { topic: "listening", topicAr: "الفهم السمعي", kap: o.kap || null, level: o.level || "A1", diff: "medium" });
+        q.prompt = askT("as_q_listen", "🎧 استمع واختر المعنى الصحيح:");
+        q.listenText = it.de; q.opts = opts; q.correct = opts.indexOf(wMean(it));
+        q.why = it.de + " = " + wMean(it);
+        return q;
+      }
+    }
+    /* Fallback: the curated sentence bank is large, so listening remains
+       available even when LISTEN_ITEMS is scarce. Hear a real sentence and
+       choose its meaning — same skill, real content. */
+    var sp = memoPool(o.memo, memoKey(o, "listenSent"), sentPool(o), function (s) {
+      return s.de && sMean(s) && String(s.de).split(/\s+/).length >= 4;
+    });
+    if (sp.length < 4) return null;
+    var sn = pickOne(sp);
+    var sopts = shuffle([sMean(sn)].concat(distractMean(sp, { ar: sMean(sn) }, 3)));
+    if (sopts.length < 4) return null;
+    var q2 = baseQ("listen", "listening", { topic: "listening-sentence", topicAr: "الفهم السمعي للجمل", kap: sn.kap, level: (sn.level || sn.lvl) || "A1", diff: "medium", refId: sn.id, refKind: "sentence" });
+    q2.prompt = askT("as_q_listen", "🎧 استمع واختر المعنى الصحيح:");
+    q2.listenText = sn.de; q2.opts = sopts; q2.correct = sopts.indexOf(sMean(sn));
+    q2.why = sn.de + " = " + sMean(sn);
+    return q2;
   }
   function mkSpeaking(o) {
     var pool = speakPool();
-    if (!pool.length) return null;
-    var it = pickOne(pool);
-    var q = baseQ("speak", "speaking", { topic: "speaking", topicAr: "التحدث", kap: o.kap || null, level: o.level || "A1", diff: "medium" });
-    q.prompt = askT("as_q_speak", "🎤 أجب بالألمانية: ") + it.q;
-    q.promptAr = it.ar; q.sample = it.sample;
-    q.why = askT("as_q_speak_why", "مثال إجابة: ") + it.sample;
-    return q;
+    /* Prefer dedicated speaking prompts when there are enough of them.
+       Otherwise fall back to real sentences (say the German for the shown
+       meaning) so this skill can always build a full test. */
+    if (pool.length >= 6 && Math.random() < 0.5) {
+      var it = pickOne(pool);
+      var q = baseQ("speak", "speaking", { topic: "speaking", topicAr: "التحدث", kap: o.kap || null, level: o.level || "A1", diff: "medium" });
+      q.prompt = askT("as_q_speak", "🎤 أجب بالألمانية: ") + it.q;
+      q.promptAr = it.ar; q.sample = it.sample;
+      q.why = askT("as_q_speak_why", "مثال إجابة: ") + it.sample;
+      return q;
+    }
+    var sp = memoPool(o.memo, memoKey(o, "speakSent"), sentPool(o), function (s) {
+      return s.de && sMean(s) && String(s.de).split(/\s+/).length >= 3 && String(s.de).split(/\s+/).length <= 14;
+    });
+    if (sp.length) {
+      var sn = pickOne(sp);
+      var q2 = baseQ("speak", "speaking", { topic: "speaking-copy", topicAr: "ترجمة شفهية", kap: sn.kap, level: (sn.level || sn.lvl) || "A1", diff: "medium", refId: sn.id, refKind: "sentence" });
+      q2.prompt = askT("as_q_speak_translate", "🎤 قل هذه الجملة بالألمانية: ") + sMean(sn);
+      q2.sample = sn.de;
+      q2.why = askT("as_q_speak_why", "مثال إجابة: ") + sn.de;
+      return q2;
+    }
+    if (pool.length) {
+      var it2 = pickOne(pool);
+      var q3 = baseQ("speak", "speaking", { topic: "speaking", topicAr: "التحدث", kap: o.kap || null, level: o.level || "A1", diff: "medium" });
+      q3.prompt = askT("as_q_speak", "🎤 أجب بالألمانية: ") + it2.q;
+      q3.promptAr = it2.ar; q3.sample = it2.sample;
+      q3.why = askT("as_q_speak_why", "مثال إجابة: ") + it2.sample;
+      return q3;
+    }
+    return null;
   }
   function speakKeywords(sample) {
     var stop = {};
@@ -1140,6 +1286,12 @@ DMAssess.ui = (function () {
   function mkListenGap(o) {
     /* استماع بكلمة ناقصة: hear the sentence, pick the missing word. */
     var pool = listenPool().filter(function (x) { return x.de && x.de.split(" ").length >= 4; });
+    if (pool.length < 4) {
+      /* Fallback to the real sentence bank when LISTEN_ITEMS is scarce. */
+      try {
+        pool = sentPool(o).filter(function (s) { return s.de && String(s.de).split(/\s+/).length >= 4 && sMean(s); });
+      } catch (e) { pool = []; }
+    }
     if (pool.length < 4) return null;
     var it = pickOne(pool);
     var toks = it.de.replace(/[.?!,]/g, "").split(" ").filter(Boolean);
@@ -1184,6 +1336,17 @@ DMAssess.ui = (function () {
      Every question is validated (prompt/options/answer); invalid or
      duplicate items are skipped and reported in notes — the session then
      adapts its size honestly instead of serving broken questions. */
+  /* Duplicate key for a built question. Prompt alone is not enough: the
+     listening factories intentionally reuse one prompt while the audio text
+     changes, which made buildPool keep only the first item (listening: 1/6).
+     Include the real content signature, with option order normalized. */
+  function qDupKey(q) {
+    q = q || {};
+    var opts = (q.opts || []).slice().map(String).sort().join("\u0002");
+    var pairs = (q.pairs || []).map(function (p) { return (p && p.de ? p.de : "") + ":" + (p && p.ar ? p.ar : ""); }).join("\u0002");
+    var rows = (q.rows || []).map(function (r) { return (r && r.pron ? r.pron : "") + ":" + ((r && r.opts) || []).join("/"); }).join("\u0003");
+    return [q.prompt || "", q.listenText || "", q.passage || "", q.de || "", q.answer || "", q.sample || "", opts, pairs, rows].join("\u0001");
+  }
   function buildPool(spec, perFactoryCap, opts) {
     opts = opts || {};
     var rng = opts.rng || Math.random;
@@ -1202,10 +1365,11 @@ DMAssess.ui = (function () {
         tries++;
         var q = null;
         try { q = fn({ kap: sl.kap, level: sl.level, rng: rng, memo: memo }); } catch (e) { q = null; }
-        if (!q || seen[q.prompt]) continue;
+        var dk = q ? qDupKey(q) : "";
+        if (!q || seen[dk]) continue;
         if (excl && q.refId && excl[q.refId]) continue;
         if (opts.validate !== false && !C.validateQ(q)) { bad++; continue; }
-        seen[q.prompt] = 1;
+        seen[dk] = 1;
         if (sl.skill) q.skill = sl.skill;
         if (sl.diff && sl.diff !== "mixed" && sl.diff !== "graded") q.diffLock = sl.diff;
         pool.push(q); got++;
@@ -1288,13 +1452,18 @@ DMAssess.specs = (function () {
       id: "mixed-" + count, kind: "general", modeTitle: count <= 10 ? askT("as_c_quick", "اختبار سريع") : (count <= 25 ? askT("as_c_medium", "اختبار متوسط") : askT("as_c_full", "اختبار شامل")),
       minQ: Math.min(count, 6), timed: false,
       build: function () {
-        return U.buildPool([
+        /* DM-014: ten factories with per=floor(count/8) overshoot the
+           requested quiz size (8 -> 10). Build the stratified pool, then
+           trim to the exact size the learner picked. Shortage stays honest
+           when real content supplies fewer than `count`. */
+        var pool = U.buildPool([
           F("vocabMean", per, { level: lv }), F("article", per, { level: lv }),
           F("translate", per, { level: lv }), F("grammar", per, { level: lv }),
           F("verb", per, { level: lv }), F("order", per, { level: lv }),
           F("gap", per, { level: lv }), F("reading", per, { level: lv }),
           F("listening", per, { level: lv }), F("situation", per, { level: lv })
         ]).pool;
+        return pool.slice(0, count);
       }
     };
   }
@@ -1338,7 +1507,7 @@ DMAssess.specs = (function () {
     grammar: ["grammar", "verb", "error", "gap"],
     sentences: ["order", "gap", "match"],
     reading: ["reading", "gap"],
-    listening: ["listening"],
+    listening: ["listening", "listenGap"],
     writing: ["fillWrite", "order", "gap"],
     speaking: ["speaking"],
     practical: ["situation", "translate"]
@@ -1350,7 +1519,9 @@ DMAssess.specs = (function () {
       modeTitle: askT("as_c_kap_test", "اختبار ") + (askSkillEntry(DMAssess.SKILLS[skill]||{})||skill), minQ: 6, timed: false,
       build: function () {
         var per = Math.ceil(10 / facs.length), plan = facs.map(function (f) { return F(f, per); });
-        return U.buildPool(plan, 4).pool;
+        /* Cap per factory at the whole test size, not 4: a one-factory skill
+           (speaking) could otherwise never reach the 6-question minimum. */
+        return U.buildPool(plan, 10).pool.slice(0, 10);
       }
     };
   }
@@ -1804,9 +1975,11 @@ DMAssess.app = (function () {
   function shortageMsg(pool, minQ, title) {
     var bySkill = {};
     pool.forEach(function (q) { bySkill[q.skill] = (bySkill[q.skill] || 0) + 1; });
+    var avail = askFmt(askT("as_c_short_avail", "لا يوجد محتوى كافٍ لهذا الاختبار حاليًا — المتاح: {n} من {min}."), { n: pool.length, min: minQ });
     return '<div class="panel glass"><h3>⚠️ ' + esc(title) + '</h3>' +
-      '<div class="muted">'+askT("as_c_no_thin", "لا يوجد محتوى كافٍ لهذا الاختبار حاليًا (متاح: ")+pool.length+askT("as_c_need", " — المطلوب: ")+minQ+askT("as_c_honest", "'). هذه نتيجة صادقة وليست درجة مخترعة. جرّب اختبارًا آخر أو أكمل الدروس أولًا.'")+'</div>' + +
-      '<div class="muted">التغطية المتاحة: ' + Object.keys(bySkill).map(function (s) { return esc(skillAr(s)) + " (" + bySkill[s] + ")"; }).join(" • ") + '</div>' +
+      '<div class="muted">' + esc(avail) + '</div>' +
+      '<div class="muted">' + askT("as_c_short_honest", "هذه نتيجة صادقة وليست درجة مخترعة. جرّب اختبارًا آخر أو أكمل الدروس أولًا.") + '</div>' +
+      '<div class="muted">' + askT("as_c_cov", "التغطية المتاحة: ") + Object.keys(bySkill).map(function (s) { return esc(skillAr(s)) + " (" + bySkill[s] + ")"; }).join(" • ") + '</div>' +
       '<div class="row-flex"><button class="btn btn-ghost sm" data-as="dash">' + askT("as_c_back", "← عودة للمركز") + '</button></div></div>';
   }
   /* Header-aware focus: smooth-scrolls an element into view without hiding
@@ -1846,8 +2019,19 @@ DMAssess.app = (function () {
     pool = C.shuffled(pool).slice(0, opts.limit || pool.length || 0);
     if (pool.length < (spec.minQ || 6)) {
       var host = $("assessRunner") || $("assessRoot");
-      if (host) { host.innerHTML = shortageMsg(pool, spec.minQ || 6, spec.modeTitle); wireDashBtns(host); }
+      if (host) {
+        host.innerHTML = shortageMsg(pool, spec.minQ || 6, spec.modeTitle);
+        /* DM-001: shortage/malformed-build UI must stay visible and usable.
+           wireDashBtns lives on DMAssess.center, not this scope; the old bare
+           call threw ReferenceError after writing the message. */
+        try { if (window.DMAssess && DMAssess.center) DMAssess.center.wireDashBtns(host); } catch (e) {}
+      }
       try { if (typeof showPage === "function") showPage("quiz"); } catch (e) {}
+      /* showPage("quiz") re-renders the center when no runner exists, so the
+         shortage block above can be replaced before the learner sees it. */
+      try {
+        toast(askFmt(askT("as_c_short_avail", "لا يوجد محتوى كافٍ لهذا الاختبار حاليًا — المتاح: {n} من {min}."), { n: pool.length, min: spec.minQ || 6 }), "err");
+      } catch (e) {}
       return false;
     }
     sess = {
@@ -1878,7 +2062,7 @@ DMAssess.app = (function () {
         v: C.CONFIG.STORE_V, specMeta: sess.spec,
         qs: sess.qs, ans: sess.ans, idx: sess.idx,
         startedAt: sess.startedAt, deadline: sess.deadline,
-        stages: sess.stages, stageIdx: sess.stageIdx,
+        stages: sess.stages, stageIdx: sess.stageIdx, stageBlocked: sess.stageBlocked || null,
         combo: sess.combo || 0, bestCombo: sess.bestCombo || 0, perfects: sess.perfects || 0
       };
       save();
@@ -1918,6 +2102,7 @@ DMAssess.app = (function () {
         spec: ip.specMeta, specRef: spec, qs: ip.qs, ans: ip.ans || ip.qs.map(function () { return null; }),
         idx: Math.min(ip.idx || 0, ip.qs.length - 1), startedAt: ip.startedAt,
         deadline: ip.deadline || 0, stages: ip.stages || null, stageIdx: ip.stageIdx || 0,
+        stageBlocked: ip.stageBlocked || null,
         t0q: Date.now(), autoSpoke: {},
         combo: ip.combo || 0, bestCombo: ip.bestCombo || 0, perfects: ip.perfects || 0,
         qTimed: !!(ip.specMeta && ip.specMeta.mode === "challenge"), qSecs: DMAssess.CONFIG.QTIME_SEC,
@@ -1925,6 +2110,12 @@ DMAssess.app = (function () {
       };
       if (sess.qTimed && !sess.ans[sess.idx]) sess.qDeadline = Date.now() + sess.qSecs * 1000;
       if (sess.deadline && Date.now() >= sess.deadline) { finish(true); return true; }
+      /* A placement session saved before the stage-transition fix may hold
+         an unanswered slot (the old double-advance). Resume at the first
+         one so the learner answers it instead of inheriting a phantom. */
+      if (sess.specRef && sess.specRef.adaptive && !sess.stageBlocked) {
+        for (var qi = 0; qi < sess.qs.length; qi++) { if (!sess.ans[qi]) { sess.idx = qi; break; } }
+      }
       renderRunner();
       try { if (typeof showPage === "function") showPage("quiz"); } catch (e) {}
       return true;
@@ -1991,7 +2182,7 @@ DMAssess.app = (function () {
     var root = $("assessRoot"); if (!root) return;
     var done = sess.ans.filter(Boolean).length;
     root.innerHTML = '<div id="assessRunner" class="asr-wrap"></div>';
-    renderQ();
+    if (sess.stageBlocked) renderStageBlocked(); else renderQ();
     if ((sess.spec.timed && sess.deadline) || sess.qTimed) { timerInt = setInterval(tickTimer, 500); }
     try {
       var before = window.onbeforeunload;
@@ -2184,6 +2375,24 @@ DMAssess.app = (function () {
       });
     });
   }
+  /* Explicit blocking state for an adaptive stage that cannot start.
+     It is never auto-dismissed into a result: the learner must either ask
+     for the (honest) result of the completed stages or save and leave. */
+  function renderStageBlocked() {
+    var box = $("assessRunner"); if (!box || !sess) return;
+    var b = sess.stageBlocked;
+    if (!b) { renderQ(); return; }
+    var msg = b.reason === "locked"
+      ? askT("as_q_stage_block_locked", "المرحلة التالية غير متاحة بعد — أكمل المتطلبات أولًا.")
+      : askFmt(askT("as_q_stage_block_short", "لا يوجد محتوى كافٍ لبدء المرحلة التالية — المتاح: {n}، والحد الأدنى: {min}."), { n: b.available, min: b.min });
+    box.innerHTML = '<div class="panel glass"><div class="asr-head"><b>' + esc(sess.spec.modeTitle) + '</b></div>' +
+      '<h3>⚠️ ' + askT("as_q_stage_block_t", "تعذر بدء المرحلة التالية") + ' — ' + esc(b.nextId) + ' (' + esc(b.level) + ')</h3>' +
+      '<div class="muted">' + esc(msg) + '</div>' +
+      '<div class="muted">' + askT("as_q_stage_block_honest", "لن نعرض نتيجة مضللة. يمكنك عرض نتيجة المراحل المكتملة أو حفظ التقدم والعودة لاحقًا.") + '</div>' +
+      '<div class="row-flex"><button class="btn btn-primary sm" data-as="result">' + askT("as_q_stage_block_result", "عرض النتيجة حتى الآن") + '</button>' +
+      '<button class="btn btn-ghost sm" data-as="quit">' + askT("as_q_stage_block_save", "حفظ والعودة") + '</button></div></div>';
+    wireRunner({});
+  }
   function wireRunner(q) {
     var box = $("assessRunner"); if (!box) return;
     box.querySelectorAll("[data-as]").forEach(function (btn) {
@@ -2192,9 +2401,17 @@ DMAssess.app = (function () {
         var k = btn.getAttribute("data-as");
         if (k === "prev") { if (sess.idx > 0) { sess.idx--; sess._sel = null; try { persistInProgress(); } catch (e2) {} renderQ(); } }
         else if (k === "next") {
+          /* Placement must measure every stage: never let a stray "next"
+             advance past an unanswered question (the stage-up auto-advance
+             used to make that skip a phantom item). */
+          if (sess.specRef && sess.specRef.adaptive && !sess.ans[sess.idx]) {
+            toast(askT("as_q_answer_first", "أجب أولًا ❓"), "err");
+            return;
+          }
           if (sess.idx < sess.qs.length - 1) { sess.idx++; sess._sel = null; try { persistInProgress(); } catch (e2) {} renderQ(); }
           else finish(false);
         }
+        else if (k === "result") { try { finish(false); } catch (e0) {} }
         else if (k === "submit") submitAnswer();
         else if (k === "quit") {
           persistInProgress();
@@ -2362,21 +2579,35 @@ DMAssess.app = (function () {
         var next = sess.stageIdx + 1, specRef = sess.specRef;
         if (pct >= C.CONFIG.STAGE_PASS && next < specRef.stages.length) {
           var lvl = specRef.stages[next].level;
-          if (U.levelUnlocked(lvl).ok || lvl === "A1") {
+          var need = specRef.stages[next].need || 6;
+          var unlocked = false;
+          try { unlocked = !!(U.levelUnlocked(lvl).ok || lvl === "A1"); } catch (e0) { unlocked = false; }
+          if (unlocked) {
             var more = [];
             try { more = U.buildPool(specRef.stages[next].plan, 3).pool || []; } catch (e) { more = []; }
-            if (more.length >= 6) {
+            if (more.length >= need) {
               sess.qs = sess.qs.concat(more);
               sess.ans = sess.ans.concat(more.map(function () { return null; }));
               sess.stages.push({ id: specRef.stages[next].id, level: lvl, n: more.length, ok: 0, done: 0 });
               sess.stageIdx++;
+              /* idx is still on the last answered question of the old stage;
+                 moving one forward lands exactly on the new stage's FIRST
+                 question. The next-click guard below prevents a second
+                 (human) advance from skipping it. */
               sess.idx++;
               persistInProgress();
               toast(askT("as_q_stageup", "🎉 أحسنت! انتقلت للمرحلة ") + specRef.stages[next].id + " (مستوى " + lvl + ")");
               renderQ();
               return;
             }
+            sess.stageBlocked = { nextId: specRef.stages[next].id, level: lvl, available: more.length, min: need, reason: "shortage" };
+          } else {
+            sess.stageBlocked = { nextId: specRef.stages[next].id, level: lvl, available: 0, min: need, reason: "locked" };
           }
+          persistInProgress();
+          toast(askT("as_q_stage_block_t", "تعذر بدء المرحلة التالية") + " — " + specRef.stages[next].id, "err");
+          renderStageBlocked();
+          return;
         }
         var _s = sess;
         renderQ();
@@ -2490,6 +2721,12 @@ DMAssess.center = (function () {
     if (!sess) return null;
     A.stopTimer();
     try { if (sess._prevUnload !== undefined) window.onbeforeunload = sess._prevUnload || null; else window.onbeforeunload = null; } catch (e) {}
+    /* Count real answers before filling skipped slots, so history can state
+       answered vs skipped instead of implying every shown question was
+       attempted. Placement prevents skips entirely (next-click guard). */
+    var answeredN = 0;
+    sess.qs.forEach(function (q, i) { if (sess.ans[i]) answeredN++; });
+    var skippedN = sess.qs.length - answeredN;
     sess.qs.forEach(function (q, i) {
       if (!sess.ans[i]) sess.ans[i] = { ok: false, user: askT("as_q_no_answer", "— (بدون إجابة)"), correct: A.correctTextOf(q), picked: -1, extra: "", skipped: true };
     });
@@ -2529,6 +2766,7 @@ DMAssess.center = (function () {
       level: levelVerdict ? levelVerdict.level : null, levelConf: levelVerdict ? levelVerdict.confidence : null,
       kapitel: cur.current, kapitelNext: cur.next,
       score: scored.total.ok, total: sess.qs.length, pct: scored.total.pct,
+      answered: answeredN, skipped: skippedN, blocked: sess.stageBlocked || null,
       dur: dur, conf: scored.confidence, confWhy: scored.confWhy, status: status,
       skills: scored.skills, kaps: scored.kaps, rmap: rmap,
       weak: C.weakSkills(scored.skills), strong: C.strongSkills(scored.skills),
@@ -2608,6 +2846,12 @@ DMAssess.center = (function () {
     h += '<div class="panel glass asd-hero"><div class="muted">' + esc(entry.title) + ' • ' + esc(entry.date) + ' • ⏱️ ' + Math.floor(entry.dur / 60) + ':' + String(entry.dur % 60).padStart(2, "0") + '</div>';
     h += '<div class="asr-big">' + entry.pct + '%</div>';
     h += '<div><b>' + esc(entry.status) + '</b> <span class="muted">(' + entry.score + '/' + entry.total + ')</span></div>';
+    if (entry.skipped > 0) h += '<div class="muted">' + esc(askFmt(askT("as_r_answered_of", "أجبت على {a} من {t} — تم تخطي {s}."), { a: entry.answered, t: entry.total, s: entry.skipped })) + '</div>';
+    if (entry.blocked) {
+      var bmsg = askT("as_q_stage_blocked_note", "ملاحظة: توقف الاختبار لأن المرحلة التالية لم تبدأ — ") + entry.blocked.nextId + " (" + entry.blocked.level + ")";
+      if (entry.blocked.reason === "shortage") bmsg += " — " + askFmt(askT("as_q_stage_block_short", "لا يوجد محتوى كافٍ لبدء المرحلة التالية — المتاح: {n}، والحد الأدنى: {min}."), { n: entry.blocked.available, min: entry.blocked.min });
+      h += '<div class="quiz-feedback no">⚠️ ' + esc(bmsg) + '</div>';
+    }
     if (entry.newRecord) h += '<div class="quiz-feedback ok">' + askT("as_r_record", "🎉 رقم قياسي جديد — أفضل نتيجة لك في هذا النوع!") + '</div>';
     if (entry.comboBest >= 3) h += '<div class="muted">' + askT("as_r_streak", "🔥 أطول سلسلة صحيحة: ") + '<b>x' + entry.comboBest + '</b>' + (entry.perfects ? askT("as_r_combo", " • 🏆 Perfect Rounds: ") + entry.perfects : '') + '</div>';
     if (entry.level) {

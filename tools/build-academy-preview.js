@@ -166,6 +166,12 @@ function listFilesRecursive(dir) {
 function main() {
   var args = parseArgs(process.argv);
   var previewDir = path.join(args.out, PREVIEW_SUBDIR);
+  if (fs.existsSync(path.join(args.out, ".academy-first"))) {
+    rmrf(previewDir);
+    console.log("academy-preview: skipped (Academy is deployed at the root); learner-only preview not applicable.");
+    console.log("RESULT: PASS");
+    return;
+  }
   var rawUrl = process.env.ACADEMY_STAGING_URL;
   var rawKey = process.env.ACADEMY_STAGING_PUBLISHABLE_KEY;
   var urlPresent = typeof rawUrl === "string" && rawUrl.trim() !== "";
@@ -231,7 +237,7 @@ function main() {
     if (!authTagMatch) { var e6 = new Error("academy-auth script tag not found"); e6.code = "E_AUTH_TAG"; throw e6; }
     var authTag = authTagMatch[0];
     var inject = "<script>window.ACADEMY_SUPABASE_CONFIG=" +
-      JSON.stringify({ url: url, publishableKey: key }) + ";</script>";
+      JSON.stringify({ url: url, publishableKey: key, environment: "staging" }) + ";</script>";
     var prevHtml = srcHtml.replace(AUTH_SCRIPT_RE, inject + authTag);
     if (prevHtml === srcHtml) { var e7 = new Error("preview injection produced no change"); e7.code = "E_INJECTION_NO_CHANGE"; throw e7; }
     if (prevHtml.indexOf("window.ACADEMY_SUPABASE_CONFIG") < 0) { var e8 = new Error("preview injection missing"); e8.code = "E_INJECTION_MISSING"; throw e8; }

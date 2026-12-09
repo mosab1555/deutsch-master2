@@ -29,6 +29,9 @@ const sandbox = {
   Event: function (t) { this.type = t; },
 };
 sandbox.window = sandbox;
+/* Lazy packs are quarantined behind the generated-content opt-in; this suite
+   exercises the full loader, so opt in the same way ?gen=1 does. */
+sandbox.DM_GENERATED_ENABLED = true;
 sandbox.document = {
   hidden: false,
   readyState: "complete",
@@ -86,9 +89,8 @@ function loadClient(rel) {
   const syncCount = (kind) => filesFor(kind).filter((f) => f.load === "sync").reduce((a, f) => a + f.count, 0);
   // base banks (as script.js declares them; empty here = pure library measurement)
   vm.runInContext("var VOCAB=[],SENTENCES=[],GRAMMAR=[],SENT_FILL=[],CURR_READING=[];", ctx);
-  // boot order mirrors client/index.html sync scripts
-  ["content/dm-vocab-01.js", "content/dm-vocab-02.js",
-   "content/dm-sent-01.js", "content/dm-sent-02.js", "content/dm-sent-03.js",
+  // boot order mirrors client/index.html sync scripts (vocab packs retired)
+  ["content/dm-sent-01.js", "content/dm-sent-02.js", "content/dm-sent-03.js",
    "content/dm-gram-01.js", "content/dm-dlg-01.js",
    "content/dm-lib.js", "content/dm-lazy.js"].forEach(loadClient);
 
@@ -96,17 +98,19 @@ function loadClient(rel) {
   const bootS = vm.runInContext("SENTENCES.length", ctx);
   ok(bootV === syncCount("vocab"), "boot vocab sync subset = " + syncCount("vocab"), "got " + bootV);
   ok(bootS === syncCount("sent"), "boot sentences sync subset = " + syncCount("sent"), "got " + bootS);
-  ok(vm.runInContext("DM_LIB_MORE.kindLoaded('vocab')", ctx) === false, "vocab kindLoaded false at boot");
+  /* With zero vocab packs the retired kind is fully loaded by definition. */
+  ok(vm.runInContext("DM_LIB_MORE.kindLoaded('vocab')", ctx) === true, "retired vocab kind is fully loaded at boot");
   ok(vm.runInContext("DM_LIB_MORE.kindLoaded('sent')", ctx) === false, "sent kindLoaded false at boot");
 
-  // on-demand full vocab (what renderVocab now triggers)
+  // on-demand full vocab (what renderVocab used to trigger)
   let vProg = [];
   sandbox.__vprog = (d, t) => vProg.push(d + "/" + t);
   await vm.runInContext(`DM_LIB_MORE.loadKindProgress('vocab', function(d,t){__vprog(d,t);})`, ctx);
   const fullV = vm.runInContext("VOCAB.length", ctx);
-  ok(fullV === EXP_VOCAB, "full vocab after loadKind = " + EXP_VOCAB, "got " + fullV);
+  ok(fullV === EXP_VOCAB, "retired vocab library stays at " + EXP_VOCAB, "got " + fullV);
   ok(vm.runInContext("DM_LIB_MORE.kindLoaded('vocab')", ctx) === true, "vocab kindLoaded true after load");
-  ok(vProg.length === lazyCount("vocab"), "vocab progress ticks = " + lazyCount("vocab") + " lazy packs", "got " + vProg.length);
+  /* Zero packs still report one completion tick (1/1, done). */
+  ok(vProg.length === Math.max(1, lazyCount("vocab")), "vocab progress completes with " + lazyCount("vocab") + " lazy packs", "got " + vProg.length);
 
   // on-demand full sentences (what sentA1Render now triggers)
   let sProg = 0;
@@ -123,19 +127,17 @@ function loadClient(rel) {
   await vm.runInContext(`DM_LIB_MORE.loadKindProgress('sent')`, ctx);
   ok(vm.runInContext("SENTENCES.length", ctx) === EXP_SENT, "sentences stable on re-load (no dupes)");
 
-  // uniqueness + searchability across ALL packs
+  // uniqueness + searchability across ALL remaining packs
   const vIds = vm.runInContext("new Set(VOCAB.map(w=>w.id)).size", ctx);
-  ok(vIds === EXP_VOCAB, "vocab ids unique across packs", "got " + vIds);
+  ok(vIds === EXP_VOCAB, "no retired vocab rows reappear", "got " + vIds);
   const sIds = vm.runInContext("new Set(SENTENCES.map(s=>s.id)).size", ctx);
   ok(sIds === EXP_SENT, "sentence ids unique across packs", "got " + sIds);
-  const deepWord = vm.runInContext(`VOCAB.some(w=>w.id==='lv30000')`, ctx);
-  ok(deepWord === true, "deep lazy vocab searchable in live bank (lv30000)");
-  const newWord = vm.runInContext(`VOCAB.some(w=>w.id==='lv100000')`, ctx);
-  ok(newWord === true, "new-range vocab visible in live bank (lv100000)");
+  ok(vm.runInContext("VOCAB.every(w=>!/^lv\\d+$/.test(w.id))", ctx) === true,
+    "no lv library id is present in the live vocab bank");
   const deepSent = vm.runInContext(`SENTENCES.some(s=>s.id==='ls149999')`, ctx);
   ok(deepSent === true, "deep lazy sentence visible in live bank (ls149999)");
-  const libSearch = vm.runInContext(`DM_LIB.search('Frau',{limit:5}).length>0`, ctx);
-  ok(libSearch === true, "DM_LIB.search works after full load");
+  const libSearch = vm.runInContext(`DM_LIB_MORE.searchAll('Frau',{limit:5}).length>0`, ctx);
+  ok(libSearch === true, "DM_LIB_MORE.searchAll works after full load");
 
   console.log(`\n==== FULL-LOAD RESULT: ${pass} passed, ${fail} failed ====`);
   process.exit(fail ? 1 : 0);

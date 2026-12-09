@@ -30,6 +30,9 @@ function makeSandbox(conn) {
   };
   sb.__timers = [];
   sb.window = sb;
+  /* Lazy packs are quarantined behind the generated-content opt-in. The test
+     exercises the loader itself, so opt in the same way ?gen=1 does. */
+  sb.DM_GENERATED_ENABLED = true;
   sb.dispatchEvent = () => {};
   sb.Event = function (t) { this.type = t; };
   // core globals the merger extends
@@ -55,7 +58,7 @@ ok("lazy:loadKind-API", /loadKind = function/.test(lazySrc));
 // 2. representative lazy packs load on demand and merge (normal connection)
 async function scenario(conn) {
   const { sb, scripts } = makeSandbox(conn);
-  loadPackFile(sb, "dm-vocab-01.js"); // core-style chunk into __dmLibChunks (ignored by lazy merger)
+  loadPackFile(sb, "dm-sent-01.js"); // core-style chunk into __dmLibChunks
   loadPackFile(sb, "dm-lazy.js");
   // run scheduled timers, then flush the sequential prefetch chain
   sb.__timers.forEach((fn) => { try { fn(); } catch (e) {} });
@@ -73,11 +76,13 @@ async function scenario(conn) {
   }
   // on-demand: load one pack of each lazy kind straight from disk (simulates loaded script)
   if (!conn) {
-    for (const f of ["dm-vocab-03.js", "dm-sent-04.js", "dm-gram-02.js", "dm-ex-05.js", "dm-dlg-02.js", "dm-read-01.js", "dm-lis-01.js", "dm-exam-01.js"]) {
+    for (const f of ["dm-sent-04.js", "dm-gram-02.js", "dm-ex-05.js", "dm-dlg-02.js", "dm-read-01.js", "dm-lis-01.js", "dm-exam-01.js"]) {
       loadPackFile(sb, f);
     }
     sb.DM_LIB_MORE.merge();
-    ok("merge:vocab", sb.VOCAB.length > 0, "n=" + sb.VOCAB.length);
+    /* The 104k generated vocabulary packs were retired. Lazy loading must not
+       repopulate VOCAB from any remaining pack. */
+    ok("merge:vocab-retired", sb.VOCAB.length === 0, "n=" + sb.VOCAB.length);
     ok("merge:sentences", sb.SENTENCES.length > 0, "n=" + sb.SENTENCES.length);
     ok("merge:exercises", sb.SENT_FILL.length > 0, "n=" + sb.SENT_FILL.length);
     ok("merge:dialogues", (sb.DM_DIALOGS || []).length > 0);

@@ -26,6 +26,7 @@
 <script>try{var dmPre=JSON.parse(localStorage.getItem("deutsch_master_v2")||"{}");var dmTheme=dmPre&&dmPre.settings&&dmPre.settings.theme;if(dmTheme==="light"||dmTheme==="dark")document.documentElement.setAttribute("data-theme",dmTheme);}catch(e){}</script>
 </head>
 <body>
+<a class="skip-link glass" href="#main-content" data-i18n="skip_to_main">تخطَّ إلى المحتوى الرئيسي</a>
 <script src="launch.js"></script>
 <!-- Animated Background -->
 <div class="bg-animated" aria-hidden="true">
@@ -103,6 +104,7 @@
       <button class="nav-item" data-page="favorites"><span class="nav-ico">❤️</span> المفضلة <span class="badge" id="navFavBadge">0</span></button>
       <div class="nav-group" data-i18n="nav_grp_tools">الأدوات</div>
       <button class="nav-item" data-page="profile"><span class="nav-ico">👤</span> حسابي</button>
+      <button class="nav-item" data-page="account-link"><span class="nav-ico">🔗</span> <span data-i18n="account_link_nav">ربط حساب الأكاديمية</span></button>
       <div class="side-lang" id="sideLang">
         <div class="side-lang-head"><span class="nav-ico">🌐</span> <span data-i18n="set_lang">🌐 اللغة</span></div>
         <button type="button" class="btn btn-ghost sm" data-setlang="ar" data-i18n="lang_ar">🇪🇬 عربي</button>
@@ -126,7 +128,7 @@
       <button class="icon-btn hamburger" id="menuBtn" data-i18n-aria="aria_menu" aria-label="القائمة">☰</button>
       <div class="search-wrap">
         <span class="search-ico">🔍</span>
-        <input type="text" id="globalSearch" data-i18n-ph="search_ph" placeholder="ابحث: Haus / البيت / فعل / قاعدة...">
+        <input type="text" id="globalSearch" data-i18n-ph="search_ph" data-i18n-aria="search_ph" aria-label="ابحث: Haus / البيت / فعل / قاعدة..." placeholder="ابحث: Haus / البيت / فعل / قاعدة...">
         <div class="search-results" id="searchResults" tabindex="0"></div>
       </div>
 <div class="top-actions">
@@ -147,7 +149,8 @@
 
   <!-- Main -->
   <div class="main">
-    <main class="content">
+    <main class="content" id="main-content" tabindex="-1">
+      <div id="dmLibState" role="status" aria-live="polite" data-phase="loading" style="display:none;margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:rgba(245,179,1,.12);border:1px solid rgba(245,179,1,.35);font-size:13px;line-height:1.6"></div>
                         <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
       <div class="cmd-scope">
@@ -383,13 +386,13 @@
           <button class="btn btn-gold sm" id="openAddWord" data-i18n="add_word">+ إضافة كلمة</button>
         </div>
         <div class="filters glass">
-          <input type="text" id="vocabSearch" data-i18n-ph="vocab_search_ph" placeholder="ابحث بكلمة ألمانية أو عربية...">
-          <select id="filterCategory"><option value="" data-i18n="f_allcats">كل التصنيفات</option></select>
-          <select id="filterType"><option value="" data-i18n="f_alltypes">كل الأنواع</option><option value="اسم" data-i18n="t_noun">اسم</option><option value="فعل" data-i18n="t_verb">فعل</option><option value="صفة" data-i18n="t_adj">صفة</option><option value="ضمير" data-i18n="t_pron">ضمير</option><option value="أداة" data-i18n="t_part">أداة</option><option value="مفردات" data-i18n="t_vocabw">مفردات</option></select>
-          <select id="filterStatus"><option value="" data-i18n="f_allstatus">كل الحالات</option><option value="new" data-i18n="s_new">🆕 جديدة</option><option value="review" data-i18n="s_review">🔁 مراجعة</option><option value="hard" data-i18n="s_hard">🔴 صعبة</option><option value="known" data-i18n="s_known">✅ محفوظة</option><option value="later" data-i18n="s_later">⏳ لاحقًا</option></select>
-          <select id="filterArticle"><option value="" data-i18n="f_allart">der/die/das الكل</option><option value="der">der</option><option value="die">die</option><option value="das">das</option><option value="-" data-i18n="f_noart">بدون أداة</option></select>
-          <select id="filterKapitel"><option value="" data-i18n="f_allkap">كل الكبيتلات</option></select>
-          <select id="filterLevel"><option value="" data-i18n="f_alllevels">كل المستويات</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+          <input type="text" id="vocabSearch" data-i18n-ph="vocab_search_ph" data-i18n-aria="vocab_search_ph" aria-label="ابحث بكلمة ألمانية أو عربية..." placeholder="ابحث بكلمة ألمانية أو عربية...">
+          <select id="filterCategory" data-i18n-aria="f_allcats" aria-label="كل التصنيفات"><option value="" data-i18n="f_allcats">كل التصنيفات</option></select>
+          <select id="filterType" data-i18n-aria="f_alltypes" aria-label="كل الأنواع"><option value="" data-i18n="f_alltypes">كل الأنواع</option><option value="اسم" data-i18n="t_noun">اسم</option><option value="فعل" data-i18n="t_verb">فعل</option><option value="صفة" data-i18n="t_adj">صفة</option><option value="ضمير" data-i18n="t_pron">ضمير</option><option value="أداة" data-i18n="t_part">أداة</option><option value="مفردات" data-i18n="t_vocabw">مفردات</option></select>
+          <select id="filterStatus" data-i18n-aria="f_allstatus" aria-label="كل الحالات"><option value="" data-i18n="f_allstatus">كل الحالات</option><option value="new" data-i18n="s_new">🆕 جديدة</option><option value="review" data-i18n="s_review">🔁 مراجعة</option><option value="hard" data-i18n="s_hard">🔴 صعبة</option><option value="known" data-i18n="s_known">✅ محفوظة</option><option value="later" data-i18n="s_later">⏳ لاحقًا</option></select>
+          <select id="filterArticle" data-i18n-aria="f_allart" aria-label="der/die/das الكل"><option value="" data-i18n="f_allart">der/die/das الكل</option><option value="der">der</option><option value="die">die</option><option value="das">das</option><option value="-" data-i18n="f_noart">بدون أداة</option></select>
+          <select id="filterKapitel" data-i18n-aria="f_allkap" aria-label="كل الكبيتلات"><option value="" data-i18n="f_allkap">كل الكبيتلات</option></select>
+          <select id="filterLevel" data-i18n-aria="f_alllevels" aria-label="كل المستويات"><option value="" data-i18n="f_alllevels">كل المستويات</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
         </div>
         <div class="cards-grid" id="vocabGrid"></div>
       </section>
@@ -437,6 +440,15 @@
           </div>
         </div>
         <div class="flash-wrap">
+          <div class="flash-srs-stats" id="flashSrsStats" aria-live="polite">
+            <span class="flash-srs-chip"><b id="flashNewCount">0</b><span data-i18n="flash_new">جديدة</span></span>
+            <span class="flash-srs-chip"><b id="flashDueCount">0</b><span data-i18n="flash_due">مستحقة</span></span>
+            <span class="flash-srs-chip"><b id="flashLearningCount">0</b><span data-i18n="flash_learning">قيد التعلم</span></span>
+            <span class="flash-srs-chip is-overdue"><b id="flashOverdueCount">0</b><span data-i18n="flash_overdue">متأخرة</span></span>
+            <span class="flash-srs-chip"><b id="flashRemainingCount">0</b><span data-i18n="flash_remaining">متبقية</span></span>
+            <span class="flash-srs-chip"><b id="flashDoneCount">0</b><span data-i18n="flash_done">تمت</span></span>
+          </div>
+          <div class="flash-session-summary" id="flashSessionSummary"></div>
           <div class="flash-progress">
             <div class="flash-progress-top"><span class="flash-progress-label" data-i18n="flash_progress_label">التقدّم</span><span id="flashCounter">1 / 1</span></div>
             <div class="progress"><div class="progress-fill" id="flashBar"></div></div>
@@ -475,16 +487,49 @@
               </div>
             </div>
           </div>
+          <div class="flash-done hidden" id="flashDone" role="status" aria-live="polite">
+            <div class="flash-done-ico" aria-hidden="true">🎉</div>
+            <strong data-i18n="flash_session_done">أتممت جلسة المراجعة</strong>
+            <div class="flash-done-line" data-i18n="flash_done_line">راجعت {x} بطاقة في هذه الجلسة</div>
+            <div class="flash-done-chips">
+              <span><b id="flashDoneTotal">0</b> <span data-i18n="flash_done">تمت</span></span>
+              <span><b id="flashDoneNewCount">0</b> <span data-i18n="flash_new">جديدة</span></span>
+              <span><b id="flashDoneDue">0</b> <span data-i18n="flash_due">مستحقة</span></span>
+            </div>
+            <div class="flash-done-actions">
+              <button class="btn btn-green" id="flashDoneNew" data-i18n="flash_new_session">جلسة جديدة</button>
+              <button class="btn btn-ghost" id="flashDoneResume" data-i18n="flash_resume_session">متابعة الجلسة</button>
+            </div>
+            <div class="flash-next-due" id="flashNextDue"></div>
+          </div>
           <div class="flash-controls">
             <button class="btn btn-ghost" id="flashPrev" data-i18n="flash_prev">⏮ السابق</button>
-            <button class="btn btn-green" data-flash-rate="known" data-i18n="rate_easy">😊 سهل</button>
-            <button class="btn btn-gold" data-flash-rate="review" data-i18n="rate_mid">😐 متوسط</button>
-            <button class="btn btn-red" data-flash-rate="hard" data-i18n="rate_hard">😟 صعب</button>
+            <button class="btn btn-red flash-rate-btn" data-flash-rate="again"><span data-i18n="rate_forgot">😵 نسيت</span><span class="flash-rate-next" data-flash-next="again"></span></button>
+            <button class="btn btn-gold flash-rate-btn" data-flash-rate="hard"><span data-i18n="rate_hard">😟 صعب</span><span class="flash-rate-next" data-flash-next="hard"></span></button>
+            <button class="btn btn-green flash-rate-btn" data-flash-rate="good"><span data-i18n="rate_good">🙂 جيد</span><span class="flash-rate-next" data-flash-next="good"></span></button>
+            <button class="btn btn-primary flash-rate-btn" data-flash-rate="easy"><span data-i18n="rate_easy">😊 سهل</span><span class="flash-rate-next" data-flash-next="easy"></span></button>
             <button class="btn btn-ghost" id="flashNext" data-i18n="quiz_next">التالي ⏭</button>
           </div>
           <div class="flash-connections glass hidden" id="flashConnections" style="margin-top:12px;padding:12px;border-radius:12px;display:none">
             <h4 style="margin-bottom:8px" data-i18n="flash_conn_title">🔗 محتوى متصل</h4>
             <div class="row-flex" style="flex-wrap:wrap;gap:8px" id="flashConnButtons"></div>
+          </div>
+          <div class="flash-sync glass" id="flashSyncPanel">
+            <div class="flash-sync-head"><h4 data-i18n="apkg_title">تصدير / استيراد Anki</h4><span class="flash-sync-badge">.apkg</span></div>
+            <div class="flash-sync-row" id="ankiNativeRow" hidden>
+              <label class="flash-sync-deck"><span data-i18n="anki_native_deck">المجموعة في AnkiDroid</span><input id="ankiDeckName" list="ankiDeckList" value="Deutsch Master::Bildwortschatz" autocomplete="off" dir="ltr"></label>
+              <datalist id="ankiDeckList"></datalist>
+              <button class="btn btn-green sm" id="ankiSendCard" data-i18n="anki_native_send">إرسال البطاقة الحالية</button>
+              <button class="btn btn-ghost sm hidden" id="ankiGrant" data-i18n="anki_native_grant">منح الإذن</button>
+              <span class="flash-sync-status" id="ankiNativeStatus" role="status" aria-live="polite"></span>
+            </div>
+            <div class="flash-sync-row">
+              <button class="btn btn-primary sm" id="apkgExportDeck" data-i18n="apkg_export">تصدير مجموعة .apkg</button>
+              <button class="btn btn-ghost sm" id="apkgImportBtn" data-i18n="apkg_import">استيراد .apkg</button>
+              <input type="file" id="apkgImportFile" accept=".apkg,application/octet-stream,application/zip" class="hidden">
+              <span class="flash-sync-status" id="apkgStatus" role="status" aria-live="polite"></span>
+            </div>
+            <p class="flash-sync-note" data-i18n="apkg_note">التصدير يشمل بنك الصور المتحقق فقط. الاستيراد يضيف إلى «كلماتي» ولا يلمس بنك المفردات.</p>
           </div>
         </div>
       </section>
@@ -771,6 +816,14 @@
                   <svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                   <span data-i18n="continue_with_google">المتابعة مع Google</span>
                 </button>
+
+                <!-- Transition-only bridge to accounts created before Google-only.
+                     Kept separate from the normal sign-in surface; removed from
+                     view when the release policy is google_only. -->
+                <button class="btn btn-ghost btn-block auth-legacy-toggle" id="btnLegacyToggle" type="button" aria-expanded="false" aria-controls="legacyAuthSection">
+                  <span data-i18n="auth_legacy_toggle">لديك حساب قديم؟ طرق الدخول السابقة</span>
+                </button>
+                <div class="auth-legacy hidden" id="legacyAuthSection" data-auth-legacy-section>
                 <button class="btn btn-facebook" id="btnFacebook" type="button">
                   <svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M24 12.073c0-6.627-5.373-12-12-12S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                   <span data-i18n="continue_with_facebook">المتابعة مع Facebook</span>
@@ -823,14 +876,15 @@
                     <button type="button" class="btn btn-ghost btn-block" id="btnBackToPhone" data-i18n="back">العودة</button>
                   </form>
                 </div>
+                </div><!-- /#legacyAuthSection -->
 
                 <div class="auth-footer">
                   <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
                 </div>
               </div>
 
-              <!-- Password recovery -->
-              <div class="auth-pane hidden" id="authPaneRecovery">
+              <!-- Password recovery (legacy transition only; hidden in google_only) -->
+              <div class="auth-pane hidden" id="authPaneRecovery" data-auth-legacy-pane>
                 <h1 class="auth-title" data-i18n="auth_recovery_title">استعادة كلمة المرور 🔑</h1>
                 <p class="auth-sub" data-i18n="auth_recovery_sub">أدخل بريدك الإلكتروني وسنرسل إليك رابطًا آمنًا لإعادة التعيين.</p>
                 <form class="auth-form" id="recoveryForm" novalidate>
@@ -855,6 +909,12 @@
       <section class="page" id="page-profile">
         <div class="page-head"><h2 data-i18n="title_profile">👤 حسابي</h2></div>
         <div id="profileBox"></div>
+      </section>
+
+      <!-- ACCOUNT LINK / GOOGLE MIGRATION (separate from normal sign-in) -->
+      <section class="page" id="page-account-link">
+        <div class="page-head"><h2 data-i18n="account_link_title">🔗 ربط حساب الأكاديمية</h2></div>
+        <div id="accountLinkBox"><div class="muted">…</div></div>
       </section>
 
       <!-- ANALYTICS -->
@@ -1063,6 +1123,7 @@
 <script src="world.js"></script>
 <script src="life.js"></script>
 <script src="study.js"></script>
+<script src="dm-chrome-i18n.js"></script>
 <script src="dm-search.js"></script>
 <script src="push.js"></script>
 <script src="mygermany.js"></script>
@@ -1071,19 +1132,30 @@
 <script src="glab.js"></script>
 <script src="curr-a2.js"></script>
     <script src="curriculum.js"></script>
-    <script src="content/dm-vocab-01.js"></script>
-    <script src="content/dm-vocab-02.js"></script>
-    <script src="content/dm-sent-01.js"></script>
-    <script src="content/dm-sent-02.js"></script>
-    <script src="content/dm-sent-03.js"></script>
-    <script src="content/dm-gram-01.js"></script>
-    <script src="content/dm-dlg-01.js"></script>
+    <script>
+    /* DM-006/007 Phase 1 quarantine: generated library packs are archived,
+       never part of the default learner path. ?gen=1 (or an explicit global
+       opt-in before script.js) is the only archive/debug route. */
+    (function () {
+      var on = false;
+      try {
+        on = !!window.DM_GENERATED_ENABLED;
+        if (!on) {
+          var f = window.DM_PUBLISH_GENERATED;
+          on = (f === true || f === 1 || f === "1" || f === "true");
+          if (!on) on = /[?&]gen=1(?:[&#]|$)/.test(window.location.search || "");
+        }
+      } catch (e) {}
+      try { window.DM_GENERATED_ENABLED = on; } catch (e) {}
+      if (!on) return;
+      var boot = ["content/dm-sent-01.js", "content/dm-sent-02.js", "content/dm-sent-03.js", "content/dm-gram-01.js", "content/dm-dlg-01.js"];
+      var deferred = ["content/dm-ex-01.js", "content/dm-ex-02.js", "content/dm-ex-03.js", "content/dm-ex-04.js"];
+      for (var i = 0; i < boot.length; i++) document.write('<script src="' + boot[i] + '"><\/script>');
+      for (var j = 0; j < deferred.length; j++) document.write('<script defer src="' + deferred[j] + '"><\/script>');
+    })();
+    </script>
     <script src="content/dm-lib.js"></script>
     <script src="content/dm-lazy.js"></script>
-    <script defer src="content/dm-ex-01.js"></script>
-    <script defer src="content/dm-ex-02.js"></script>
-    <script defer src="content/dm-ex-03.js"></script>
-    <script defer src="content/dm-ex-04.js"></script>
     <script src="sent-a1.js"></script>
     <script src="smart.js"></script>
     <script src="assess.js"></script>
@@ -1109,13 +1181,19 @@
     <script src="reference-ency.js"></script>
     <script src="reference.js"></script>
     <script src="progress.js"></script>
+    <script src="vendor/sql-wasm.js"></script>
+    <script src="vendor/fflate.js"></script>
+    <script src="apkg.js"></script>
+    <script src="anki-bridge.js"></script>
     <script src="career.js"></script>
     <script src="home.js"></script>
     <script src="supabase-config.js"></script>
+    <script src="auth-policy.js"></script>
     <script src="auth.js"></script>
     <script src="cloud-sync.js"></script>
     <script src="profile.js"></script>
     <script src="dm-consent.js"></script>
+    <script src="dm-account-link.js"></script>
     <script src="app-init.js"></script>
     <script src="ankidroid.js"></script>
     <script src="page-state.js"></script>

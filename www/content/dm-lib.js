@@ -1,5 +1,5 @@
 /* Deutsch Master — Content Library runtime registry (ADDITIVE ONLY).
-   Packs (dm-vocab-*.js ...) push compact rows via __dmLibPush; this file merges them
+   Content packs (dm-sent-*.js, dm-gram-*.js ...) push compact rows via __dmLibPush; this file merges them
    into the live globals (VOCAB / SENTENCES / GRAMMAR / SENT_FILL / CURR_READING),
    registers reference overlays, and exposes a fast DM_LIB search index.
    - Never throws: every merge step is guarded so boot can never break.
@@ -18,7 +18,23 @@
 "use strict";
 (function () {
   var S = window.__dmLibChunks || { vocab: [], sent: [], gram: [], ex: [], dlg: [] };
-  function flat(a) { var o = []; for (var i = 0; i < a.length; i++) for (var j = 0; j < a[i].length; j++) o.push(a[i][j]); return o; }
+  /* DM-006/007: archived generated chunks stay readable for provenance but
+     are invisible to merges, registry, search and all learner surfaces unless
+     quarantine is explicitly disabled via ?gen=1 / DM_PUBLISH_GENERATED. */
+  function generatedEnabled() {
+    try {
+      if (typeof window.DM_GENERATED_ENABLED === "boolean") return window.DM_GENERATED_ENABLED;
+      var f = window.DM_PUBLISH_GENERATED;
+      if (f === true || f === 1 || f === "1" || f === "true") return true;
+      return /[?&]gen=1(?:[&#]|$)/.test((window.location && window.location.search) || "");
+    } catch (e) { return false; }
+  }
+  var GEN = generatedEnabled();
+  function rawFlat(a) { var o = []; for (var i = 0; i < a.length; i++) for (var j = 0; j < a[i].length; j++) o.push(a[i][j]); return o; }
+  function flat(a) { return GEN ? rawFlat(a) : []; }
+  /* Archived counts are telemetry only; these arrays never enter a merge. */
+  var AVROWS = rawFlat(S.vocab || []), ASROWS = rawFlat(S.sent || []), AGROWS = rawFlat(S.gram || []),
+      AEROWS = rawFlat(S.ex || []), ADROWS = rawFlat(S.dlg || []);
   var VROWS = flat(S.vocab || []), SROWS = flat(S.sent || []), GROWS = flat(S.gram || []),
       EROWS = flat(S.ex || []), DROWS = flat(S.dlg || []);
   var TYPE_AR = { noun: "اسم", verb: "فعل", adj: "صفة", pron: "ضمير", adv: "مفردات", conj: "أداة", prep: "أداة", num: "مفردات", phrase: "مفردات", func: "أداة" };
@@ -80,6 +96,7 @@
   /* ---- exercises -> SENT_FILL (deferred: ex packs load with defer;
      merged on DOMContentLoaded so first paint is never blocked) ---- */
   function mergeEx() {
+    if (!GEN) return;
     try {
       var E2 = [];
       for (var i = 0; i < (S.ex || []).length; i++) for (var j = 0; j < S.ex[i].length; j++) E2.push(S.ex[i][j]);
@@ -274,4 +291,12 @@
       return out.slice(0, opt.limit || 60);
     }
   };
+  try {
+    window.DM_LIB_QUARANTINE = {
+      generatedEnabled: GEN,
+      archivedRows: { vocab: AVROWS.length, sent: ASROWS.length, gram: AGROWS.length, ex: AEROWS.length, dlg: ADROWS.length },
+      publishedRows: { vocab: VOCAB_ROWS.length, sent: SENT_ROWS.length, gram: GRAM_ROWS.length, ex: FILL_ROWS.length, dlg: DLG_ROWS.length },
+      note: "Unreviewed generated rows are archived, not deleted."
+    };
+  } catch (e) {}
 })();

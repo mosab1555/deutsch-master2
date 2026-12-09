@@ -462,11 +462,13 @@ const txt = e => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
     fireErr("daily-start", () => chStart.click());
     await sleep(150);
     ok("daily: opens quiz content", activePage() === "page-quiz" && !!byId("quizPlay") && !byId("quizPlay").classList.contains("hidden"));
-    // answer first question (choice or write), then quit to finish quickly
+    // answer first question (choice or write), then complete the run. Quitting
+    // now abandons without recording, so exercise the daily wrapper through
+    // the normal finish path instead.
     const qOpts = document.querySelectorAll("#quizOpts .quiz-opt");
     if (qOpts.length) { fireErr("daily-answer", () => qOpts[0].click()); await sleep(300); }
     else if (!byId("quizWrite").classList.contains("hidden")) { byId("quizWriteInput").value = "der"; fireErr("daily-write", () => byId("quizWriteCheck").click()); await sleep(300); }
-    fireErr("daily-quit", () => byId("quizQuit").click());
+    fireErr("daily-finish", () => js("finishQuiz()"));
     await sleep(200);
     ok("daily: finish screen renders", !byId("quizResult").classList.contains("hidden"));
     const dKey = js("Object.keys(S.daily||{}).filter(k=>/^\\d{4}-\\d{2}-\\d{2}$/.test(k)).length");

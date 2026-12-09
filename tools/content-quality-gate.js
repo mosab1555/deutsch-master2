@@ -186,18 +186,26 @@ function validateDataset(ds) {
   }
 
   // ---- reference integrity: sentence/reading/listening -> vocab/grammar ----
+  /* The 104,640-row generated vocabulary library was retired and replaced by
+     the image-sourced RAW_K1..RAW_K10 flash deck (client/script.js). The
+     remaining sentence/reading/listening packs still carry legacy lv… refs
+     that pointed into that removed library, so vocab-ref validation is only
+     meaningful when a vocabulary dataset is actually present. Never silently
+     delete those refs: report one warning and keep validating grammar refs. */
   const vIds = new Set(vocab.map(w => w.id));
+  const checkVocabRefs = vocab.length > 0;
+  if (!checkVocabRefs) W("dataset", "reference integrity: generated vocabulary library retired; legacy vocab refs are not validated");
   const dIds = new Set(dialogues.map(d => d.id));
   for (const s of sentences) {
-    for (const v of (s.vocab || [])) if (!vIds.has(v)) E(s.id, "sentence: broken vocab ref -> " + v);
+    if (checkVocabRefs) for (const v of (s.vocab || [])) if (!vIds.has(v)) E(s.id, "sentence: broken vocab ref -> " + v);
     for (const gr of (s.grammar || [])) if (!gIds.has(gr)) E(s.id, "sentence: broken grammar ref -> " + gr);
   }
   for (const r of reading) {
-    for (const v of (r.vocab || [])) if (!vIds.has(v)) E(r.id, "reading: broken vocab ref -> " + v);
+    if (checkVocabRefs) for (const v of (r.vocab || [])) if (!vIds.has(v)) E(r.id, "reading: broken vocab ref -> " + v);
     for (const gr of (r.grammar || [])) if (!gIds.has(gr)) E(r.id, "reading: broken grammar ref -> " + gr);
   }
   for (const l of listening) {
-    for (const v of (l.vocab || [])) if (!vIds.has(v)) E(l.id, "listening: broken vocab ref -> " + v);
+    if (checkVocabRefs) for (const v of (l.vocab || [])) if (!vIds.has(v)) E(l.id, "listening: broken vocab ref -> " + v);
     for (const gr of (l.grammar || [])) if (!gIds.has(gr)) E(l.id, "listening: broken grammar ref -> " + gr);
   }
 
@@ -221,7 +229,13 @@ function validateDataset(ds) {
     }
     if (q.type === "truefalse" && typeof q.answer !== "boolean" && q.answer !== 0 && q.answer !== 1) E(q.id, "exercise: truefalse needs boolean answer");
     if (q.type === "order" && (!Array.isArray(q.words) || q.words.length < 3)) E(q.id, "exercise: order needs >=3 words");
-    if ((q.ref || []).some((r) => !vIds.has(r) && !sIds.has(r) && !gIds.has(r) && !dIds.has(r) && !rIds.has(r) && !lIds.has(r) && !xIds.has(r))) E(q.id, "exercise: broken content ref");
+    /* Legacy lv… refs pointed into the retired generated vocabulary library.
+       When that dataset is absent they are unverifiable, not broken; every
+       other content ref is still checked strictly. */
+    const refKnown = (r) => sIds.has(r) || gIds.has(r) || dIds.has(r) ||
+      rIds.has(r) || lIds.has(r) || xIds.has(r) ||
+      (checkVocabRefs ? vIds.has(r) : /^lv\d+$/.test(String(r)));
+    if ((q.ref || []).some((r) => !refKnown(r))) E(q.id, "exercise: broken content ref");
   }
   // answer-position balance (warn if >45% of choice answers sit in one slot)
   const pos = [0, 0, 0, 0];

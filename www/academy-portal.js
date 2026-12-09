@@ -1,10 +1,10 @@
-/* Deutsch Master — Academy Portal UI (Phase 1, additive, fail-closed).
+/* Deutsch Master — Academy Portal UI (additive, fail-closed).
  *
  * Renders the functional academy administration + teacher experience inside
  * client/academy.html WITHOUT touching the learner application: learner
  * pages, script.js, progress, sync, and guest isolation are never modified
  * here. Every control is wired to AcademyCore (fail-closed target gate) with
- * identity from the dedicated Staging session (AcademyAuth) — never the
+ * identity from the dedicated Academy session (AcademyAuth) — never the
  * Production learner auth;
  * when the migration is not applied, the portal shows an honest setup status
  * and disables writes instead of pretending success. No invented grades,
@@ -23,9 +23,9 @@
    statically like labsx/adv/reference/howto). */
 try {
   if (typeof I18N !== "undefined" && I18N && I18N.ar && I18N.en && I18N.de) {
-    Object.assign(I18N.ar, {acad_nav_grp:"🏫 بوابة الأكاديمية",acad_nav_overview:"نظرة الأكاديمية",acad_nav_settings:"الملف والإعدادات",acad_nav_teachers:"المعلمون والأعضاء",acad_nav_classes:"الفصول",acad_nav_enroll:"التسجيل",acad_nav_teacher:"لوحة المعلم",acad_sec_overview:"🏫 نظرة الأكاديمية",acad_refresh:"🔄 تحديث",acad_summary:"الملخص",acad_scope1_t:"نطاق المرحلة 1 (بصدق)",acad_scope1_d:"إدارة الأكاديمية والفصول والتسجيل ولوحة المعلم تعمل ببيانات حقيقية عند تهيئة قاعدة البيانات (staging فقط). الدفع والشهادات والنطاقات المخصصة خارج النطاق. المحتوى غير معتمد بعد، والامتحانات داخلية.",acad_sec_settings:"⚙️ الملف والإعدادات",acad_sec_teachers:"🧑‍🏫 المعلمون والأعضاء",acad_sec_classes:"🏷️ الفصول",acad_sec_enroll:"🎓 التسجيل",acad_sec_teacher:"📊 لوحة المعلم"});
-    Object.assign(I18N.en, {acad_nav_grp:"🏫 Academy portal",acad_nav_overview:"Academy overview",acad_nav_settings:"Profile and settings",acad_nav_teachers:"Teachers and members",acad_nav_classes:"Classes",acad_nav_enroll:"Enrollment",acad_nav_teacher:"Teacher dashboard",acad_sec_overview:"🏫 Academy overview",acad_refresh:"Refresh",acad_summary:"Summary",acad_scope1_t:"Phase 1 scope (honest)",acad_scope1_d:"Academy, class, enrollment, and teacher sections run on real data once the database is configured (staging only). Payments, certificates, and custom domains are out of scope. Content is unreviewed; exams are internal.",acad_sec_settings:"Profile and settings",acad_sec_teachers:"Teachers and members",acad_sec_classes:"Classes",acad_sec_enroll:"Enrollment",acad_sec_teacher:"Teacher dashboard"});
-    Object.assign(I18N.de, {acad_nav_grp:"🏫 Akademie-Portal",acad_nav_overview:"Akademie-Ueberblick",acad_nav_settings:"Profil und Einstellungen",acad_nav_teachers:"Lehrer und Mitglieder",acad_nav_classes:"Klassen",acad_nav_enroll:"Einschreibung",acad_nav_teacher:"Lehrer-Dashboard",acad_sec_overview:"🏫 Akademie-Ueberblick",acad_refresh:"Aktualisieren",acad_summary:"Ueberblick",acad_scope1_t:"Phase-1-Umfang (ehrlich)",acad_scope1_d:"Akademie-, Klassen-, Einschreibungs- und Lehrerbereiche nutzen echte Daten, sobald die Datenbank konfiguriert ist (nur Staging). Zahlungen, Zertifikate und Custom-Domains sind ausgenommen. Inhalte ungeprueft; Pruefungen intern.",acad_sec_settings:"Profil und Einstellungen",acad_sec_teachers:"Lehrer und Mitglieder",acad_sec_classes:"Klassen",acad_sec_enroll:"Einschreibung",acad_sec_teacher:"Lehrer-Dashboard"});
+    Object.assign(I18N.ar, {acad_nav_grp:"🏫 بوابة الأكاديمية",acad_nav_overview:"نظرة الأكاديمية",acad_nav_settings:"الملف والإعدادات",acad_nav_teachers:"المعلمون والأعضاء",acad_nav_classes:"الفصول",acad_nav_enroll:"التسجيل",acad_nav_teacher:"لوحة المعلم",acad_sec_overview:"🏫 نظرة الأكاديمية",acad_refresh:"🔄 تحديث",acad_summary:"الملخص",acad_scope1_t:"نطاق البوابة (بصدق)",acad_scope1_d:"إدارة الأكاديمية والفصول والتسجيل ولوحة المعلم تعمل ببيانات حقيقية عند تهيئة اتصال الأكاديمية المعتمد. الدفع والشهادات والنطاقات المخصصة خارج النطاق. المحتوى غير معتمد بعد، والامتحانات داخلية.",acad_sec_settings:"⚙️ الملف والإعدادات",acad_sec_teachers:"🧑‍🏫 المعلمون والأعضاء",acad_sec_classes:"🏷️ الفصول",acad_sec_enroll:"🎓 التسجيل",acad_sec_teacher:"📊 لوحة المعلم",acad_access_denied_title:"⛔ وصول غير مصرّح",acad_access_denied_msg:"هذه الصفحة متاحة لموظفي الأكاديمية فقط. يمكنك العودة إلى التطبيق التعليمي.",acad_return_learning:"العودة إلى التعلم"});
+    Object.assign(I18N.en, {acad_nav_grp:"🏫 Academy portal",acad_nav_overview:"Academy overview",acad_nav_settings:"Profile and settings",acad_nav_teachers:"Teachers and members",acad_nav_classes:"Classes",acad_nav_enroll:"Enrollment",acad_nav_teacher:"Teacher dashboard",acad_sec_overview:"🏫 Academy overview",acad_refresh:"Refresh",acad_summary:"Summary",acad_scope1_t:"Portal scope (honest)",acad_scope1_d:"Academy, class, enrollment, and teacher sections run on real data once the approved Academy connection is configured. Payments, certificates, and custom domains are out of scope. Content is unreviewed; exams are internal.",acad_sec_settings:"Profile and settings",acad_sec_teachers:"Teachers and members",acad_sec_classes:"Classes",acad_sec_enroll:"Enrollment",acad_sec_teacher:"Teacher dashboard",acad_access_denied_title:"⛔ Access denied",acad_access_denied_msg:"This page is available to academy staff only. You can return to the learning app.",acad_return_learning:"Return to learning"});
+    Object.assign(I18N.de, {acad_nav_grp:"🏫 Akademie-Portal",acad_nav_overview:"Akademie-Ueberblick",acad_nav_settings:"Profil und Einstellungen",acad_nav_teachers:"Lehrer und Mitglieder",acad_nav_classes:"Klassen",acad_nav_enroll:"Einschreibung",acad_nav_teacher:"Lehrer-Dashboard",acad_sec_overview:"🏫 Akademie-Ueberblick",acad_refresh:"Aktualisieren",acad_summary:"Ueberblick",acad_scope1_t:"Portal-Umfang (ehrlich)",acad_scope1_d:"Akademie-, Klassen-, Einschreibungs- und Lehrerbereiche nutzen echte Daten, sobald die freigegebene Akademie-Verbindung konfiguriert ist. Zahlungen, Zertifikate und Custom-Domains sind ausgenommen. Inhalte ungeprueft; Pruefungen intern.",acad_sec_settings:"Profil und Einstellungen",acad_sec_teachers:"Lehrer und Mitglieder",acad_sec_classes:"Klassen",acad_sec_enroll:"Einschreibung",acad_sec_teacher:"Lehrer-Dashboard",acad_access_denied_title:"⛔ Zugriff verweigert",acad_access_denied_msg:"Diese Seite ist nur für Akademie-Mitarbeiter verfügbar. Du kannst zur Lern-App zurückkehren.",acad_return_learning:"Zurück zum Lernen"});
   }
 } catch (e) {}
 
@@ -33,6 +33,7 @@ try {
 
   var S = {
     setup: null, user: null, memberships: [], currentAcademy: null, role: null,
+    access: null, verified: false,
     overview: { page: 1 }, teachers: { page: 1, search: "" }, classes: { page: 1, search: "" },
     enroll: { classId: null, page: 1 }, teacherDash: { classId: null, page: 1, detail: null }
   };
@@ -53,7 +54,7 @@ try {
     ar: {
       setupOk: "🟢 قاعدة بيانات الأكاديمية جاهزة ومتصلة.",
       setupMissing: "🟡 قاعدة بيانات الأكاديمية غير مُهيأة بعد: لم يُطبَّق ملف الترحيل على Supabase. القراءة والكتابة معطلة هنا — راجع تقرير المرحلة.",
-      targetDisabled: "🚫 بوابة الأكاديمية معطلة على هذا النشر: هذا النشر يستخدم مشروع الإنتاج لتطبيق المتعلم، وجداول الأكاديمية لا تُستخدم عبر الإنتاج أبدًا. يلزم اتصال Staging منفصل — وهو غير مُكوَّن هنا. تطبيق المتعلم يعمل بشكل طبيعي.",
+      targetDisabled: "🚫 بوابة الأكاديمية معطلة على هذا النشر: هذا النشر يستخدم مشروع الإنتاج لتطبيق المتعلم، وجداول الأكاديمية لا تُستخدم عبر الإنتاج أبدًا. يلزم اتصال أكاديمية منفصل ومعتمد — وهو غير مُكوَّن هنا. تطبيق المتعلم يعمل بشكل طبيعي.",
       noSupabase: "⚠️ Supabase غير مُهيأ في هذا المتصفح: التطبيق يعمل دون اتصال، وبوابة الأكاديمية للعرض فقط.",
       signin: "سجّل الدخول بحساب الأكاديمية أعلاه لاستخدام البوابة. وضع الضيف لا يملك صلاحيات إدارية.",
       acadAuthTitle: "تسجيل دخول الأكاديمية",
@@ -66,6 +67,9 @@ try {
       acadInconsistent: "اتصال الأكاديمية غير متسق: هدف العميل لا يطابق الهدف المُكوَّن. لا تُنفَّذ أي استعلامات.",
       acadInvalidCredentials: "بيانات دخول الأكاديمية غير صحيحة: تحقق من البريد الإلكتروني وكلمة المرور.",
       acadDenied: "مرفوض: ليس لديك صلاحية لهذا الإجراء في الأكاديمية.",
+      acadAccessDeniedTitle: "⛔ وصول غير مصرّح",
+      acadAccessDeniedMsg: "هذه الصفحة متاحة لموظفي الأكاديمية فقط. يمكنك العودة إلى التطبيق التعليمي.",
+      acadReturnLearning: "العودة إلى التعلم",
       noMember: "لا توجد عضوية أكاديمية لحسابك بعد. اطلب من مالك المنصة أو مدير الأكاديمية إضافتك عبر User ID.",
       myId: "معرّف المستخدم الخاص بك (انسخه وأرسله للمدير):",
       overview: "نظرة عامة", settings: "الملف والإعدادات", teachers: "المعلمون والأعضاء",
@@ -74,7 +78,7 @@ try {
     en: {
       setupOk: "🟢 Academy database is ready and connected.",
       setupMissing: "🟡 Academy database is not configured yet: the migration was not applied. Reads/writes are disabled here — see the phase report.",
-      targetDisabled: "Academy portal is disabled on this deployment: this deployment uses the Production project for the learner app, and Academy tables are never queried via Production. A separate Staging connection is required — it is not configured here. The learner app works normally.",
+      targetDisabled: "Academy portal is disabled on this deployment: this deployment uses the Production project for the learner app, and Academy tables are never queried via Production. A separate approved Academy connection is required — it is not configured here. The learner app works normally.",
       noSupabase: "⚠️ Supabase is not configured in this browser: the app works offline; the academy portal is view-only.",
       signin: "Sign in with your Academy account above to use the portal. Guest mode has no admin rights.",
       acadAuthTitle: "Academy sign-in",
@@ -87,6 +91,9 @@ try {
       acadInconsistent: "Academy connection is inconsistent: the client target does not match the configured target. No queries are issued.",
       acadInvalidCredentials: "Invalid Academy credentials: check the email and password.",
       acadDenied: "Permission denied: you lack Academy permission for this action.",
+      acadAccessDeniedTitle: "⛔ Access denied",
+      acadAccessDeniedMsg: "This page is available to academy staff only. You can return to the learning app.",
+      acadReturnLearning: "Return to learning",
       noMember: "Your account has no academy membership yet. Ask a platform owner or academy manager to add you via User ID.",
       myId: "Your User ID (copy and send it to the manager):",
       overview: "Overview", settings: "Profile & settings", teachers: "Teachers & members",
@@ -95,7 +102,7 @@ try {
     de: {
       setupOk: "🟢 Akademie-Datenbank ist bereit und verbunden.",
       setupMissing: "🟡 Akademie-Datenbank ist noch nicht konfiguriert: Die Migration wurde nicht angewendet.",
-      targetDisabled: "Akademie-Portal ist auf diesem Deployment deaktiviert: Dieses Deployment nutzt das Produktionsprojekt für die Lern-App, und Akademie-Tabellen werden niemals über Produktion abgefragt. Eine separate Staging-Verbindung ist erforderlich — sie ist hier nicht konfiguriert. Die Lern-App funktioniert normal.",
+      targetDisabled: "Akademie-Portal ist auf diesem Deployment deaktiviert: Dieses Deployment nutzt das Produktionsprojekt für die Lern-App, und Akademie-Tabellen werden niemals über Produktion abgefragt. Eine separate freigegebene Akademie-Verbindung ist erforderlich — sie ist hier nicht konfiguriert. Die Lern-App funktioniert normal.",
       noSupabase: "⚠️ Supabase ist in diesem Browser nicht konfiguriert: Die App arbeitet offline; das Portal ist nur Ansicht.",
       signin: "Melde dich oben mit deinem Akademie-Konto an, um das Portal zu nutzen. Gastmodus hat keine Admin-Rechte.",
       acadAuthTitle: "Akademie-Anmeldung",
@@ -108,6 +115,9 @@ try {
       acadInconsistent: "Akademie-Verbindung ist inkonsistent: Das Client-Ziel stimmt nicht mit dem konfigurierten Ziel überein. Es werden keine Abfragen ausgeführt.",
       acadInvalidCredentials: "Ungültige Akademie-Anmeldedaten: E-Mail und Passwort prüfen.",
       acadDenied: "Zugriff verweigert: Keine Akademie-Berechtigung für diese Aktion.",
+      acadAccessDeniedTitle: "⛔ Zugriff verweigert",
+      acadAccessDeniedMsg: "Diese Seite ist nur für Akademie-Mitarbeiter verfügbar. Du kannst zur Lern-App zurückkehren.",
+      acadReturnLearning: "Zurück zum Lernen",
       noMember: "Dein Konto hat noch keine Akademie-Mitgliedschaft. Bitte einen Plattform-Owner oder Manager um Hinzufügen per User-ID.",
       myId: "Deine User-ID (kopieren und an den Manager senden):",
       overview: "Überblick", settings: "Profil & Einstellungen", teachers: "Lehrer & Mitglieder",
@@ -133,16 +143,16 @@ try {
       b.innerHTML = '<div class="panel glass" style="border-color:#a80">⚠️ ' + esc(tr("noSupabase")) + "</div>";
     } else if (!s.configured && (s.reason === "target_disabled" || (s.code === "TARGET_DISABLED"))) {
       // Fail-closed deployment state: Production target never queries Academy
-      // tables. Never claim a Staging connection exists when it does not.
+      // tables. Never claim an approved Academy connection exists when it does not.
       b.innerHTML = '<div class="panel glass" style="border-color:#a33">🚫 ' + esc(tr("targetDisabled")) +
-        '<div class="muted">Academy target gate: explicit Staging ref required; Production is default-deny.</div></div>';
+        '<div class="muted">Academy target gate: an explicitly approved Academy connection is required; the learner Production target is default-deny.</div></div>';
     } else if (!s.configured && (s.reason === "inconsistent_target" || (s.code === "INCONSISTENT_TARGET"))) {
       b.innerHTML = '<div class="panel glass" style="border-color:#a33">🚫 ' + esc(tr("acadInconsistent")) + "</div>";
     } else if (!s.configured && (s.reason === "signin_required" || (s.code === "SIGNIN_REQUIRED"))) {
       b.innerHTML = '<div class="panel glass" style="border-color:#a80">🔑 ' + esc(tr("acadSigninRequired")) + "</div>";
     } else if (!s.configured) {
       b.innerHTML = '<div class="panel glass" style="border-color:#a80">🟡 ' + esc(tr("setupMissing")) +
-        '<div class="muted">supabase/migrations/20261015000000_academy_core.sql — staging only, never production.</div></div>';
+        '<div class="muted">Apply supabase/migrations/20261015000000_academy_core.sql to the approved Academy project only — never to the learner production database.</div></div>';
     } else {
       b.innerHTML = '<div class="panel glass" style="border-color:#0a4">🟢 ' + esc(tr("setupOk")) + "</div>";
     }
@@ -165,7 +175,7 @@ try {
       teacher: "teacher 🧑‍🏫", student: "student 🎓" }[r] || r;
   }
 
-  // Dedicated Academy identity: the Staging session owned by AcademyAuth.
+    // Dedicated Academy identity: the session owned by AcademyAuth.
   function academyUser() {
     try {
       if (window.AcademyAuth && typeof window.AcademyAuth.getUser === "function") {
@@ -185,6 +195,8 @@ try {
     try { S.memberships = []; } catch (e2) {}
     try { S.currentAcademy = null; } catch (e3) {}
     try { S.role = null; } catch (e4) {}
+    try { S.access = null; } catch (e4b) {}
+    try { S.verified = false; } catch (e4c) {}
     try { S.overview = { page: 1 }; } catch (e5) {}
     try { S.teachers = { page: 1, search: "" }; } catch (e6) {}
     try { S.classes = { page: 1, search: "" }; } catch (e7) {}
@@ -207,6 +219,126 @@ try {
         window.__academyPortalResetReason = reason || "reset";
       }
     } catch (e12) {}
+    // Fail closed: no verified role means no portal navigation or pages.
+    try { applyAccessVisibility(null); } catch (e13) {}
+    // If an Academy page is on screen when access is lost, leave it instead
+    // of showing an empty administration shell.
+    try { leaveUnauthorizedActivePage(null); } catch (e14) {}
+  }
+
+  // Verify the selected academy role from the live membership rows returned
+  // through RLS. Never derive a role from localStorage, URL input, or a
+  // client-supplied flag: an unrecognized/inactive/missing row yields no
+  // access at all.
+  function syncPortalAccess() {
+    var C = null;
+    try { C = window.AcademyCore || null; } catch (e) {}
+    var access = { verified: false, academyId: null, role: null, pages: [] };
+    if (S.user && S.currentAcademy && C && typeof C.portalAccessFromMemberships === "function") {
+      try { access = C.portalAccessFromMemberships(S.memberships, S.currentAcademy); } catch (e2) {}
+    }
+    S.access = access;
+    S.verified = !!access.verified;
+    S.role = access.role || null;
+    return access;
+  }
+  function currentPortalAccess() {
+    if (!S.user) return { verified: false, academyId: null, role: null, pages: [] };
+    if (S.access && S.access.academyId === S.currentAcademy) return S.access;
+    return syncPortalAccess();
+  }
+  function pageAllowed(page) {
+    var C = null;
+    try { C = window.AcademyCore || null; } catch (e) {}
+    var access = currentPortalAccess();
+    if (!access.verified || !access.role || !C || typeof C.canAccessPortalPage !== "function") return false;
+    try { return C.canAccessPortalPage(access.role, page) === true; } catch (e2) { return false; }
+  }
+  function canManageCurrentAcademy() {
+    var C = null;
+    try { C = window.AcademyCore || null; } catch (e) {}
+    if (!S.verified || !S.currentAcademy || !C || typeof C.canManageAcademy !== "function") return false;
+    try {
+      return C.canManageAcademy({
+        userId: S.user && S.user.id,
+        isPlatformOwner: S.role === "platform_owner",
+        memberships: S.memberships
+      }, S.currentAcademy) === true;
+    } catch (e2) { return false; }
+  }
+
+  // Apply the verified role to static navigation and page sections. Anything
+  // not explicitly permitted stays hidden (initial HTML is hidden too).
+  function applyAccessVisibility(access) {
+    var C = null;
+    try { C = window.AcademyCore || null; } catch (e) {}
+    var pages = (access && access.verified && Array.isArray(access.pages)) ? access.pages : [];
+    var role = (access && access.verified) ? access.role : null;
+    var any = pages.length > 0 && !!role;
+    try {
+      var group = document.querySelector("[data-academy-nav-group]");
+      if (group && group.classList) group.classList.toggle("hidden", !any);
+    } catch (e2) {}
+    try {
+      document.querySelectorAll("[data-academy-nav][data-page]").forEach(function (btn) {
+        var page = btn.getAttribute("data-page");
+        var allowed = !!(any && C && typeof C.canAccessPortalPage === "function" &&
+          C.canAccessPortalPage(role, page) === true);
+        if (btn.classList) btn.classList.toggle("hidden", !allowed);
+        try { btn.setAttribute("aria-hidden", allowed ? "false" : "true"); } catch (e3) {}
+      });
+    } catch (e4) {}
+    try {
+      document.querySelectorAll("[data-academy-page]").forEach(function (sec) {
+        var page = sec.getAttribute("data-academy-page");
+        var allowed = !!(any && C && typeof C.canAccessPortalPage === "function" &&
+          C.canAccessPortalPage(role, page) === true);
+        if (sec.classList) sec.classList.toggle("hidden", !allowed);
+      });
+    } catch (e5) {}
+  }
+
+  function leaveUnauthorizedActivePage(access) {
+    try {
+      var active = document.querySelector(".page.active");
+      if (!active || !active.hasAttribute("data-academy-page")) return;
+      var page = active.getAttribute("data-academy-page");
+      var C = null;
+      try { C = window.AcademyCore || null; } catch (e) {}
+      var allowed = !!(access && access.verified && access.role && C &&
+        typeof C.canAccessPortalPage === "function" &&
+        C.canAccessPortalPage(access.role, page) === true);
+      if (!allowed && typeof showPage === "function") showPage("dashboard");
+    } catch (e) {}
+  }
+
+  var PORTAL_RENDERERS = [
+    { page: "academy-overview", body: "acadOverviewBody", render: renderOverview },
+    { page: "academy-settings", body: "acadSettingsBody", render: renderSettings },
+    { page: "academy-teachers", body: "acadTeachersBody", render: renderTeachers },
+    { page: "academy-classes", body: "acadClassesBody", render: renderClasses },
+    { page: "academy-enroll", body: "acadEnrollBody", render: renderEnroll },
+    { page: "teacher", body: "acadTeacherBody", render: renderTeacherDash }
+  ];
+  async function renderPermittedPages(access) {
+    var C = null;
+    try { C = window.AcademyCore || null; } catch (e) {}
+    var tasks = [];
+    for (var i = 0; i < PORTAL_RENDERERS.length; i++) {
+      var spec = PORTAL_RENDERERS[i];
+      var allowed = !!(access && access.verified && access.role && C &&
+        typeof C.canAccessPortalPage === "function" &&
+        C.canAccessPortalPage(access.role, spec.page) === true);
+      if (!allowed) {
+        try {
+          var n = el(spec.body);
+          if (n) n.innerHTML = "";
+        } catch (e2) {}
+        continue;
+      }
+      try { tasks.push(Promise.resolve(spec.render())); } catch (e3) {}
+    }
+    await Promise.all(tasks);
   }
 
   async function refreshAll() {
@@ -226,7 +358,7 @@ try {
       renderSelector();
       statusBanner();
       renderAuthBox();
-      await Promise.all([renderOverview(), renderSettings(), renderTeachers(), renderClasses(), renderEnroll(), renderTeacherDash()]);
+      await renderPermittedPages(null);
       return;
     }
     // Fresh session check (never trust a stale cached user alone).
@@ -245,7 +377,7 @@ try {
       renderSelector();
       statusBanner();
       renderAuthBox();
-      await Promise.all([renderOverview(), renderSettings(), renderTeachers(), renderClasses(), renderEnroll(), renderTeacherDash()]);
+      await renderPermittedPages(null);
       return;
     }
     try { S.user = freshUser; }
@@ -260,7 +392,7 @@ try {
       renderSelector();
       statusBanner();
       renderAuthBox();
-      await Promise.all([renderOverview(), renderSettings(), renderTeachers(), renderClasses(), renderEnroll(), renderTeacherDash()]);
+      await renderPermittedPages(null);
       return;
     }
     if (S.setup && S.setup.configured && S.user) {
@@ -272,10 +404,20 @@ try {
         renderSelector();
         statusBanner();
         renderAuthBox();
-        await Promise.all([renderOverview(), renderSettings(), renderTeachers(), renderClasses(), renderEnroll(), renderTeacherDash()]);
+        await renderPermittedPages(null);
         return;
       }
-      S.memberships = (m && m.data) || [];
+      // Any membership read error (RLS denial, malformed response, or an
+      // unexpected status) is unverifiable: fail closed without rendering.
+      if (!m || m.error || m.code || !Array.isArray(m.data)) {
+        resetPortalState("membership_unverified");
+        renderSelector();
+        statusBanner();
+        renderAuthBox();
+        await renderPermittedPages(null);
+        return;
+      }
+      S.memberships = m.data;
     } else {
       S.memberships = [];
     }
@@ -288,19 +430,18 @@ try {
       }
       if (!stillMember) S.currentAcademy = S.memberships.length ? S.memberships[0].academy_id : null;
     }
-    S.role = null;
-    if (S.currentAcademy) {
-      for (var i = 0; i < S.memberships.length; i++) {
-        if (S.memberships[i].academy_id === S.currentAcademy) S.role = S.memberships[i].role;
-      }
-    }
+    // Verified role only (active row + recognized role). Unknown/missing
+    // roles get zero pages; the nav and every portal section stay hidden.
+    var access = syncPortalAccess();
+    applyAccessVisibility(access);
+    leaveUnauthorizedActivePage(access);
     renderSelector();
     statusBanner();
     renderAuthBox();
-    await Promise.all([renderOverview(), renderSettings(), renderTeachers(), renderClasses(), renderEnroll(), renderTeacherDash()]);
+    await renderPermittedPages(access);
   }
 
-  // Dedicated Academy sign-in/status box (Staging-only, operator accounts).
+    // Dedicated Academy sign-in/status box (approved connection, operator accounts).
   // Rendered dynamically so static HTML needs no new translation keys.
   function renderAuthBox() {
     var box = el("acadAuthBox");
@@ -416,6 +557,7 @@ try {
     var box = el("acadOverviewBody");
     if (!box) return;
     var C = window.AcademyCore;
+    if (!pageAllowed("academy-overview")) { box.innerHTML = ""; return; }
     if (!S.currentAcademy) { box.innerHTML = '<div class="muted">' + esc(tr("noMember")) + "</div>"; return; }
     box.innerHTML = '<div class="muted">…</div>';
     var cls = await C.listClasses(S.currentAcademy, { page: 1, size: 5 });
@@ -440,6 +582,7 @@ try {
     var box = el("acadSettingsBody");
     if (!box) return;
     var C = window.AcademyCore;
+    if (!pageAllowed("academy-settings")) { box.innerHTML = ""; return; }
     if (!S.currentAcademy) { box.innerHTML = '<div class="muted">' + esc(tr("noMember")) + "</div>"; return; }
     if (!C.canManageAcademy({ userId: S.user && S.user.id, isPlatformOwner: false, memberships: S.memberships }, S.currentAcademy)) {
       // Platform-owner check needs server truth; show read-only + honest note.
@@ -481,6 +624,7 @@ try {
     var box = el("acadTeachersBody");
     if (!box) return;
     var C = window.AcademyCore;
+    if (!pageAllowed("academy-teachers")) { box.innerHTML = ""; return; }
     if (!S.currentAcademy) { box.innerHTML = '<div class="muted">' + esc(tr("noMember")) + "</div>"; return; }
     var st = S.teachers;
     box.innerHTML =
@@ -489,7 +633,7 @@ try {
       '<button class="btn btn-ghost sm" id="acadTNext">›</button></div>' +
       '<div id="acadTList"><div class="muted">…</div></div>' +
       '<div class="panel glass"><h4>➕ إضافة عضو موجود (User ID + دور)</h4>' +
-      '<div class="muted">يُضاف فقط مستخدم مسجّل حاليًا (UUID). لا تُرسَل دعوات بريدية تلقائيًا في المرحلة 1 — أرسل الـ User ID خارج التطبيق (واتساب/مقابلة) ثم أدخله هنا. لا يمكنك منح نفسك دورًا مميزًا.</div>' +
+      '<div class="muted">يُضاف فقط مستخدم مسجّل حاليًا (UUID). لا تُرسَل دعوات بريدية تلقائيًا في هذه النسخة — أرسل الـ User ID خارج التطبيق (واتساب/مقابلة) ثم أدخله هنا. لا يمكنك منح نفسك دورًا مميزًا.</div>' +
       '<div class="row-flex"><input id="acadTUid" class="full-input" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" style="flex:2">' +
       '<select id="acadTRole"><option value="student">student</option><option value="teacher">teacher</option>' +
       '<option value="academy_admin">academy_admin</option><option value="academy_owner">academy_owner</option></select>' +
@@ -503,7 +647,9 @@ try {
       if (r.error) { list.innerHTML = '<div class="muted">⛔ ' + esc(denied(r)) + "</div>"; return; }
       var rows = (r.data || []).filter(function (m) {
         if (!st.search) return true;
-        return String(m.user_id).toLowerCase().indexOf(st.search.toLowerCase()) >= 0 || String(m.role).indexOf(st.search) >= 0;
+        return String(m.user_id).toLowerCase().indexOf(st.search.toLowerCase()) >= 0 ||
+          String(m.role).indexOf(st.search) >= 0 ||
+          String(m.student_no || "").toLowerCase().indexOf(st.search.toLowerCase()) >= 0;
       });
       if (!rows.length) { list.innerHTML = '<div class="muted">لا يوجد أعضاء بعد — أضف أول عضو أعلاه.</div>'; }
       else {
@@ -511,15 +657,19 @@ try {
         var names = {};
         (prof.data || []).forEach(function (p) { names[p.id] = p.display_name || ""; });
         list.innerHTML = rows.map(function (m) {
-          return '<div class="device-item"><div class="device-info"><strong dir="ltr">' + esc(m.user_id.slice(0, 8)) + '…</strong> ' +
+          return '<div class="device-item" data-member-card="' + esc(m.user_id) + '"><div class="device-info"><strong dir="ltr">' + esc(m.user_id.slice(0, 8)) + '…</strong> ' +
             "<span>" + esc(names[m.user_id] || "") + "</span> " +
-            '<span class="provider-badge">' + esc(roleLabel(m.role)) + "</span></div>" +
+            '<span class="provider-badge">' + esc(roleLabel(m.role)) + "</span> " +
+            (m.role === "student" ? '<span class="provider-badge" dir="ltr">#' + esc(m.student_no || "—") + "</span>" : "") +
+            "</div>" +
             '<div class="row-flex"><select data-role-for="' + esc(m.user_id) + '">' +
             ["student", "teacher", "academy_admin", "academy_owner"].map(function (rl) {
               return '<option value="' + rl + '"' + (m.role === rl ? " selected" : "") + ">" + rl + "</option>";
             }).join("") + "</select>" +
             '<button class="btn btn-ghost sm" data-save-member="' + esc(m.user_id) + '">حفظ الدور</button>' +
-            '<button class="btn btn-red sm" data-remove-member="' + esc(m.user_id) + '">إزالة</button></div></div>';
+            (m.role === "student" ? '<button class="btn btn-ghost sm" data-link-code="' + esc(m.user_id) + '">🔑 رمز الربط</button>' : "") +
+            '<button class="btn btn-red sm" data-remove-member="' + esc(m.user_id) + '">إزالة</button></div>' +
+            '<div class="muted" data-code-slot="' + esc(m.user_id) + '"></div></div>';
         }).join("");
         list.querySelectorAll("[data-save-member]").forEach(function (b) {
           b.addEventListener("click", async function () {
@@ -537,6 +687,76 @@ try {
             var rr = await C.removeMember(S.currentAcademy, uid);
             toast(rr.error ? ("⛔ " + denied(rr)) : "✅ أُزيل العضو (حسابه وسجله intact)", rr.error ? "err" : "ok");
             if (!rr.error) { try { await C.logAudit(S.currentAcademy, "member.remove", "member", uid, {}); } catch (e) {} load(); }
+          });
+        });
+        list.querySelectorAll("[data-link-code]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var uid = b.getAttribute("data-link-code");
+            var slot = list.querySelector('[data-code-slot="' + uid + '"]');
+            if (!slot) return;
+            slot.textContent = "…";
+            var rr = await C.createLinkCode(S.currentAcademy, uid);
+            slot.textContent = "";
+            if (rr.error || !rr.data || !rr.data.code) {
+              var em = document.createElement("div");
+              em.className = "muted";
+              em.textContent = "⛔ " + (rr.code === "BRIDGE_DISABLED" || rr.code === "SETUP_REQUIRED"
+                ? "دالة الرموز غير مهيأة بعد. طبّق ترحيل الطلاب وفعّل academy-link-codes."
+                : denied(rr));
+              slot.appendChild(em);
+              return;
+            }
+            var d = rr.data;
+            var card = document.createElement("div");
+            card.className = "panel glass";
+            card.style.marginTop = "8px";
+            var h = document.createElement("h4");
+            h.textContent = "🔑 رمز ربط لمرة واحدة";
+            card.appendChild(h);
+            var no = document.createElement("div");
+            no.className = "muted";
+            no.textContent = "الرقم الدراسي: " + String(d.studentNo || "—");
+            card.appendChild(no);
+            var codeEl = document.createElement("div");
+            codeEl.setAttribute("dir", "ltr");
+            codeEl.style.fontSize = "1.2rem";
+            codeEl.style.letterSpacing = "2px";
+            codeEl.textContent = String(d.code);
+            card.appendChild(codeEl);
+            var exp = document.createElement("div");
+            exp.className = "muted";
+            exp.textContent = "صالح حتى: " + String(d.expiresAt || "—") + " (مرة واحدة فقط، لا يُخزَّن الرمز بعد إغلاق هذه البطاقة).";
+            card.appendChild(exp);
+            var btns = document.createElement("div");
+            btns.className = "row-flex";
+            var copy = document.createElement("button");
+            copy.type = "button";
+            copy.className = "btn btn-ghost sm";
+            copy.textContent = "📋 نسخ الرمز";
+            copy.addEventListener("click", function () {
+              var text = String(d.code);
+              try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(text).then(function () { copy.textContent = "✅ نُسخ"; })
+                    .catch(function () { copy.textContent = "انسخه يدويًا"; });
+                } else copy.textContent = "انسخه يدويًا";
+              } catch (e) { copy.textContent = "انسخه يدويًا"; }
+            });
+            btns.appendChild(copy);
+            var revoke = document.createElement("button");
+            revoke.type = "button";
+            revoke.className = "btn btn-red sm";
+            revoke.textContent = "إلغاء الرمز";
+            revoke.addEventListener("click", async function () {
+              var rv = await C.revokeLink(S.currentAcademy, uid);
+              if (rv.error) { toast("⛔ " + denied(rv), "err"); return; }
+              slot.textContent = "";
+              toast("✅ أُلغي الرمز", "ok");
+            });
+            btns.appendChild(revoke);
+            card.appendChild(btns);
+            slot.appendChild(card);
+            try { await C.logAudit(S.currentAcademy, "member.link_code", "member", uid, { studentNo: d.studentNo || null }); } catch (e) {}
           });
         });
       }
@@ -560,18 +780,21 @@ try {
     var box = el("acadClassesBody");
     if (!box) return;
     var C = window.AcademyCore;
+    if (!pageAllowed("academy-classes")) { box.innerHTML = ""; return; }
     if (!S.currentAcademy) { box.innerHTML = '<div class="muted">' + esc(tr("noMember")) + "</div>"; return; }
     var st = S.classes;
+    var canManage = canManageCurrentAcademy();
     box.innerHTML =
       '<div class="row-flex"><input id="acadCSearch" class="full-input" style="flex:1" placeholder="بحث باسم الفصل…">' +
       '<button class="btn btn-ghost sm" id="acadCPrev">‹</button><span class="muted" id="acadCPage"></span>' +
       '<button class="btn btn-ghost sm" id="acadCNext">›</button></div>' +
       '<div id="acadCList"><div class="muted">…</div></div>' +
+      (!canManage ? '<div class="muted">👁️ عرض الفصول المسندة إليك فقط. إنشاء/تعديل/أرشفة الفصول وتعيين المعلمين من صلاحيات مدير الأكاديمية.</div>' :
       '<div class="panel glass"><h4>➕ فصل جديد</h4>' +
       '<div class="row-flex"><input id="acadCName" class="full-input" style="flex:2" placeholder="اسم الفصل (2..120)" maxlength="120">' +
       '<select id="acadCLevel"><option value="">—</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>' +
       '<button class="btn btn-primary sm" id="acadCCreate">إنشاء</button></div>' +
-      '<div class="muted" id="acadCMsg"></div></div>';
+      '<div class="muted" id="acadCMsg"></div>' + (canManage ? "</div>" : ""));
     async function load() {
       var list = el("acadCList");
       var r = await C.listClasses(S.currentAcademy, { page: st.page, size: C.PAGE_SIZE, search: st.search });
@@ -579,22 +802,29 @@ try {
       if (r.code === "SETUP_REQUIRED") { list.innerHTML = '<div class="muted">' + esc(tr("setupMissing")) + "</div>"; return; }
       if (r.error) { list.innerHTML = '<div class="muted">⛔ ' + esc(denied(r)) + "</div>"; return; }
       var rows = r.data || [];
-      if (!rows.length) { list.innerHTML = '<div class="muted">لا توجد فصول بعد — أنشئ أول فصل أدناه.</div>'; }
+      if (!rows.length) {
+        list.innerHTML = canManage
+          ? '<div class="muted">لا توجد فصول بعد — أنشئ أول فصل أدناه.</div>'
+          : '<div class="muted">لا توجد فصول مسندة إليك بعد.</div>';
+      }
       else {
         list.innerHTML = rows.map(function (c) {
+          var manageControls = canManage
+            ? ('<input data-cname="' + esc(c.id) + '" class="full-input" value="' + esc(c.name) + '" maxlength="120" style="flex:2">' +
+              '<select data-clevel="' + esc(c.id) + '"><option value="">—</option>' +
+              ["A1", "A2", "B1", "B2"].map(function (L) {
+                return '<option' + (c.level === L ? " selected" : "") + ">" + L + "</option>";
+              }).join("") + "</select>" +
+              '<button class="btn btn-ghost sm" data-csave="' + esc(c.id) + '">حفظ</button>' +
+              (c.archived_at
+                ? '<button class="btn btn-ghost sm" data-cunarch="' + esc(c.id) + '">إلغاء الأرشفة</button>'
+                : '<button class="btn btn-ghost sm" data-carch="' + esc(c.id) + '">أرشفة</button>') +
+              '<button class="btn btn-ghost sm" data-cteacher="' + esc(c.id) + '">👥 المعلمون</button>')
+            : "";
           return '<div class="device-item"><div class="device-info"><strong>' + esc(c.name) + "</strong> " +
             '<span class="provider-badge">' + esc(c.level || "—") + "</span> " +
             (c.archived_at ? '<span class="provider-badge">🗄️ archived</span>' : "") + "</div>" +
-            '<div class="row-flex"><input data-cname="' + esc(c.id) + '" class="full-input" value="' + esc(c.name) + '" maxlength="120" style="flex:2">' +
-            '<select data-clevel="' + esc(c.id) + '"><option value="">—</option>' +
-            ["A1", "A2", "B1", "B2"].map(function (L) {
-              return '<option' + (c.level === L ? " selected" : "") + ">" + L + "</option>";
-            }).join("") + "</select>" +
-            '<button class="btn btn-ghost sm" data-csave="' + esc(c.id) + '">حفظ</button>' +
-            (c.archived_at
-              ? '<button class="btn btn-ghost sm" data-cunarch="' + esc(c.id) + '">إلغاء الأرشفة</button>'
-              : '<button class="btn btn-ghost sm" data-carch="' + esc(c.id) + '">أرشفة</button>') +
-            '<button class="btn btn-ghost sm" data-cteacher="' + esc(c.id) + '">👥 المعلمون</button>' +
+            '<div class="row-flex">' + manageControls +
             '<button class="btn btn-ghost sm" data-cenroll="' + esc(c.id) + '">🎓 التسجيل</button></div>' +
             '<div class="muted" data-cteachers="' + esc(c.id) + '"></div></div>';
         }).join("");
@@ -676,7 +906,8 @@ try {
     el("acadCPrev").addEventListener("click", function () { st.page = Math.max(1, st.page - 1); load(); });
     el("acadCNext").addEventListener("click", function () { st.page = st.page + 1; load(); });
     el("acadCSearch").addEventListener("input", function (e) { st.search = e.target.value.trim(); st.page = 1; load(); });
-    el("acadCCreate").addEventListener("click", async function () {
+    var createBtn = el("acadCCreate");
+    if (createBtn && canManage) createBtn.addEventListener("click", async function () {
       var r = await C.createClass(S.currentAcademy, { name: el("acadCName").value, level: el("acadCLevel").value || null });
       var msg = el("acadCMsg");
       if (msg) msg.textContent = r.error ? ("⛔ " + denied(r)) : "✅ تم إنشاء الفصل";
@@ -692,6 +923,7 @@ try {
     var box = el("acadEnrollBody");
     if (!box) return;
     var C = window.AcademyCore;
+    if (!pageAllowed("academy-enroll")) { box.innerHTML = ""; return; }
     if (!S.currentAcademy) { box.innerHTML = '<div class="muted">' + esc(tr("noMember")) + "</div>"; return; }
     var cls = await C.listClasses(S.currentAcademy, { page: 1, size: C.MAX_PAGE_SIZE });
     var classes = (cls.data || []).filter(function (c) { return !c.archived_at; });
@@ -759,6 +991,7 @@ try {
     var box = el("acadTeacherBody");
     if (!box) return;
     var C = window.AcademyCore;
+    if (!pageAllowed("teacher")) { box.innerHTML = ""; return; }
     if (!S.user) { box.innerHTML = '<div class="muted">' + esc(tr("signin")) + "</div>"; return; }
     var mine = await C.myTeachingClasses({ page: 1, size: C.MAX_PAGE_SIZE });
     if (isAcademyBlocked(mine)) { box.innerHTML = '<div class="muted">🚫 ' + esc(denied(mine)) + "</div>"; return; }
@@ -802,9 +1035,10 @@ try {
       var cards = [];
       for (var i = 0; i < rows.length; i++) {
         var sid = rows[i].student_id;
-        var pr = await C.getStudentProgress(sid);
+        var pr = await C.getBridgedProgress(S.currentAcademy, S.teacherDash.classId, sid);
         var sum = pr.summary || C.aggregateProgress(null);
-        cards.push({ sid: sid, name: names[sid] || "", sum: sum, denied: !!pr.error, err: pr.error || null });
+        cards.push({ sid: sid, name: names[sid] || "", sum: sum, denied: !!pr.error,
+          err: pr.error || null, code: pr.code || null });
       }
       list.innerHTML = cards.map(function (c) {
         if (c.denied) {
@@ -812,13 +1046,21 @@ try {
             "<span>" + esc(c.name) + "</span></div><div class=\"muted\">⛔ " + esc((c.err && c.err.error) || "not authorized") + "</div></div>";
         }
         var s = c.sum;
-        var body = s.hasData
-          ? ("✅ محاولات: <b>" + s.totalAnswered + "</b> • دقة: <b>" + s.accuracy + "٪</b> • أخطاء مفتوحة: <b>" + s.mistakesOpen + "</b> • مراجعة مستحقة: <b>" + s.dueReview + "</b>" +
-            (s.weekly && s.weekly.hasData ? (" • آخر ٧ أيام: <b>" + s.weekly.curAns + "</b> (" + s.weekly.curPct + "٪)") : ""))
-          : "📭 لا توجد بيانات تقدم بعد لهذا الطالب.";
+        var body;
+        if (c.code === "LINK_REQUIRED") {
+          body = "🔗 لم يربط الطالب حسابه بعد. سلّم مدير الأكاديمية رمز ربط للطالب من صفحة الأعضاء.";
+        } else if (c.code === "BRIDGE_DISABLED") {
+          body = "🔌 جسر التقدم غير مهيأ في هذا البناء؛ لا تُعرض أرقام وهمية.";
+        } else {
+          body = s.hasData
+            ? ("✅ محاولات: <b>" + s.totalAnswered + "</b> • دقة: <b>" + s.accuracy + "٪</b> • أخطاء مفتوحة: <b>" + s.mistakesOpen + "</b> • مراجعة مستحقة: <b>" + s.dueReview + "</b>" +
+              (s.weekly && s.weekly.hasData ? (" • آخر ٧ أيام: <b>" + s.weekly.curAns + "</b> (" + s.weekly.curPct + "٪)") : ""))
+            : "📭 لا توجد بيانات تقدم بعد لهذا الطالب.";
+        }
         return '<div class="device-item"><div class="device-info"><strong dir="ltr">' + esc(c.sid.slice(0, 8)) + '…</strong> ' +
           "<span>" + esc(c.name) + "</span></div><div class=\"muted\">" + body + "</div>" +
-          '<button class="btn btn-ghost sm" data-td-detail="' + esc(c.sid) + '">عرض التفاصيل</button></div>';
+          (c.code === "LINK_REQUIRED" || c.code === "BRIDGE_DISABLED" ? "" :
+            '<button class="btn btn-ghost sm" data-td-detail="' + esc(c.sid) + '">عرض التفاصيل</button>') + "</div>";
       }).join("");
       list.querySelectorAll("[data-td-detail]").forEach(function (b) {
         b.addEventListener("click", async function () { await showDetail(b.getAttribute("data-td-detail")); });
@@ -832,24 +1074,97 @@ try {
       var det = el("acadTDDetail");
       if (!det) return;
       det.innerHTML = '<div class="muted">…</div>';
-      var pr = await C.getStudentProgress(sid);
+      var pr = await C.getBridgedProgress(S.currentAcademy, S.teacherDash.classId, sid);
       if (pr.error) { det.innerHTML = '<div class="muted">⛔ ' + esc(denied(pr)) + "</div>"; return; }
+      if (pr.code === "LINK_REQUIRED") {
+        det.innerHTML = '<div class="panel glass"><h4>🔗 لا يوجد ربط بعد</h4><div class="muted">لم يربط هذا الطالب حسابه بأكاديمية عبر رمز الربط، لذلك لا يوجد تقدم يمكن عرضه. لا تُعرض أرقام وهمية.</div></div>';
+        return;
+      }
+      if (pr.code === "BRIDGE_DISABLED") {
+        det.innerHTML = '<div class="panel glass"><h4>🔌 الجسر غير مهيأ</h4><div class="muted">تم الربط لكن جسر التقدم غير مفعّل في هذا البناء.</div></div>';
+        return;
+      }
       var s = pr.summary;
-      var st = pr.data && pr.data.state;
-      var ev = (st && Array.isArray(st.events) ? st.events : []).slice(-8).reverse();
       det.innerHTML = '<div class="panel glass"><h4>🎓 <code dir="ltr">' + esc(sid.slice(0, 13)) + '…</code></h4>' +
         (s.hasData
           ? ("<div>محاولات: <b>" + s.totalAnswered + "</b> • صحيحة: <b>" + s.totalCorrect + "</b> • دقة: <b>" + s.accuracy + "٪</b></div>" +
             "<div>آخر نشاط: " + esc(s.lastActivity || "—") + "</div>" +
-            "<div>آخر محاولات (" + ev.length + "):</div>" +
-            (ev.length ? ("<ul>" + ev.map(function (e) {
-              return "<li><code dir=\"ltr\">" + esc(e.qtype || e.sec || "?") + "</code> " + (e.ok ? "✅" : "❌") + " <span class=\"muted\">" + esc(e.ts || e.day || "") + "</span></li>";
-            }).join("") + "</ul>") : '<div class="muted">لا محاولات مسجلة.</div>'))
+            '<div class="muted">ملخص فقط عبر جسر التقدم؛ لا تُعاد أحداث التعلم الخام.</div>')
           : '<div class="muted">📭 لا توجد بيانات تقدم بعد — يُعرض هذا صراحة بدل اختراع درجات.</div>') +
         "</div>";
       if (!keep) { try { det.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
     }
     await load();
+  }
+
+  // Neutral denial surface: no data, no role details, one way back.
+  function showAccessDenied() {
+    try {
+      var title = el("academyAccessDeniedTitle");
+      if (title) title.textContent = tr("acadAccessDeniedTitle");
+      var msg = el("academyAccessDeniedMsg");
+      if (msg) msg.textContent = tr("acadAccessDeniedMsg");
+      var back = el("academyReturnLearning");
+      if (back) back.textContent = tr("acadReturnLearning");
+    } catch (e) {}
+    try {
+      document.querySelectorAll("[data-academy-page]").forEach(function (sec) {
+        if (sec.classList) sec.classList.add("hidden");
+      });
+    } catch (e2) {}
+  }
+
+  // Wrap showPage ONCE (outermost). Every navigation path, including a
+  // programmatic nav-item click or a direct showPage("academy-*") call, must
+  // pass through the verified-role gate. Anything unverified is denied.
+  function installNavGuard() {
+    try {
+      var current = null;
+      try {
+        if (typeof window !== "undefined" && typeof window.showPage === "function") current = window.showPage;
+      } catch (e) {}
+      if (!current && typeof showPage === "function") current = showPage;
+      if (typeof current !== "function") return false;
+      if (current.__academyRoleGuard) return true;
+      var base = current;
+      var guarded = function (name) {
+        try {
+          var C = null;
+          try { C = window.AcademyCore || null; } catch (e) {}
+          var isPortal = !!(C && typeof C.isAcademyPortalPage === "function" && C.isAcademyPortalPage(name));
+          if (isPortal && !pageAllowed(name)) {
+            showAccessDenied();
+            return base.apply(this, ["academy-denied"]);
+          }
+        } catch (e2) {
+          try { showAccessDenied(); } catch (e3) {}
+          try { return base.apply(this, ["academy-denied"]); } catch (e4) {}
+          return;
+        }
+        return base.apply(this, arguments);
+      };
+      try {
+        for (var k in base) {
+          try { if (Object.prototype.hasOwnProperty.call(base, k)) guarded[k] = base[k]; } catch (e5) {}
+        }
+      } catch (e6) {}
+      guarded.__academyRoleGuard = true;
+      try {
+        if (typeof window !== "undefined") window.showPage = guarded;
+      } catch (e7) {}
+      try { showPage = guarded; } catch (e8) {}
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function bindDeniedReturn() {
+    try {
+      var back = el("academyReturnLearning");
+      if (!back) return;
+      back.addEventListener("click", function () {
+        try { if (typeof showPage === "function") showPage("dashboard"); } catch (e) {}
+      });
+    } catch (e) {}
   }
 
   function bindNavRefresh() {
@@ -884,6 +1199,8 @@ try {
   ready(function () {
     try {
       if (!document.getElementById("acadSetupBanner")) return; // learner entry (index.html): stay inert
+      installNavGuard();
+      bindDeniedReturn();
       bindNavRefresh();
       refreshAll();
       // Manual refresh button (honest, always available)
@@ -902,7 +1219,11 @@ try {
         reset: resetPortalState,
         tr: tr,
         denied: denied,
-        refreshAll: refreshAll
+        refreshAll: refreshAll,
+        syncAccess: syncPortalAccess,
+        applyAccessVisibility: applyAccessVisibility,
+        pageAllowed: pageAllowed,
+        installNavGuard: installNavGuard
       };
     }
   } catch (e) {}
