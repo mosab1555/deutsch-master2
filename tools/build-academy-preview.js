@@ -16,7 +16,10 @@
  *   - Key must match `sb_publishable_` + base material; rejects JWT-shaped
  *     legacy keys, service-role material, newlines, malformed values.
  *   - Builds from source `client/` into `<out>/academy-preview/` without
- *     modifying source files. In the generated copy only, rewrites
+ *     modifying source files. Build-time content sources under
+ *     `content/src/` (source JSON for the generated runtime packs, never
+ *     fetched at runtime) are omitted from the copy. In the generated
+ *     copy only, rewrites
  *     `supabase-config.js` to Staging, injects `ACADEMY_SUPABASE_CONFIG`
  *     before `academy-auth.js`, rewrites Academy-page `href="index.html"`
  *     links to the public `../index.html`, and replaces the copied Staging
@@ -119,7 +122,9 @@ function validateKey(raw) {
   return s;
 }
 
-function copyTreeFull(srcDir, outDir) {
+function copyTreeFull(srcDir, outDir, opts) {
+  opts = opts || {};
+  var skip = typeof opts.skip === "function" ? opts.skip : function () { return false; };
   var copied = [];
   function walk(rel) {
     var s = rel ? path.join(srcDir, rel) : srcDir;
@@ -127,6 +132,7 @@ function copyTreeFull(srcDir, outDir) {
     entries.sort();
     entries.forEach(function (name) {
       var relPath = rel ? rel + "/" + name : name;
+      if (skip(relPath)) return;
       var sp = path.join(srcDir, relPath);
       var dp = path.join(outDir, relPath);
       var st = fs.statSync(sp);
@@ -203,9 +209,18 @@ function main() {
   rmrf(previewDir);
   var copied;
   try {
-    copied = copyTreeFull(args.src, previewDir);
+    // Build-time content sources (content/src/*.json) are the source of
+    // truth for the generated runtime packs; the app never fetches them
+    // at runtime. Omit them, mirroring the Pages artifact builder, so
+    // the preview does not carry ~282 MiB of dead source JSON.
+    copied = copyTreeFull(args.src, previewDir, {
+      skip: function (rel) { return rel === "content/src" || rel.indexOf("content/src/") === 0; }
+    });
   } catch (e) {
     fail("source copy failed; no preview emitted.", previewDir);
+  }
+  if (fs.existsSync(path.join(previewDir, "content", "src"))) {
+    fail("build-time content sources leaked into preview: content/src", previewDir);
   }
 
   try {

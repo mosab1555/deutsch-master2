@@ -1,7 +1,8 @@
 /* Deutsch Master — optional Staging Academy preview offline tests (stdlib-only).
  *
  * Covers the isolated preview builder without network, Supabase, or real
- * credentials. All builds go to isolated temporary directories; source
+ * credentials, including the content/src exclusion from the preview copy.
+ * All builds go to isolated temporary directories; source
  * files are never modified. Fake test-only values are used for the
  * positive path and are never printed in logs or assertions.
  *
@@ -269,6 +270,21 @@ function listRel(dir) {
       } catch (e) {}
     });
     ok("good: no service-role or legacy secret introduced", !leak);
+    // Build-time content sources (content/src/*.json) are never fetched at
+    // runtime; the preview must omit them like the learner-only artifact.
+    ok("good: source client/content/src present (exclusion is meaningful)",
+      fs.existsSync(path.join(ROOT, "client", "content", "src")));
+    ok("good: preview excludes content/src directory",
+      !fs.existsSync(path.join(prev, "content", "src")));
+    ok("good: preview contains no content/src files",
+      allPrev.filter(function (rel) { return rel.indexOf("content/src") === 0; }).length === 0);
+    ["content/dm-sent-01.js", "content/dm-gram-01.js", "content/dm-dlg-01.js",
+     "content/dm-ex-01.js", "content/dm-lib.js", "content/dm-lazy.js",
+     "content/manifest.json", "academy.html", "academy-auth.js", "academy-core.js",
+     "academy-portal.js", "index.html", "sw.js", "supabase-config.js"].forEach(function (rel) {
+      ok("good: preview retains runtime file: " + rel, fs.existsSync(path.join(prev, rel)));
+    });
+    ok("good: preview SW precaches no content/src entry", sw.indexOf("content/src") < 0);
     // Deterministic re-run.
     function hashTree(dir) {
       var h = crypto.createHash("sha256");
@@ -336,6 +352,19 @@ function listRel(dir) {
     ok("diag: reports fixed reason code", combined.indexOf("[E_AUTH_TAG]") >= 0);
     ok("diag: hides key material", combined.indexOf(FAKE_KEY) < 0);
     ok("diag: hides URL value", combined.indexOf(STAGING_URL) < 0);
+    rmrf(tmp);
+  })();
+
+  // Academy-first root (sentinel present) -> preview builder skips; unchanged.
+  (function () {
+    var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dm-prev-first-"));
+    var out = path.join(tmp, "pages");
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, ".academy-first"), "academy-first\n");
+    var r = runPreview(out, { ACADEMY_STAGING_URL: STAGING_URL, ACADEMY_STAGING_PUBLISHABLE_KEY: FAKE_KEY });
+    ok("academy-first: preview skipped at Academy root", r.status === 0 &&
+      (r.stdout || "").indexOf("skipped") >= 0 &&
+      !fs.existsSync(path.join(out, "academy-preview")));
     rmrf(tmp);
   })();
 

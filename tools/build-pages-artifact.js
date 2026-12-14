@@ -8,6 +8,8 @@
  *      academy.html, academy-core.js, academy-auth.js, academy-portal.js
  *    The generated Service Worker precache list is patched to drop the same
  *    resources so installation never fails for missing files.
+ *    Build-time content sources under content/src/ (source JSON for the
+ *    generated runtime packs, never fetched at runtime) are also omitted.
  *
  * 2. Academy-first (opt-in, only when BOTH production variables are set)
  *      ACADEMY_PRODUCTION_URL   exact https://<ref>.supabase.co
@@ -150,9 +152,19 @@ function injectAcademyHtml(html, cfg) {
 
 function buildLearnerOnly(args) {
   rmrf(args.out);
+  // Build-time content sources (content/src/*.json) are the source of truth
+  // for the generated runtime packs; the app never fetches them at runtime.
+  // Omitting them keeps the artifact well below GitHub Pages limits
+  // (mirrors the Academy-first mode below).
   var copied = copyTree(args.src, args.out, {
-    skip: function (rel) { return EXCLUDED.indexOf(rel) >= 0; }
+    skip: function (rel) {
+      if (rel === "content/src" || rel.indexOf("content/src/") === 0) return true;
+      return EXCLUDED.indexOf(rel) >= 0;
+    }
   });
+  if (fs.existsSync(path.join(args.out, "content", "src"))) {
+    fail("build-time content sources leaked into learner artifact: content/src");
+  }
   EXCLUDED.forEach(function (f) {
     if (fs.existsSync(path.join(args.out, f))) fail("excluded file present in output: " + f);
   });
@@ -160,7 +172,7 @@ function buildLearnerOnly(args) {
     if (!fs.existsSync(path.join(args.out, f))) fail("required learner file missing in output: " + f);
   });
   patchServiceWorker(args.out);
-  console.log("pages-artifact: mode=learner copied=" + copied.length + " excluded=" + EXCLUDED.join(",") + " out=" + path.relative(ROOT, args.out));
+  console.log("pages-artifact: mode=learner copied=" + copied.length + " excluded=" + EXCLUDED.join(",") + ",content/src out=" + path.relative(ROOT, args.out));
   console.log("RESULT: PASS");
 }
 
