@@ -70,16 +70,16 @@ html[data-theme="light"] .orbit-core{background:conic-gradient(var(--c1,#7c3aed)
 .orbit-lbl{font-size:11.5px;color:var(--muted);font-weight:800}
 .orbit-streak{font-size:13px;font-weight:900;color:var(--gold)}
 .orbit-nodes{position:absolute;inset:0;pointer-events:none}
-.orbit-node{position:absolute;width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:rgba(10,16,38,.85);border:1.5px solid var(--border);color:var(--text);cursor:pointer;font:inherit;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;backdrop-filter:blur(8px);pointer-events:auto}
+.orbit-node{position:absolute;width:min(78px,26%);height:auto;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:rgba(10,16,38,.85);border:1.5px solid var(--border);color:var(--text);cursor:pointer;font:inherit;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;backdrop-filter:blur(8px);pointer-events:auto}
 html[data-theme="light"] .orbit-node{background:rgba(255,255,255,.92)}
 .orbit-node .ico{font-size:24px;line-height:1}
 .orbit-node .v{font-size:11px;font-weight:900;color:var(--cyan);margin-top:2px;white-space:nowrap}
 .orbit-node:hover{transform:scale(1.1)}
 .orbit-node.active{border-color:var(--cyan);box-shadow:0 0 22px rgba(var(--v2),.6);transform:scale(1.12)}
-.orbit-node.n0{inset-block-start:1%;inset-inline-start:calc(50% - 39px)}
+.orbit-node.n0{inset-block-start:1%;inset-inline-start:calc(50% - min(39px,13%))}
 .orbit-node.n1{inset-block-start:19%;inset-inline-end:2%}
 .orbit-node.n2{inset-block-end:12%;inset-inline-end:9%}
-.orbit-node.n3{inset-block-end:1%;inset-inline-start:calc(50% - 39px)}
+.orbit-node.n3{inset-block-end:1%;inset-inline-start:calc(50% - min(39px,13%))}
 .orbit-node.n4{inset-block-end:12%;inset-inline-start:9%}
 .orbit-node.n5{inset-block-start:19%;inset-inline-start:2%}
 .orbit-detail{margin-top:14px;padding:16px 18px;border-radius:17px;min-height:118px;min-width:0}
@@ -259,6 +259,17 @@ html[data-theme="light"] .cmd-dots i{background:rgba(0,0,0,.1)}
   .cmd-pgrid{grid-template-columns:1fr}
   .cmd-method{grid-template-columns:1fr}
   .cmd-method .btn{width:100%}
+}
+@media(max-width:920px){
+  /* Orbit nodes are fixed-size on a shrinking square: below ~920px the
+     hero column is too narrow and absolute nodes overlap/clip. Use the
+     static grid layout (identical to the small-screen one below). */
+  .cmd-orbit{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .orbit-ring{display:none}
+  .orbit-core{position:relative;inset:auto;width:170px;height:170px}
+  .orbit-nodes{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;pointer-events:auto}
+  .orbit-node{position:static;width:100%;height:auto;border-radius:14px;flex-direction:row;gap:8px;padding:12px 14px}
+  .orbit-node .v{margin-top:0;margin-inline-start:auto}
 }
 @media(max-width:640px){
   .cmd-next{grid-template-columns:1fr;text-align:start}

@@ -44,8 +44,8 @@ const EXPECTED_K8_COUNTS = { total: 261, der: 56, die: 96, das: 32, verbs: 44 };
 const EXPECTED_K9_COUNTS = { total: 136, der: 27, die: 33, das: 20, verbs: 13 };
 const EXPECTED_K10_COUNTS = { total: 103, der: 23, die: 23, das: 17, verbs: 19 };
 const CANDIDATE_TOTAL = 1589;
-const CANDIDATE_BYTES = 1117548;
-const CANDIDATE_SHA256 = "86751858FA72F142D8E6D8FE012E97E2B53F467B0D76A5AD6420CA8F2FD0974F";
+const CANDIDATE_BYTES = 1167345;
+const CANDIDATE_SHA256 = "DAAEC42DAAA5CD9F965FFDE85B4BCF1B65B97E379CAE120F6826544C948D2E0C";
 
 /* ---------- A. Static wiring: active bank only, candidate inactive ---------- */
 const SRC = RD("client/script.js");
@@ -297,6 +297,14 @@ eq("F1 default All deck has exactly 1,589 words", json("flashList.length"), EXPE
 eq("F2 default All deck keeps VOCAB order", json("flashList.map(w=>w.id)"), vocabIds);
 eq("F3 deck total UI shows 1,589", js('$("flashDeckTotal").textContent'), "1589");
 eq("F4 counter shows 1 / 1,589", js('$("flashCounter").textContent'), "1 / 1589");
+act("flashMove(1);");
+eq("F4b next updates counter to 2 / 1589 (deck preview)", js('$("flashCounter").textContent'), "2 / 1589");
+eq("F4c counter mode is deck while browsing", js('$("flashCounter").getAttribute("data-flash-counter-mode")'), "deck");
+act("flashMove(1);");
+eq("F4d next again -> 3 / 1589", js('$("flashCounter").textContent'), "3 / 1589");
+act("flashMove(-1); flashMove(-1);");
+eq("F4e prev twice returns to focused due card 1 / 1589", js('$("flashCounter").textContent'), "1 / 1589");
+eq("F4f counter mode back to due at queue head", js('$("flashCounter").getAttribute("data-flash-counter-mode")'), "due");
 
 for (const mode of ["der", "die", "das", "verbs"]) {
   act('setFlashMode("' + mode + '"); buildFlash();');

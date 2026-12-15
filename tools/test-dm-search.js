@@ -233,7 +233,7 @@ DM.__setFetch(stubFetch);
 
   /* 20. provider registry incl. forvo-disabled + en fallback */
   const st = DM.status();
-  ok("T20 registry", DM.providers.length === 8 && DM.providers.some(p => p.id === "forvo" && p.needsKey) &&
+  ok("T20 registry", DM.providers.length === 9 && DM.providers.some(p => p.id === "forvo" && p.needsKey) &&
     DM.providers.some(p => p.id === "wiktionary-en") &&
     st.forvo.state === "disabled-needs-key" && st.local.state === "ready");
 

@@ -51,6 +51,7 @@ function resetDom() {
 resetDom();
 global.$ = (id) => document.getElementById(id);
 global.t = (k) => k; // identity: proves keys flow through t()
+global.window.t = global.t;
 global.toast = (m) => toasts.push(String(m));
 let savedSettings = null;
 global.save = () => { savedSettings = JSON.parse(JSON.stringify(global.S.settings)); };
@@ -67,7 +68,7 @@ function setVoices(list, supported = true) {
   if (supported) {
     global.window.speechSynthesis = {
       getVoices: () => __voices,
-      cancel() {}, speak() {},
+      cancel() {}, speak(u) { global.__lastUtterance = u; },
     };
   } else {
     delete global.window.speechSynthesis;
@@ -138,10 +139,22 @@ try { populateGermanVoiceSelect(); } catch (e) { threw = true; }
 check('T12b unavailable state shown', !threw && __elements.voiceStatus.textContent.includes('set_voice_unavailable'));
 global.SpeechSynthesisUtterance = function (t) { this.text = t; this.lang = ''; this.rate = 1; this.voice = null; this.onerror = null; };
 
-// 13: fallback — speakWithWeb returns false with no German voice
+// 13: no German voice -> speak with lang=de-DE + default voice; NO network TTS fallback
 setVoices([]);
+global.__lastUtterance = null;
 const w13 = speakWithWeb('Guten Tag', 1);
-check('T13 speakWithWeb false, fallback chain preserved', w13 === false && src.includes('speakWithAudioUrl(t,rate)'));
+check('T13a no German voice still speaks (lang hint, no explicit voice)',
+  w13 === true && global.__lastUtterance && global.__lastUtterance.lang === 'de-DE' && global.__lastUtterance.voice === null);
+check('T13b no automatic translate_tts / Audio-URL fallback remains',
+  !src.includes('translate_tts') && !src.includes('speakWithAudioUrl') && !src.includes('_fallbackAudio'));
+setVoices([V('EN', 'en-US', 'u9')]);
+global.__lastUtterance = null;
+const w13c = speakWithWeb('Guten Tag', 1);
+check('T13c non-German voices only -> still speaks de-DE default',
+  w13c === true && global.__lastUtterance && global.__lastUtterance.lang === 'de-DE' && global.__lastUtterance.voice === null);
+toasts.length = 0;
+if (global.__lastUtterance && typeof global.__lastUtterance.onerror === 'function') global.__lastUtterance.onerror();
+check('T13d utterance error surfaces toast (never silent)', toasts.includes('sc_tts_fail'), JSON.stringify(toasts));
 
 // 14: single onvoiceschanged registration
 const handlers = (src.match(/\.onvoiceschanged\s*=/g) || []).length;

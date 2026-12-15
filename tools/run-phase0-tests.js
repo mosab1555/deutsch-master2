@@ -68,6 +68,8 @@ const SUITES = [
   { id: "test-flashdir", args: ["tools/test-flashdir.js"] },
   { id: "test-flashcards-vocab", args: ["tools/test-flashcards-vocab.js"] },
   { id: "test-flashdeck-source", args: ["tools/test-flashdeck-source.js"] },
+  { id: "test-progress-denominators", args: ["tools/test-progress-denominators.js"] },
+  { id: "test-orbit-responsive", args: ["tools/test-orbit-responsive.js"] },
   { id: "test-languages", args: ["tools/test-languages.js"] },
   { id: "check-translations", args: ["tools/check-translations.js"] },
   { id: "check-reference", args: ["tools/check-reference.js"] },
