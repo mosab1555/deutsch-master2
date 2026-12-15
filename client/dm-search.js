@@ -1387,6 +1387,7 @@
       dm_ext_mt_fallback: "تعذّر DeepL، فعُرضت ترجمة MyMemory.",
       dm_vocab_ext_title: "نتيجة بحث خارجية", dm_vocab_external_badge: "خارجي — غير محفوظ",
       dm_vocab_your_query: "بحثك:", dm_vocab_not_saved: "هذه النتيجة من مصدر خارجي ولم تُضف إلى مفرداتك.",
+      dm_vocab_mt_button: "ترجمة عبر الإنترنت — إرسال بحثي لخدمة خارجية", dm_vocab_mt_note: "لن يُرسَل شيء إلى خدمة الترجمة حتى تضغط الزر.",
       dm_vocab_translation: "الترجمة الآلية", dm_vocab_links: "ابحث في مصادر خارجية",
       dm_vocab_forvo: "النطق", dm_vocab_duden: "قاموس ألماني", dm_vocab_pons: "قاموس وترجمة",
       dm_vocab_reverso: "أمثلة مترجمة", dm_vocab_wiktionary: "تعريفات",
@@ -1419,6 +1420,7 @@
       dm_ext_mt_fallback: "DeepL was unavailable, so the MyMemory translation is shown.",
       dm_vocab_ext_title: "External search result", dm_vocab_external_badge: "External — not saved",
       dm_vocab_your_query: "Your search:", dm_vocab_not_saved: "This result comes from an external source and was not added to your vocabulary.",
+      dm_vocab_mt_button: "Translate online — send my search to an external service", dm_vocab_mt_note: "Nothing is sent to a translation service until you tap the button.",
       dm_vocab_translation: "Machine translation", dm_vocab_links: "Search external sources",
       dm_vocab_forvo: "Pronunciation", dm_vocab_duden: "German dictionary", dm_vocab_pons: "Dictionary & translation",
       dm_vocab_reverso: "Translated examples", dm_vocab_wiktionary: "Definitions",
@@ -1451,6 +1453,7 @@
       dm_ext_mt_fallback: "DeepL war nicht verfügbar, daher wird die MyMemory-Übersetzung angezeigt.",
       dm_vocab_ext_title: "Externes Suchergebnis", dm_vocab_external_badge: "Extern — nicht gespeichert",
       dm_vocab_your_query: "Deine Suche:", dm_vocab_not_saved: "Dieses Ergebnis stammt aus einer externen Quelle und wurde nicht zu deinem Wortschatz hinzugefügt.",
+      dm_vocab_mt_button: "Online übersetzen — Suche an einen externen Dienst senden", dm_vocab_mt_note: "Es wird nichts an einen Übersetzungsdienst gesendet, bis du die Schaltfläche antippst.",
       dm_vocab_translation: "Maschinelle Übersetzung", dm_vocab_links: "Externe Quellen durchsuchen",
       dm_vocab_forvo: "Aussprache", dm_vocab_duden: "Deutsches Wörterbuch", dm_vocab_pons: "Wörterbuch & Übersetzung",
       dm_vocab_reverso: "Übersetzte Beispiele", dm_vocab_wiktionary: "Definitionen",
@@ -2279,6 +2282,21 @@
       return;
     }
     if (res && res.status === "aborted") return;
+    if (res && res.status === "idle") {
+      /* User-initiated only: nothing has been sent anywhere yet. The
+         explicit button below is the sole trigger for the external MT
+         request (loadVocabTranslation); retry-after-error reuses the
+         same path with force=true further below. */
+      sec.appendChild(el("div", "dm-ext-note", "🌐 " + T("dm_vocab_mt_note")));
+      var go = el("button", "mini-btn dm-vocab-mt-btn", "🌐 " + T("dm_vocab_mt_button"));
+      go.addEventListener("click", function (ev) {
+        try { ev.stopPropagation(); } catch (e) {}
+        if (!vocabAlive(wrap, q, myGen)) return;
+        loadVocabTranslation(wrap, raw, q, dir, myGen, false);
+      });
+      sec.appendChild(go);
+      return;
+    }
     var both = deepLFailureVisible(res);
     var msg;
     if (both) {
@@ -2375,14 +2393,12 @@
       lsec.appendChild(row);
       wrap.appendChild(lsec);
       host.appendChild(wrap);
-      renderVocabTranslation(wrap, { status: "loading" }, dir, raw, q, myGen);
-      /* The local input is already debounced; this short extra delay avoids
-       * a request for every intermediate keystroke and is cancelled when a
-       * newer query replaces the panel. */
-      vocabTimer = setTimeout(function () {
-        if (myGen !== vocabGen) return;
-        loadVocabTranslation(wrap, raw, q, dir, myGen, false);
-      }, 300);
+      /* User-initiated only: do NOT auto-send the query to an external MT
+         service. The idle state renders an explicit consent button; only
+         its click calls loadVocabTranslation. The local input is already
+         debounced in script.js (renderVocabSoon), so no extra timer is
+         needed here. */
+      renderVocabTranslation(wrap, { status: "idle" }, dir, raw, q, myGen);
       return wrap;
     } catch (e) { return null; }
   }

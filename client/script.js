@@ -2683,8 +2683,6 @@ function getVoiceDiagnostics(){
     };
   }catch(e){return{supported:false,totalVoices:0,germanVoices:[],selectedURI:"",loadingState:_voiceLoadingState};}
 }
-var _fallbackAudio=null;
-function stopFallbackAudio(){try{if(_fallbackAudio){_fallbackAudio.pause();try{_fallbackAudio.currentTime=0;}catch(e){}}}catch(e){}}
 function hasNativeTTS(){try{return (typeof window.AndroidTTS!=="undefined")&&window.AndroidTTS&&typeof window.AndroidTTS.speak==="function";}catch(e){return false;}}
 function speakWithNative(text,rate){
   window.AndroidTTS.stop?window.AndroidTTS.stop():null;
@@ -2705,33 +2703,25 @@ function speakWithWeb(text,rate){
     const u=new SpeechSynthesisUtterance(text);
     u.lang="de-DE";u.rate=r;
     const gv=getPreferredGermanVoice();
-    if(!gv)return false;
-    try{
-      const live=getGermanVoices();
-      const stillThere=live.some(function(v){return (v.voiceURI&&v.voiceURI===gv.voiceURI)||(v.name===gv.name&&v.lang===gv.lang);});
-      if(!stillThere||!isGermanLang(gv.lang))return false;
-    }catch(e){return false;}
-    u.voice=gv;
-    try{u.onerror=function(){try{window.speechSynthesis.cancel();}catch(e){}};}catch(e){}
-    window.speechSynthesis.speak(u);
-    return true;
-  }catch(e){return false;}
-}
-function speakWithAudioUrl(text,rate,tl){
-  try{
-    if(!_fallbackAudio)_fallbackAudio=new Audio();
-    stopFallbackAudio();
-    _fallbackAudio.playbackRate=rate;
-    _fallbackAudio.src="https://translate.google.com/translate_tts?ie=UTF-8&tl="+(tl||"de-DE")+"&client=tw-ob&q="+encodeURIComponent(text);
-    const p=_fallbackAudio.play();
-    if(p&&typeof p.catch==="function")p.catch(()=>{});
+    if(gv){
+      try{
+        const live=getGermanVoices();
+        const stillThere=live.some(function(v){return (v.voiceURI&&v.voiceURI===gv.voiceURI)||(v.name===gv.name&&v.lang===gv.lang);});
+        if(stillThere&&isGermanLang(gv.lang))u.voice=gv;
+      }catch(e){}
+    }
+    /* No explicit German voice (none installed, or voices still loading):
+       speak with lang="de-DE" and the browser default voice instead of
+       returning false — the utterance language hint lets the browser pick
+       a matching voice when one exists. */
+    try{u.onerror=function(){try{window.speechSynthesis.cancel();}catch(e){} try{toast(window.t("sc_tts_fail"),"err");}catch(e2){}};}catch(e){}
+    try{window.speechSynthesis.speak(u);}catch(e){return false;}
     return true;
   }catch(e){return false;}
 }
 function stopAllSpeech(){
   try{if(hasNativeTTS()&&window.AndroidTTS.stop)window.AndroidTTS.stop();}catch(e){}
   try{if(("speechSynthesis" in window)&&window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
-  try{stopFallbackAudio();}catch(e){}
 }
 function speakGerman(text){
   const t=String(text==null?"":text).trim();
@@ -2744,7 +2734,6 @@ function speakGerman(text){
   if(hasWebSpeech()){
     try{if(speakWithWeb(t,rate))return;}catch(e){}
   }
-  try{if(speakWithAudioUrl(t,rate))return;}catch(e){}
   toast(window.t("sc_tts_fail"),"err");
 }
 function speak(text){speakGerman(text);}
@@ -2781,6 +2770,7 @@ function speakAr(text){
       window.speechSynthesis.cancel();
       const u=new SpeechSynthesisUtterance(t);
       u.lang="ar";u.rate=rate;
+      try{u.onerror=function(){try{toast(window.t("sc_tts_fail"),"err");}catch(e){}};}catch(e){}
       try{
         const vs=window.speechSynthesis.getVoices?window.speechSynthesis.getVoices():[];
         const f=vs.find(v=>v.lang&&v.lang.toLowerCase().indexOf("ar")===0);
@@ -2789,7 +2779,6 @@ function speakAr(text){
       window.speechSynthesis.speak(u);return;
     }catch(e){}
   }
-  try{if(speakWithAudioUrl(t,rate,"ar"))return;}catch(e){}
   try{toast(window.t("sc_tts_fail"),"err");}catch(e){}
 }
 /* real=true (default): genuine learning activity → streak + study day.
@@ -4111,8 +4100,14 @@ function flashCounterInfo(now){
     if(!flashList.length)return {text:"0 / 0",mode:"empty"};
     const q=flashQueueWords(now);
     if(q.length&&flashCurrentDue(now)){
-      const done=flashSessionDoneCount();
-      return {text:(done+1)+" / "+(done+q.length),mode:"due"};
+      /* Due-session progress applies only to the actively focused due card
+         (the head of the queue, set by grading/focus). Manual browsing to
+         any other card is preview navigation and shows deck position. */
+      const cur=flashList[flashIdx%flashList.length];
+      if(cur&&q[0]&&cur.id===q[0].id){
+        const done=flashSessionDoneCount();
+        return {text:(done+1)+" / "+(done+q.length),mode:"due"};
+      }
     }
     return {text:((flashIdx%flashList.length)+1)+" / "+flashList.length,mode:"deck"};
   }catch(e){return {text:"0 / 0",mode:"empty"};}

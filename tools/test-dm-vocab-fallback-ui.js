@@ -127,6 +127,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       window.__limitRetried=false;
       window.__fixFetch=function(url,opts){
         var u=String(url);
+        /* Determinism: multiword de->ar goes DeepL-first (translateDeAr).
+           The real proxy must never answer here (it returns live MT text
+           that varies), so fail it fast and let the pipeline fall back to
+           the stubbed MyMemory fixture below. App data loading is untouched. */
+        if(u.indexOf('/functions/v1/translate-de-ar')>=0){
+          return Promise.resolve({status:500,json:function(){return Promise.resolve({});}});
+        }
         if(u.indexOf('api.mymemory.translated.net')>=0){
           window.__mmCalls.push(u);
           var m=u.match(/[?&]q=([^&]*)/); var q=m?decodeURIComponent(m[1]):'';
@@ -171,6 +178,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         "tr:tr&&tr.querySelector('.dm-vocab-translation')?tr.querySelector('.dm-vocab-translation').textContent:''," +
         "trDir:tr&&tr.querySelector('.dm-vocab-translation')?tr.querySelector('.dm-vocab-translation').getAttribute('dir'):''," +
         "trLang:tr&&tr.querySelector('.dm-vocab-translation')?tr.querySelector('.dm-vocab-translation').getAttribute('lang'):''," +
+        "consent:p?!!p.querySelector('.dm-vocab-mt-btn'):false," +
         "err:tr&&tr.querySelector('.dm-ext-note')?tr.querySelector('.dm-ext-note').textContent:''," +
         "note:p?p.querySelector('.dm-ext-note')?p.querySelector('.dm-ext-note').textContent:'':''," +
         "links:p?p.querySelectorAll('a.dm-ext-link').length:0," +
@@ -184,6 +192,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       for (let i = 0; i < (tries || 40); i++) {
         await sleep(250);
         const s = await snapshot(q);
+        /* Translation is user-initiated only: panel starts idle with the
+           consent button; auto-click it here to drive the same flow a
+           real user click would. */
+        if (s.exists && s.q === q && s.consent && !s.tr) {
+          await cdp.ev("(()=>{var p=document.getElementById('dmVocabExt');var b=p&&p.querySelector('.dm-vocab-mt-btn');if(b)b.click();return 1;})()");
+          continue;
+        }
         if (s.exists && s.q === q && s.loading === 0 && (s.tr || s.err)) return s;
       }
       return null;
@@ -198,8 +213,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ok("V2 local search preserved", local.cards > 0 && !local.exists,
       "cards=" + local.cards + " copy=" + local.copy + " fallback=" + local.exists);
 
-    /* 2. German absent: exact query, Arabic MT, external badge, 5 links. */
+    /* 2. German absent: exact query, Arabic MT, external badge, 5 links.
+          Privacy gate first: panel must idle with a consent button and
+          send NOTHING before the explicit click. */
+    const callsBeforeIdle = await J("window.__mmCalls.length");
     await setQuery("Xyzqwort");
+    await sleep(1200);
+    const preClick = await snapshot("Xyzqwort");
+    const callsAfterIdle = await J("window.__mmCalls.length");
+    ok("V3-pre0 idle consent: button shown, zero requests before click",
+      !!preClick.exists && preClick.consent === true && !preClick.tr && callsAfterIdle === callsBeforeIdle,
+      "consent=" + preClick.consent + " calls=" + callsBeforeIdle + "->" + callsAfterIdle);
     const de = await waitFor("Xyzqwort");
     ok("V3a fallback appears for local miss", !!de && de.links === 5, de ? "links=" + de.links : "timeout");
     ok("V3b sibling panel, not a card", !!de && de.sibling && !de.inGrid && de.wordCards === 0 && de.saveBtns === 0,
@@ -279,7 +303,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ok("V9a newest query wins", !!fast && fast.tr === "سريع", fast && fast.tr);
     ok("V9b stale cannot overwrite", after.exists && after.q === "Schnellwort" && after.tr === "سريع" && after.tr !== "بطيء",
       after.q + "/" + after.tr);
-    ok("V9c one request per query", calls.filter(u => u.indexOf("q=Langsamwort") >= 0).length === 1 &&
+    ok("V9c clicked query requests once; unclicked slow query never sent", calls.filter(u => u.indexOf("q=Langsamwort") >= 0).length === 0 &&
       calls.filter(u => u.indexOf("q=Schnellwort") >= 0).length === 1,
       "slow=" + calls.filter(u => u.indexOf("q=Langsamwort") >= 0).length +
       " fast=" + calls.filter(u => u.indexOf("q=Schnellwort") >= 0).length);
@@ -288,8 +312,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await cdp.ev("(()=>{window.__mmCalls=[];var s=document.getElementById('vocabSearch');" +
       "['Debouncewort','Debouncewort2','Debouncewort3'].forEach(function(v){s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));});return 1;})()");
     await sleep(1400);
+    const debIdle = await J("window.__mmCalls.slice()");
+    ok("V10a debounce: zero requests before explicit click", debIdle.length === 0,
+      "calls=" + debIdle.length);
+    const debSnap = await waitFor("Debouncewort3");
     const deb = await J("window.__mmCalls.slice()");
-    ok("V10 debounce one request", deb.filter(u => u.indexOf("Debouncewort") >= 0).length === 1,
+    ok("V10b debounced final query sends exactly one request after click",
+      !!debSnap && deb.filter(u => u.indexOf("Debouncewort3") >= 0).length === 1 &&
+      deb.filter(u => u.indexOf("Debouncewort") >= 0).length === 1,
       "calls=" + deb.filter(u => u.indexOf("Debouncewort") >= 0).length);
 
     /* 10. Offline: no request, honest offline message, links still usable. */

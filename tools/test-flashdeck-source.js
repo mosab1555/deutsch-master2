@@ -146,8 +146,14 @@ eq("C3 candidate is K1..K10", book.chapters, EXPECTED_CHAPTERS);
 const manifest = JSON.parse(RD("audit/flash-book-manifest.json"));
 eq("C4 candidate manifest totals still match",
   [manifest.totals.entries, manifest.totals.chapters.K10], [CANDIDATE_TOTAL, 103]);
-const candHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "client/flash-book-vocab.js"))).digest("hex").toUpperCase();
-eq("C5 candidate bytes unchanged", [Buffer.byteLength(CAND, "utf8"), candHash], [CANDIDATE_BYTES, CANDIDATE_SHA256]);
+/* Git stores LF; a Windows checkout may be CRLF, so hash the LF canonical form. */
+const canonical = CAND.replace(/\r\n/g, "\n");
+const candHash = crypto.createHash("sha256").update(canonical, "utf8").digest("hex").toUpperCase();
+eq("C5 candidate bytes unchanged", [Buffer.byteLength(canonical, "utf8"), candHash], [CANDIDATE_BYTES, CANDIDATE_SHA256]);
+const crlfCanonicalHash = crypto.createHash("sha256")
+  .update(canonical.replace(/\n/g, "\r\n").replace(/\r\n/g, "\n"), "utf8")
+  .digest("hex").toUpperCase();
+eq("C5b LF and CRLF representations produce the same canonical digest", crlfCanonicalHash, candHash);
 check("C6 candidate entries are K1..K10 only",
   book.entries.every(e => EXPECTED_CHAPTERS.indexOf(e.kap) >= 0));
 
@@ -297,6 +303,14 @@ eq("F1 default All deck has exactly 1,589 words", json("flashList.length"), EXPE
 eq("F2 default All deck keeps VOCAB order", json("flashList.map(w=>w.id)"), vocabIds);
 eq("F3 deck total UI shows 1,589", js('$("flashDeckTotal").textContent'), "1589");
 eq("F4 counter shows 1 / 1,589", js('$("flashCounter").textContent'), "1 / 1589");
+act("flashMove(1);");
+eq("F4b next updates counter to 2 / 1589 (deck preview)", js('$("flashCounter").textContent'), "2 / 1589");
+eq("F4c counter mode is deck while browsing", js('$("flashCounter").getAttribute("data-flash-counter-mode")'), "deck");
+act("flashMove(1);");
+eq("F4d next again -> 3 / 1589", js('$("flashCounter").textContent'), "3 / 1589");
+act("flashMove(-1); flashMove(-1);");
+eq("F4e prev twice returns to focused due card 1 / 1589", js('$("flashCounter").textContent'), "1 / 1589");
+eq("F4f counter mode back to due at queue head", js('$("flashCounter").getAttribute("data-flash-counter-mode")'), "due");
 
 for (const mode of ["der", "die", "das", "verbs"]) {
   act('setFlashMode("' + mode + '"); buildFlash();');

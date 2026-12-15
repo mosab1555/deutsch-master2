@@ -122,6 +122,13 @@ function walkFiles(dir, rel, out) {
   const acad = readText(path.join(CLIENT, "academy.html"));
   ok("P1 index.html links privacy page", idx.indexOf('href="privacy.html"') >= 0);
   ok("P1 academy.html links privacy page", acad.indexOf('href="privacy.html"') >= 0);
+  ok("P1 index footer after </main> links privacy+terms",
+    /<\/main>\s*<footer class="app-footer">[\s\S]*?href="privacy\.html"[\s\S]*?href="terms\.html"[\s\S]*?<\/footer>/.test(idx));
+  const studySrc = readText(path.join(CLIENT, "study.js"));
+  ok("P1 foot_terms i18n in ar/en/de",
+    studySrc.includes('foot_terms:"الشروط والأحكام"') && studySrc.includes('foot_terms:"Terms & Conditions"') && studySrc.includes('foot_terms:"Nutzungsbedingungen"'));
+  const styleSrc = readText(path.join(CLIENT, "style.css"));
+  ok("P1 app-footer CSS present", styleSrc.includes(".app-footer{"));
 })();
 
 // ---------- P2: consent module (disabled by default, own-row only) ----------
