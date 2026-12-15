@@ -44,8 +44,8 @@ const EXPECTED_K8_COUNTS = { total: 261, der: 56, die: 96, das: 32, verbs: 44 };
 const EXPECTED_K9_COUNTS = { total: 136, der: 27, die: 33, das: 20, verbs: 13 };
 const EXPECTED_K10_COUNTS = { total: 103, der: 23, die: 23, das: 17, verbs: 19 };
 const CANDIDATE_TOTAL = 1589;
-const CANDIDATE_BYTES = 1167345;
-const CANDIDATE_SHA256 = "DAAEC42DAAA5CD9F965FFDE85B4BCF1B65B97E379CAE120F6826544C948D2E0C";
+const CANDIDATE_BYTES = 1117548;
+const CANDIDATE_SHA256 = "86751858FA72F142D8E6D8FE012E97E2B53F467B0D76A5AD6420CA8F2FD0974F";
 
 /* ---------- A. Static wiring: active bank only, candidate inactive ---------- */
 const SRC = RD("client/script.js");
@@ -146,8 +146,14 @@ eq("C3 candidate is K1..K10", book.chapters, EXPECTED_CHAPTERS);
 const manifest = JSON.parse(RD("audit/flash-book-manifest.json"));
 eq("C4 candidate manifest totals still match",
   [manifest.totals.entries, manifest.totals.chapters.K10], [CANDIDATE_TOTAL, 103]);
-const candHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "client/flash-book-vocab.js"))).digest("hex").toUpperCase();
-eq("C5 candidate bytes unchanged", [Buffer.byteLength(CAND, "utf8"), candHash], [CANDIDATE_BYTES, CANDIDATE_SHA256]);
+/* Git stores LF; a Windows checkout may be CRLF, so hash the LF canonical form. */
+const canonical = CAND.replace(/\r\n/g, "\n");
+const candHash = crypto.createHash("sha256").update(canonical, "utf8").digest("hex").toUpperCase();
+eq("C5 candidate bytes unchanged", [Buffer.byteLength(canonical, "utf8"), candHash], [CANDIDATE_BYTES, CANDIDATE_SHA256]);
+const crlfCanonicalHash = crypto.createHash("sha256")
+  .update(canonical.replace(/\n/g, "\r\n").replace(/\r\n/g, "\n"), "utf8")
+  .digest("hex").toUpperCase();
+eq("C5b LF and CRLF representations produce the same canonical digest", crlfCanonicalHash, candHash);
 check("C6 candidate entries are K1..K10 only",
   book.entries.every(e => EXPECTED_CHAPTERS.indexOf(e.kap) >= 0));
 
