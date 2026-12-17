@@ -46,6 +46,8 @@ const SUITES = [
   { id: "test-auth-identity(node)", args: ["tools/test-auth-identity.js"] },
   { id: "test-phone-auth", args: ["tools/test-phone-auth.js"] },
   { id: "test-user-facing-scope", args: ["tools/test-user-facing-scope.js"] },
+  { id: "test-validator-fixtures", args: ["tools/test-validator-fixtures.js"] },
+  { id: "test-academy-archive-gating", args: ["tools/test-academy-archive-gating.js"] },
   { id: "test-content-remediation", args: ["tools/test-content-remediation.js"] },
   // DEFAULT mode: errors fail, warnings preserved (never --strict).
   { id: "content-quality-gate", args: ["tools/content-quality-gate.js"] },

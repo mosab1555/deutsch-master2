@@ -2,13 +2,13 @@
  * Never deletes or rewrites references. Emits JSON report + human summary.
  * Distinguishes structural errors (missing/invalid IDs) from possible
  * semantic mismatches (valid ID, no token evidence).
- * Run: node tools/validate-sent-refs.js [--sample N] [--out path]
+ * Run: node tools/validate-sent-refs.js [--sample N] [--out path] [--src-dir path]
  */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.join(__dirname, "..");
-const SRC = path.join(ROOT, "client", "content", "src");
+const DEFAULT_SRC = path.join(ROOT, "client", "content", "src");
 
 const STOP = new Set([
   "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem",
@@ -71,7 +71,8 @@ function variantsFor(w) {
   return { strong: out, head: h };
 }
 
-function loadAll() {
+function loadAll(srcDir) {
+  const SRC = srcDir || DEFAULT_SRC;
   const vocab = new Map();
   const files = fs.readdirSync(SRC).filter((f) => /^vocab-.*\.json$/.test(f)).sort();
   files.forEach((f) => {
@@ -116,12 +117,13 @@ function evidence(sentDe, w) {
 
 function main() {
   const args = process.argv.slice(2);
-  let sampleN = 0, outPath = path.join(__dirname, "sent-ref-report.json");
+  let sampleN = 0, outPath = path.join(__dirname, "sent-ref-report.json"), srcDir = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--sample") sampleN = parseInt(args[++i], 10) || 0;
     if (args[i] === "--out") outPath = args[++i];
+    if (args[i] === "--src-dir") srcDir = args[++i]; // test-only override; default path unchanged
   }
-  const { vocab, sents, vocabFiles } = loadAll();
+  const { vocab, sents, vocabFiles } = loadAll(srcDir);
   const refsUnverified = sents.reduce((acc, s) => acc + (Array.isArray(s.vocab) ? s.vocab.length : 0), 0);
 
   if (!vocab.size && vocabFiles > 0) {

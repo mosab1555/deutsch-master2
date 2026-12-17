@@ -1069,17 +1069,30 @@
 <script src="glab.js"></script>
 <script src="curr-a2.js"></script>
     <script src="curriculum.js"></script>
-    <script src="content/dm-sent-01.js"></script>
-    <script src="content/dm-sent-02.js"></script>
-    <script src="content/dm-sent-03.js"></script>
-    <script src="content/dm-gram-01.js"></script>
-    <script src="content/dm-dlg-01.js"></script>
+    <script>
+    /* DM-006/007 Phase 1 quarantine: generated library packs are archived,
+       never part of the default learner path. ?gen=1 (or an explicit global
+       opt-in before script.js) is the only archive/debug route. */
+    (function () {
+      var on = false;
+      try {
+        on = !!window.DM_GENERATED_ENABLED;
+        if (!on) {
+          var f = window.DM_PUBLISH_GENERATED;
+          on = (f === true || f === 1 || f === "1" || f === "true");
+          if (!on) on = /[?&]gen=1(?:[&#]|$)/.test(window.location.search || "");
+        }
+      } catch (e) {}
+      try { window.DM_GENERATED_ENABLED = on; } catch (e) {}
+      if (!on) return;
+      var boot = ["content/dm-sent-01.js", "content/dm-sent-02.js", "content/dm-sent-03.js", "content/dm-gram-01.js", "content/dm-dlg-01.js"];
+      var deferred = ["content/dm-ex-01.js", "content/dm-ex-02.js", "content/dm-ex-03.js", "content/dm-ex-04.js"];
+      for (var i = 0; i < boot.length; i++) document.write('<script src="' + boot[i] + '"><\/script>');
+      for (var j = 0; j < deferred.length; j++) document.write('<script defer src="' + deferred[j] + '"><\/script>');
+    })();
+    </script>
     <script src="content/dm-lib.js"></script>
     <script src="content/dm-lazy.js"></script>
-    <script defer src="content/dm-ex-01.js"></script>
-    <script defer src="content/dm-ex-02.js"></script>
-    <script defer src="content/dm-ex-03.js"></script>
-    <script defer src="content/dm-ex-04.js"></script>
     <script src="smart.js"></script>
     <script src="assess.js"></script>
     <script src="testcenter.js"></script>

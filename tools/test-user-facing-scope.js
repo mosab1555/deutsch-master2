@@ -41,16 +41,20 @@ ok("static HTML fallbacks carry corrected scope in index+academy", [index, acade
   const srcDir = path.join(ROOT, "client", "content", "src");
   const vocabPresent = fs.readdirSync(srcDir).some((f) => /^vocab-.*\.json$/.test(f));
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "dm-scope-validator-"));
-  const outPath = path.join(tmpDir, "sent-ref-report.json");
-  const r = spawnSync(process.execPath, ["tools/validate-sent-refs.js", "--sample", "5", "--out", outPath], { cwd: ROOT, encoding: "utf8" });
-  let rep = null;
-  try { rep = JSON.parse(fs.readFileSync(outPath, "utf8")); } catch (e) {}
-  if (!vocabPresent) {
-    ok("validator executes as SKIPPED_NO_VOCAB_SOURCE when source absent", r.status === 0 && !!rep && rep.status === "SKIPPED_NO_VOCAB_SOURCE" && rep.sentencesScanned === 0 && typeof rep.refsUnverified === "number");
-  } else if (rep && rep.vocabTotal > 0) {
-    ok("validator executes against present vocabulary source", r.status === 0 && rep.sentencesScanned > 0);
-  } else {
-    ok("validator reports VOCAB_SOURCE_EMPTY (exit 2) for present-but-empty source", !!rep && rep.status === "VOCAB_SOURCE_EMPTY" && r.status === 2);
+  try {
+    const outPath = path.join(tmpDir, "sent-ref-report.json");
+    const r = spawnSync(process.execPath, ["tools/validate-sent-refs.js", "--sample", "5", "--out", outPath], { cwd: ROOT, encoding: "utf8" });
+    let rep = null;
+    try { rep = JSON.parse(fs.readFileSync(outPath, "utf8")); } catch (e) {}
+    if (!vocabPresent) {
+      ok("validator executes as SKIPPED_NO_VOCAB_SOURCE when source absent", r.status === 0 && !!rep && rep.status === "SKIPPED_NO_VOCAB_SOURCE" && rep.sentencesScanned === 0 && typeof rep.refsUnverified === "number");
+    } else if (rep && rep.vocabTotal > 0) {
+      ok("validator executes against present vocabulary source", r.status === 0 && rep.sentencesScanned > 0);
+    } else {
+      ok("validator reports VOCAB_SOURCE_EMPTY (exit 2) for present-but-empty source", !!rep && rep.status === "VOCAB_SOURCE_EMPTY" && r.status === 2);
+    }
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (e) {}
   }
 })();
 console.log("====");
