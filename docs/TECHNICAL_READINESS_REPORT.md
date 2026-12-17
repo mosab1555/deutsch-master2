@@ -139,3 +139,7 @@ all are tracked in the Educational report and test catalog.
   `npm run www` after that work lands.
 - GitHub description/homepage/topics still require manual update (no `gh` CLI);
   exact values in §8 above.
+
+## 11. Addendum 2026-12-15 — default learner content vs generated archive
+
+The published learner route quarantines generated library packs unless the user explicitly opts in with ?gen=1. The historic 104,640 vocabulary / 150,000 sentence inventory figures describe generated archive data, not the default published learner bank. The image-sourced A1 flashcard deck is 1,589 K1–K10 entries; curriculum overlays separately add words and sentences as level packs load. Do not quote the archive totals as currently searchable learner content.

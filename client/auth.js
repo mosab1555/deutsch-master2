@@ -521,6 +521,27 @@ const AuthModule = (function () {
         const providerAr = providerHint === "facebook" ? "فيسبوك"
             : providerHint === "google" ? "Google" : null;
 
+        // SMS-unavailable wording in the active UI language (S.uiLang:
+        // "ar" default | "en" | "de"). translateError has always returned
+        // Arabic by default; callers without S (legacy/tests) keep Arabic.
+        const smsUnavailableMsg = () => {
+            let lang = "ar";
+            try {
+                const L = (typeof S !== "undefined" && S && S.uiLang) || "ar";
+                if (L === "en" || L === "de") lang = L;
+            } catch (e) {}
+            if (lang === "en") return "Phone sign-in is currently unavailable because SMS is not enabled.";
+            if (lang === "de") return "Die Anmeldung per Telefon ist derzeit nicht verfügbar, weil SMS nicht aktiviert ist.";
+            return "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.";
+        };
+
+        // Exact Supabase Production response observed on 2026-12-15:
+        // error_code=phone_provider_disabled, msg="Unsupported phone provider".
+        // This must be handled by code, even when providerHint is absent.
+        if (/phone_provider_disabled/i.test(errCode) || /unsupported phone provider/i.test(msg)) {
+            return smsUnavailableMsg();
+        }
+
         // Provider disabled in the Supabase Dashboard (HTTP 400
         // validation_failed, "Unsupported provider: provider is not enabled").
         // Code-side the call is correct; only external config can enable it.
@@ -529,7 +550,7 @@ const AuthModule = (function () {
             // Phone flows never surface the OAuth/external wording, even
             // when Supabase answers with a generic provider-disabled error.
             if (providerHint === "phone") {
-                return "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.";
+                return smsUnavailableMsg();
             }
             return providerAr
                 ? ("تسجيل الدخول عبر " + providerAr + " غير متاح حاليًا. جرّب مرة أخرى لاحقًا.")
@@ -571,7 +592,7 @@ const AuthModule = (function () {
         if (/sms.*not|phone.*not.*enabl|phone.*signup.*disabl|signup.*phone.*disabl|phone.*not.*configur|twilio|message.*provider.*not|sms.*provider/i.test(msg) ||
             (/unsupported provider|provider is not enabled|provider.*not enabled|not enabled.*provider/i.test(msg) &&
                 (/phone|sms|twilio/i.test(msg) || providerHint === "phone"))) {
-            return "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.";
+            return smsUnavailableMsg();
         }
 
         // Invalid phone number format (Supabase expects E.164, e.g. +2010...).

@@ -100,13 +100,24 @@ function fire(type, ev) {
     if (names.some(k => k === f || k.endsWith(tail))) good("install caches " + f);
     else bad("install missing " + f);
   });
+  [
+    "./content/dm-sent-01.js", "./content/dm-sent-02.js", "./content/dm-sent-03.js",
+    "./content/dm-gram-01.js", "./content/dm-dlg-01.js",
+    "./content/dm-ex-01.js", "./content/dm-ex-02.js", "./content/dm-ex-03.js", "./content/dm-ex-04.js"
+  ].forEach(f => {
+    if (names.includes(f)) bad("install pre-caches quarantined archive " + f);
+    else good("install skips quarantined archive " + f);
+  });
   if (!skipped) bad("skipWaiting not called"); else good("skipWaiting called");
 
   /* 2. old cache exists -> activate must delete it + claim */
   store["german-academy-vOLD"] = new Map([["./index.html", "<html>OLD</html>"]]);
+  store["unrelated-pwa-cache-v1"] = new Map([["https://app/other-app.js", "OTHER-APP"]]);
   await fire("activate", {}).waited;
   if (store["german-academy-vOLD"]) bad("old cache NOT deleted");
-  else good("old cache deleted on activate");
+  else good("old Deutsch Master cache deleted on activate");
+  if (!store["unrelated-pwa-cache-v1"]) bad("unrelated origin cache was deleted");
+  else good("unrelated origin cache preserved");
   if (!claimed) bad("clients.claim missing"); else good("clients.claim called");
 
   const cur = Object.keys(store).find(k => k.startsWith("german-academy-"));

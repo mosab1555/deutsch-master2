@@ -38,6 +38,8 @@ claimed anywhere in-app (verified messaging presents them as practice).
 - `content-quality-gate.js`: **0 errors** across vocab 104,640 / sentences 150,000 /
   grammar 3,069 / exercises 697,330 (+ dialogue/reading/listening/exam banks);
   1,913 warnings (mostly plural==singular, legitimate for uncountables — triaged, not defects).
+  (Vocab/sentence totals are generated-archive figures — see §7 addendum; the gate counts
+  warning classes, not learner-path coverage.)
 - Retry/review/incorrect-answer flows and persistence covered by `test-progress` (35),
   `test-merge-fix` (44), sync/account suites. Empty states handled (verified panels).
 - **Limit:** automated checks prove single-defensible-answer structure on sampled packs,
@@ -68,3 +70,7 @@ certified results.
 4. Device/speech check on academy hardware (mic, TTS voices, offline room use).
 5. Data/consent wording review for student accounts (legal/parental as applicable).
 6. Decide repository separation for `server/` marketplace (human decision; steps in Technical report).
+
+## 7. Addendum 2026-12-15 — published bank status
+
+The default learner path keeps generated library packs quarantined. The older 104,640 vocabulary and 150,000 sentence figures are archive/structural-QA totals, not the normal learner-facing searchable bank. The current image-sourced A1 flashcard bank is 1,589 K1–K10 entries, with additional curriculum vocabulary merged by level. The content-review register still reports 150,000 unreviewed rows and zero teacher-approved rows; generated content remains unapproved, and curriculum content also still needs qualified teacher review and a supervised learner pilot. B2 functionality exists, but coverage depth differs by level and must not be marketed as a complete, teacher-certified B2 course.

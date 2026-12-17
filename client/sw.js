@@ -1,5 +1,5 @@
 /* Deutsch Master Academy - offline support (PWA) */
-var DM_CACHE = "german-academy-v71";
+var DM_CACHE = "german-academy-v72";
 var DM_FILES = [
   "./", "./index.html", "./academy.html", "./privacy.html", "./terms.html",
   "./style.css", "./reference.css", "./home.css", "./premium.css", "./radical.css", "./lux.css", "./sovereign.css", "./obsidian.css", "./dm-ultimate.css", "./lux.js", "./sovereign.js", "./dm-ultimate.js", "./back-handler.js", "./dm-chrome-i18n.js", "./script.js", "./explain.js", "./learn.js", "./play.js", "./sentex.js", "./sentx-a2.js", "./sentx-b1.js", "./sentx-b2.js", "./world.js", "./study.js",
@@ -14,10 +14,9 @@ var DM_FILES = [
   "./curr-a2.js", "./curr-a1x.js", "./curr-a2b.js",
   "./curr-b1.js", "./curr-b1b.js",   "./curr-b2.js", "./curr-b2b.js", "./curr-b2c.js", "./curr-b2d.js", "./curr-b2e.js",
   "./curriculum.js",
-  "./content/dm-sent-01.js", "./content/dm-sent-02.js", "./content/dm-sent-03.js",
-  "./content/dm-gram-01.js", "./content/dm-dlg-01.js",   "./content/dm-lib.js",
-  "./content/dm-lazy.js",
-  "./content/dm-ex-01.js", "./content/dm-ex-02.js", "./content/dm-ex-03.js", "./content/dm-ex-04.js",
+  // Generated archive packs are loaded only after explicit ?gen=1 opt-in.
+  // Do not pre-cache them for ordinary learners; on-demand requests still cache.
+  "./content/dm-lib.js", "./content/dm-lazy.js",
   "./progress.js", "./career.js", "./home.js", "./page-state.js", "./ankidroid.js",
   "./apkg.js", "./anki-bridge.js", "./vendor/sql-wasm.js", "./vendor/sql-wasm.wasm", "./vendor/fflate.js",
   "./auth-policy.js", "./auth.js", "./cloud-sync.js", "./profile.js", "./dm-consent.js", "./dm-account-link.js", "./academy-core.js", "./academy-auth.js", "./app-init.js", "./academy-portal.js",
@@ -34,7 +33,12 @@ self.addEventListener("install", function (e) {
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.map(function (k) { if (k !== DM_CACHE) return caches.delete(k); }));
+    // Cache Storage is origin-wide, while this Service Worker has a narrower
+    // app scope. Delete only old Deutsch Master caches, never another PWA on
+    // the same origin (for example another GitHub Pages project).
+    return Promise.all(ks.map(function (k) {
+      if (k.indexOf("german-academy-") === 0 && k !== DM_CACHE) return caches.delete(k);
+    }));
   }).then(function () { return self.clients.claim(); }));
 });
 /* Same-origin scope for the fetch guard below (derived once; if the
