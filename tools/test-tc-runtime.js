@@ -221,27 +221,27 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("TC-MISC-SMART", "smart practice card present in K1 hub", smartCard === "true", "smart=" + smartCard);
   /* Clear through the real visible learner page rather than programmatically
      clicking a hidden button from another page. */
-  await cdp.ev("showPage('mistakes')"); await sleep(700);
+  const showMistakes = await cdp.ev("try{showPage('mistakes');'shown'}catch(e){'show-error:'+String(e&&e.message||e)}"); await sleep(700);
   const clearReady = await E("({button:!!document.getElementById('clearMistakes'),translate:typeof window.t,open:Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length})");
-  const clearAction = await cdp.ev("(()=>{const b=document.getElementById('clearMistakes');if(!b)return 'missing-button';const real=window.confirm;window.confirm=()=>true;try{b.click();return 'clicked';}finally{window.confirm=real;}})()");
+  const clearAction = await cdp.ev("(()=>{const real=window.confirm;try{const b=document.getElementById('clearMistakes');if(!b)return 'missing-button';window.confirm=()=>true;b.click();return 'clicked'}catch(e){return 'handler-error:'+String(e&&e.message||e)}finally{window.confirm=real}})()");
   await sleep(600);
   const open0 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
   await cdp.ev("showPage('quiz')"); await sleep(700);
-  await cdp.ev("Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='kap:K1').click()");
+  const k1AfterClear = await cdp.ev("(()=>{try{const b=Array.from(document.querySelectorAll('[data-tc]')).find(x=>x.getAttribute('data-tc')==='kap:K1');if(!b)return 'missing-K1-button';b.click();return 'selected'}catch(e){return 'select-error:'+String(e&&e.message||e)}})()");
   await sleep(800);
   const mistGone = await E("!Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
   const clearInfo = JSON.parse(clearReady);
   rec("TC-MISC-MIST0", "visible clear action removes every open mistake and hides its card",
-      clearAction === "clicked" && clearInfo.button === true && clearInfo.translate === "function" && open0 === "0" && mistGone === "true",
-      "action=" + clearAction + " t=" + clearInfo.translate + " open=" + open0 + " hidden=" + mistGone);
+      String(showMistakes) === "shown" && clearAction === "clicked" && clearInfo.button === true && clearInfo.translate === "function" && open0 === "0" && k1AfterClear === "selected" && mistGone === "true",
+      "show=" + showMistakes + " action=" + clearAction + " t=" + clearInfo.translate + " open=" + open0 + " select=" + k1AfterClear + " hidden=" + mistGone);
 
   /* The Runtime QA suite separately proves that a wrong answer calls
      recordMistake. Here, exercise the same production recording path
      deterministically and verify Test Center invalidates its mistake-count cache. */
-  const mistForce = await cdp.ev("(()=>{const w=VOCAB.find(x=>x&&x.kap==='K1'&&x.art&&x.art!=='-')||VOCAB.find(x=>x&&x.kap==='K1');if(!w)return 'no-K1-word';recordMistake(w,'__ci_wrong__','article',{q:'Test Center runtime fixture',ok:w.art||'article',chapterId:'K1',qid:'ci-test-center-mistake'});return 'recorded:'+w.id;})()");
+  const mistForce = await cdp.ev("(()=>{try{const w=VOCAB.find(x=>x&&x.kap==='K1'&&x.art&&x.art!=='-')||VOCAB.find(x=>x&&x.kap==='K1');if(!w)return 'no-K1-word';recordMistake(w,'__ci_wrong__','article',{q:'Test Center runtime fixture',ok:w.art||'article',chapterId:'K1',qid:'ci-test-center-mistake'});return 'recorded:'+w.id}catch(e){return 'record-error:'+String(e&&e.message||e)}})()");
   await sleep(500);
   const open1 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
-  await cdp.ev("Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='kap:K1').click()");
+  const k1AfterRecord = await cdp.ev("(()=>{try{const b=Array.from(document.querySelectorAll('[data-tc]')).find(x=>x.getAttribute('data-tc')==='kap:K1');if(!b)return 'missing-K1-button';b.click();return 'selected'}catch(e){return 'select-error:'+String(e&&e.message||e)}})()");
   let mistCard = "false";
   for (let mi = 0; mi < 10; mi++) {
     mistCard = await E("Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
@@ -249,8 +249,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(500);
   }
   rec("TC-MISC-MIST1", "mistakes card appears after a persisted mistake record",
-      String(mistForce).startsWith("recorded:") && Number(open1) >= 1 && mistCard === "true",
-      mistForce + " open=" + open1 + " card=" + mistCard);
+      String(mistForce).startsWith("recorded:") && Number(open1) >= 1 && k1AfterRecord === "selected" && mistCard === "true",
+      mistForce + " open=" + open1 + " select=" + k1AfterRecord + " card=" + mistCard);
   const misc = await E("({bossLock:document.querySelector('.tc-flow').textContent.includes('🔒 اختبار الزعيم')||document.querySelector('.tc-flow').textContent.includes('👑 اختبار الزعيم'),records:document.body.textContent.includes('سجلاتك الشخصية'),trainLinks:document.querySelectorAll('[data-tcgo]').length})");
   const miscJ = JSON.parse(misc);
   rec("TC-MISC-HUB", "boss/records/train-links present", miscJ.bossLock === true && miscJ.records === true && miscJ.trainLinks >= 5, misc);
