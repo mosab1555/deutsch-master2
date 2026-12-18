@@ -52,9 +52,10 @@ const TAP = "supabase/tests/academy_core_rls_test.sql";
 const MIG = "supabase/migrations/20261015000000_academy_core.sql";
 const RB = "supabase/manual/20261015_academy_core_rollback.sql";
 const BASE = "supabase/migration.sql";
+const HARDEN = "supabase/migrations/20261218133000_rls_policy_security_hardening.sql";
 
 // ---------- S1: files exist ----------
-const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE);
+const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE), harden = read(HARDEN);
 ok("S1 pgTAP suite exists", !!tap, TAP);
 ok("S1 migration exists", !!mig, MIG);
 ok("S1 rollback exists", !!rb, RB);
@@ -254,6 +255,28 @@ ok("S11 repair safe: no DROP/CREATE TABLE, no COMMIT, has verification",
 ok("S11 repair prerequisites cite staging, never prod, postgres owner",
   !!rep && /uafwvkgaijmcofistjum/i.test(rep) && /bhdgpscedjowchldsjnd/i.test(rep)
   && /AS\s+postgres\s+owner/i.test(rep));
+ok("S11 follow-up RLS hardening migration exists", !!harden, HARDEN);
+ok("S11 follow-up moves all 9 privileged implementations to private with empty search_path",
+  !!harden && (harden.match(/CREATE OR REPLACE FUNCTION private\./g) || []).length === 9
+  && (harden.match(/SECURITY DEFINER\s+SET search_path = ''/g) || []).length === 9);
+ok("S11 follow-up preserves all public function signatures as SECURITY INVOKER wrappers",
+  !!harden && (harden.match(/CREATE OR REPLACE FUNCTION public\./g) || []).length === 9
+  && (harden.match(/SECURITY INVOKER\s+SET search_path = ''/g) || []).length === 9);
+ok("S11 follow-up keeps private helper execution to authenticated/service_role",
+  !!harden && /GRANT USAGE ON SCHEMA private TO authenticated, service_role/i.test(harden)
+  && /REVOKE ALL ON FUNCTION private\.is_platform_owner\(\) FROM PUBLIC, anon, authenticated/i.test(harden)
+  && /GRANT EXECUTE ON FUNCTION private\.is_platform_owner\(\) TO authenticated, service_role/i.test(harden));
+ok("S11 follow-up consolidates only duplicate profile/progress SELECT policies",
+  !!harden && /DROP POLICY IF EXISTS profiles_select_own/i.test(harden)
+  && /DROP POLICY IF EXISTS profiles_academy_read/i.test(harden)
+  && /CREATE POLICY profiles_select_scoped/i.test(harden)
+  && /DROP POLICY IF EXISTS user_progress_select_own/i.test(harden)
+  && /DROP POLICY IF EXISTS progress_teacher_read/i.test(harden)
+  && /CREATE POLICY user_progress_select_scoped/i.test(harden));
+ok("S11 follow-up preserves RLS auth.uid semantics via scalar SELECT",
+  !!harden && /ALTER POLICY auth_events_insert_own[\s\S]{0,200}SELECT auth\.uid\(\)/i.test(harden)
+  && /ALTER POLICY classes_select_member[\s\S]{0,700}SELECT auth\.uid\(\)/i.test(harden)
+  && !/^\s*(DROP\s+TABLE|CREATE\s+TABLE)\b/im.test(harden.replace(/--[^\n]*/g, "")));
 
 // ---------- S12: assignment/enrollment fixtures use authorized identity (no bypass) ----------
 (function () {
