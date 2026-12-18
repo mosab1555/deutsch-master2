@@ -52,9 +52,11 @@ const TAP = "supabase/tests/academy_core_rls_test.sql";
 const MIG = "supabase/migrations/20261015000000_academy_core.sql";
 const RB = "supabase/manual/20261015_academy_core_rollback.sql";
 const BASE = "supabase/migration.sql";
+const HARDEN = "supabase/migrations/20261218131636_rls_policy_security_hardening.sql";
+const HARDEN_TAP = "supabase/tests/rls_policy_hardening_test.sql";
 
 // ---------- S1: files exist ----------
-const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE);
+const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE), harden = read(HARDEN), hardenTap = read(HARDEN_TAP);
 ok("S1 pgTAP suite exists", !!tap, TAP);
 ok("S1 migration exists", !!mig, MIG);
 ok("S1 rollback exists", !!rb, RB);
@@ -254,6 +256,37 @@ ok("S11 repair safe: no DROP/CREATE TABLE, no COMMIT, has verification",
 ok("S11 repair prerequisites cite staging, never prod, postgres owner",
   !!rep && /uafwvkgaijmcofistjum/i.test(rep) && /bhdgpscedjowchldsjnd/i.test(rep)
   && /AS\s+postgres\s+owner/i.test(rep));
+ok("S11 follow-up RLS hardening migration exists", !!harden, HARDEN);
+ok("S11 hardening pgTAP suite exists", !!hardenTap, HARDEN_TAP);
+const hardenPlanMatch = hardenTap && hardenTap.match(/SELECT\s+plan\((\d+)\)\s*;/i);
+const hardenPlanCount = hardenTap ? (hardenTap.match(/^\s*SELECT\s+(?:is|ok|lives_ok|throws_like)\s*\(/gmi) || []).length : -1;
+ok("S11 hardening pgTAP plan matches assertions and rolls back",
+  !!hardenTap && !!hardenPlanMatch && Number(hardenPlanMatch[1]) === hardenPlanCount
+  && /SELECT\s+\*\s+FROM\s+finish\(\)\s*;/i.test(hardenTap)
+  && /ROLLBACK\s*;\s*$/.test(hardenTap.trim())
+  && !/(^|\n)\s*COMMIT\s*;/i.test(hardenTap));
+
+ok("S11 follow-up moves all 9 privileged implementations to private with empty search_path",
+  !!harden && (harden.match(/CREATE OR REPLACE FUNCTION private\./g) || []).length === 9
+  && (harden.match(/SECURITY DEFINER\s+SET search_path = ''/g) || []).length === 9);
+ok("S11 follow-up preserves all public function signatures as SECURITY INVOKER wrappers",
+  !!harden && (harden.match(/CREATE OR REPLACE FUNCTION public\./g) || []).length === 9
+  && (harden.match(/SECURITY INVOKER\s+SET search_path = ''/g) || []).length === 9);
+ok("S11 follow-up keeps private helper execution to authenticated/service_role",
+  !!harden && /GRANT USAGE ON SCHEMA private TO authenticated, service_role/i.test(harden)
+  && /REVOKE ALL ON FUNCTION private\.is_platform_owner\(\) FROM PUBLIC, anon, authenticated/i.test(harden)
+  && /GRANT EXECUTE ON FUNCTION private\.is_platform_owner\(\) TO authenticated, service_role/i.test(harden));
+ok("S11 follow-up consolidates only duplicate profile/progress SELECT policies",
+  !!harden && /DROP POLICY IF EXISTS profiles_select_own/i.test(harden)
+  && /DROP POLICY IF EXISTS profiles_academy_read/i.test(harden)
+  && /CREATE POLICY profiles_select_scoped/i.test(harden)
+  && /DROP POLICY IF EXISTS user_progress_select_own/i.test(harden)
+  && /DROP POLICY IF EXISTS progress_teacher_read/i.test(harden)
+  && /CREATE POLICY user_progress_select_scoped/i.test(harden));
+ok("S11 follow-up preserves RLS auth.uid semantics via scalar SELECT",
+  !!harden && /ALTER POLICY auth_events_insert_own[\s\S]{0,200}SELECT auth\.uid\(\)/i.test(harden)
+  && /ALTER POLICY classes_select_member[\s\S]{0,700}SELECT auth\.uid\(\)/i.test(harden)
+  && !/^\s*(DROP\s+TABLE|CREATE\s+TABLE)\b/im.test(harden.replace(/--[^\n]*/g, "")));
 
 // ---------- S12: assignment/enrollment fixtures use authorized identity (no bypass) ----------
 (function () {
@@ -314,6 +347,67 @@ if (!localStack) {
   console.log("INFO   supabase test db --file " + TAP + "   (isolated env only, NEVER --linked production)");
 }
 
+// ---------- S13: explicit advisor hardening ----------
+const ADVISOR_MIG = "supabase/migrations/20261218134043_staging_advisor_hardening.sql";
+const ADVISOR_TAP = "supabase/tests/staging_advisor_hardening_test.sql";
+const advisorMig = read(ADVISOR_MIG);
+const advisorTap = read(ADVISOR_TAP);
+ok("S13 advisor hardening migration exists", !!advisorMig, ADVISOR_MIG);
+ok("S13 advisor hardening pgTAP suite exists", !!advisorTap, ADVISOR_TAP);
+ok("S13 migration adds six restrictive browser-role deny policies",
+  !!advisorMig && (advisorMig.match(/CREATE POLICY deny_client_access/g) || []).length === 6
+  && (advisorMig.match(/AS RESTRICTIVE[\s\S]{0,80}FOR ALL[\s\S]{0,80}TO anon, authenticated[\s\S]{0,80}USING \(false\)[\s\S]{0,80}WITH CHECK \(false\)/g) || []).length === 6);
+ok("S13 migration adds all ten FK-supporting indexes",
+  !!advisorMig && (advisorMig.match(/CREATE INDEX IF NOT EXISTS idx_[a-z_]+_fk/g) || []).length === 10);
+ok("S13 migration contains no grants, destructive table changes, or data deletion",
+  !!advisorMig && !/\b(GRANT|DROP TABLE|TRUNCATE|DELETE FROM)\b/i.test(advisorMig));
+const advisorPlan = advisorTap && advisorTap.match(/SELECT\s+plan\((\d+)\)\s*;/i);
+const advisorCount = advisorTap ? (advisorTap.match(/^\s*SELECT\s+ok\s*\(/gmi) || []).length : -1;
+ok("S13 pgTAP plan matches 16 assertions", !!advisorPlan && Number(advisorPlan[1]) === 16 && advisorCount === 16,
+  "plan=" + (advisorPlan ? advisorPlan[1] : "missing") + " assertions=" + advisorCount);
+ok("S13 pgTAP suite is transactional and rolls back",
+  !!advisorTap && /(^|\n)\s*BEGIN\s*;/i.test(advisorTap)
+  && /SELECT\s+\*\s+FROM\s+finish\(\)\s*;/i.test(advisorTap)
+  && /ROLLBACK\s*;\s*$/.test(advisorTap.trim())
+  && !/(^|\n)\s*COMMIT\s*;/i.test(advisorTap));
+
 console.log("====");
+// ---------- S14: auth-event ingestion least-privilege alignment ----------
+const AUTH_EVENTS_MIG = "supabase/migrations/20261218152021_restrict_anonymous_auth_event_ingest_20261218.sql";
+const AUTH_EVENTS_TAP = "supabase/tests/auth_events_ingest_hardening_test.sql";
+const AUTH_EVENTS_SEQUENCE_MIG = "supabase/migrations/20261218153241_restrict_auth_events_sequence_access_20261218.sql";
+const authEventsMig = read(AUTH_EVENTS_MIG);
+const authEventsTap = read(AUTH_EVENTS_TAP);
+const authEventsSequenceMig = read(AUTH_EVENTS_SEQUENCE_MIG);
+ok("S14 auth-event hardening migration exists at registered Staging version",
+  !!authEventsMig, AUTH_EVENTS_MIG);
+ok("S14 auth-event sequence migration matches registered Staging version",
+  !!authEventsSequenceMig
+  && /REVOKE ALL ON SEQUENCE public\.auth_events_id_seq FROM PUBLIC, anon, service_role/i.test(authEventsSequenceMig)
+  && /GRANT USAGE ON SEQUENCE public\.auth_events_id_seq TO authenticated/i.test(authEventsSequenceMig),
+  AUTH_EVENTS_SEQUENCE_MIG);
+ok("S14 denies direct anon/service access and retains authenticated own-row access",
+  !!authEventsMig
+  && /REVOKE ALL ON TABLE public\.auth_events FROM PUBLIC, anon, service_role/i.test(authEventsMig)
+  && /GRANT SELECT, INSERT ON TABLE public\.auth_events TO authenticated/i.test(authEventsMig)
+  && /FOR SELECT[\s\S]{0,100}TO authenticated[\s\S]{0,100}auth\.uid\(\)/i.test(authEventsMig)
+  && /FOR INSERT[\s\S]{0,100}TO authenticated[\s\S]{0,100}auth\.uid\(\)/i.test(authEventsMig));
+const authEventsPlan = authEventsTap && authEventsTap.match(/SELECT\s+plan\((\d+)\)\s*;/i);
+const authEventsCount = authEventsTap
+  ? (authEventsTap.match(/^\s*SELECT\s+(?:ok|is|lives_ok|throws_like)\s*\(/gmi) || []).length : -1;
+ok("S14 auth-event pgTAP plan matches all 19 assertions",
+  !!authEventsPlan && Number(authEventsPlan[1]) === 19 && authEventsCount === 19,
+  "plan=" + (authEventsPlan ? authEventsPlan[1] : "missing") + " assertions=" + authEventsCount);
+ok("S14 auth-event pgTAP exercises authenticated, cross-user and anon paths, then rolls back",
+  !!authEventsTap
+  && /auth-event-own@fixture\.invalid/.test(authEventsTap)
+  && /SET LOCAL ROLE authenticated/i.test(authEventsTap)
+  && /SET LOCAL ROLE anon/i.test(authEventsTap)
+  && /authenticated user cannot insert an auth event for another user/i.test(authEventsTap)
+  && /anon is denied direct auth-event ingestion/i.test(authEventsTap)
+  && /SELECT\s+\*\s+FROM\s+finish\(\)\s*;/i.test(authEventsTap)
+  && /ROLLBACK\s*;\s*$/.test(authEventsTap.trim())
+  && !/(^|\n)\s*COMMIT\s*;/i.test(authEventsTap));
+
 console.log("TOTAL pass=" + pass + " fail=" + fail + " RESULT: " + (fail ? "FAIL" : "PASS (static only; live RLS NOT executed)"));
 process.exit(fail ? 1 : 0);

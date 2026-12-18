@@ -11,20 +11,21 @@ let pass = 0, fail = 0;
 function check(n, c, x) { if (c) { pass++; console.log("PASS " + n); } else { fail++; console.log("FAIL " + n + (x ? "  [" + x + "]" : "")); } }
 
 /* ---------- 1. sidebar + shells ---------- */
-/* Required sidebar head order (ULTIMATE redesign spec §10): dashboard,
-   vocab, sentences, flashcards, explain, verbs, grammar, reference, howto,
-   career — everything else keeps its order after. (ankidroid moved after
-   career so the first ten entries form the mandated learning spine.) */
-const EXPECT_HEAD = ["dashboard", "vocab", "sentences", "flashcards", "explain", "verbs", "grammar", "reference", "howto", "career"];
+/* Compact primary navigation; specialist tools live in the consolidated hub. */
+const EXPECT_HEAD = {
+  "client/index.html": ["dashboard", "vocab", "flashcards", "grammar", "listen", "speak", "simulator", "quiz", "review", "ai-center"],
+  "client/academy.html": ["dashboard", "vocab", "grammar", "listen", "speak", "simulator", "quiz", "review", "tutor", "toolkit"]
+};
 for (const f of ["client/index.html", "client/academy.html"]) {
   const h = RD(f);
-  const navCount = (h.match(/data-page="howto"/g) || []).length;
-  check(f + " nav howto exactly once", navCount === 1, "n=" + navCount);
-  const ico = h.match(/data-page="howto"><span class="nav-ico">([^<]*)</);
-  check(f + " nav howto has single icon", !!ico && ico[1].trim().length > 0, ico ? ico[1] : "none");
+  const toolkitStart = h.indexOf('id="page-toolkit"');
+  const nextPage = toolkitStart >= 0 ? h.indexOf('<section class="page', toolkitStart + 1) : -1;
+  const toolkitHtml = toolkitStart >= 0 ? h.slice(toolkitStart, nextPage >= 0 ? nextPage : h.length) : "";
+  const hubCount = (toolkitHtml.match(/data-goto="howto"/g) || []).length;
+  check(f + " howto is in the tool hub exactly once", hubCount === 1 && toolkitStart >= 0);
   const navs = [...h.matchAll(/<button class="nav-item[^"]*" data-page="([^"]+)"/g)].map(m => m[1]);
   const head = navs.slice(0, 10);
-  check(f + " sidebar starts with required head order", head.join(",") === EXPECT_HEAD.join(","), head.join(","));
+  check(f + " sidebar starts with required head order", head.join(",") === EXPECT_HEAD[f].join(","), head.join(","));
   check(f + " section page-howto", h.indexOf('id="page-howto"') >= 0);
   check(f + " container howtoBox", h.indexOf('id="howtoBox"') >= 0);
   check(f + " loads howto.js", /<script src="howto\.js(\?[^"]*)?"><\/script>/.test(h));
@@ -40,6 +41,7 @@ vm.createContext(sandbox);
 try {
   vm.runInContext(src, sandbox, { filename: "howto.js" });
   check("howto.js loads without errors", true);
+  check("AI how-to links fall back to the Academy local tutor when no AI center page exists", src.includes('page === "ai-center" && !document.getElementById("page-ai-center")') && src.includes('page = "tutor"'));
 } catch (e) { check("howto.js loads without errors", false, e.message); }
 function js(expr) { return vm.runInContext(expr, sandbox); }
 const MODS = js("DM_HOWTO") || [];
@@ -58,7 +60,8 @@ const need = ["hw-plan", "hw-order", "hw-lesson", "hw-daily", "hw-week", "hw-fix
 check("all required topics present", need.every(id => ids.indexOf(id) >= 0), need.filter(id => ids.indexOf(id) < 0).join(","));
 
 /* ---------- 3. internal links resolve to real pages ---------- */
-const htmlNavs = new Set([...RD("client/index.html").matchAll(/data-page="([^"]+)"/g)].map(m => m[1]));
+const navHtml = RD("client/index.html");
+const htmlNavs = new Set([...navHtml.matchAll(/data-page="([^"]+)"/g), ...navHtml.matchAll(/data-goto="([^"]+)"/g)].map(m => m[1]));
 let badGo = [];
 MODS.forEach(m => (m.go || []).forEach(g => { if (!htmlNavs.has(g[1])) badGo.push(m.id + "->" + g[1]); }));
 const FIX = js("DM_HOWTO_FIX") || [];

@@ -76,7 +76,7 @@ check("U10 quiz count (8 modules x 5)", quizN === 40, "n=" + quizN);
 /* wiring */
 ["index.html", "academy.html"].forEach(f => {
   const h = fs.readFileSync(path.join(root, "client", f), "utf8");
-  check("U11 " + f + " career nav (1 icon)", (h.match(/data-page="career"/g) || []).length === 1);
+  check("U11 " + f + " career nav (1 icon)", (h.match(/data-goto="career"/g) || []).length === 1 && h.includes('id="page-toolkit"'));
   check("U12 " + f + " career section+box", h.indexOf('id="page-career"') >= 0 && h.indexOf('id="careerBox"') >= 0);
   check("U13 " + f + " career.js after script.js", h.indexOf("career.js") > h.indexOf("script.js"));
 });

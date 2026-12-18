@@ -84,7 +84,7 @@ function ensureHowto() {
 }
 function hwSave() { try { if (typeof save === "function") save(); } catch (e) {} }
 function hwT(k) { try { if (typeof t === "function") return t(k); } catch (e) {} return k; }
-function hwGo(page) { try { if (typeof showPage === "function") showPage(page); } catch (e) {} }
+function hwGo(page) { try { if (page === "ai-center" && !document.getElementById("page-ai-center")) page = "tutor"; if (typeof showPage === "function") showPage(page); } catch (e) {} }
 
 /* ---------- categories ---------- */
 var DM_HOWTO_CATS = [
@@ -236,7 +236,7 @@ id: "hw-questions", icon: "❓", cat: "sent", kw: "الأسئلة سؤال frage
 t: { ar: "الأسئلة", en: "Questions", de: "Fragen" },
 body: '<h4>❓ النوعان</h4><p><b>1) سؤال نعم/لا:</b> الفعل أولًا: <span dir="ltr"><b>Lernst</b> du Deutsch?</span><br><b>2) سؤال بأداة استفهام:</b> الأداة + الفعل ثانيًا: <span dir="ltr"><b>Was</b> lernst du? <b>Wo</b> wohnst du? <b>Wann</b> lernst du?</span></p>'
 + '<h4>🛠️ كيف تتدرب؟</h4><p>حوّل كل جملة تتعلمها إلى سؤالين: واحد بـ Was/Wo/Wann وواحد نعم/لا. أجب عنهما بصوت عالٍ. أسئلة A1 الشائعة عن نفسك (الاسم، السكن، العمل، الهوايات) احفظها كقوالب جاهزة في «المحادثة».</p>',
-go: [["💬 محادثة", "talk"], ["💬 الجمل", "sentences"], ["🎤 تحدث", "speak"]]
+go: [["💬 محادثة", "speak"], ["💬 الجمل", "sentences"], ["🎤 تحدث", "speak"]]
 },
 {
 id: "hw-akk", icon: "🎯", cat: "sent", kw: "akkusativ accusative المنصوب wen was den einen",
@@ -299,7 +299,7 @@ t: { ar: "التحدث: اكسر حاجز الخوف", en: "Speaking: break the 
 body: '<h4>💡 الحقيقة المحررة</h4><p>لا تنتظر «حتى تُتقن القواعد» لتتحدث — التحدث هو ما يُتقن القواعد. الأخطاء أثناء الكلام وقود التعلم لا عيب.</p>'
 + '<h4>🛠️ البرنامج اليومي (10 دقائق)</h4><p><b>1)</b> كرر 5 جمل تعرفها بصوت عالٍ.<br><b>2)</b> صِف ما حولك: <span dir="ltr">Das ist ein Tisch. Der Tisch ist groß.</span><br><b>3)</b> أجب عن سؤال شائع: <span dir="ltr">Wo wohnst du? Was machst du?</span><br><b>4)</b> أعد أصعب جملة 5 مرات.<br><b>5)</b> حدّث نفسك دقيقة كاملة (حديث ذاتي).</p>'
 + '<h4>🎤 تمارين A1 الجاهزة</h4><p>قدّم نفسك (الاسم، العمر، السكن، العمل، الهوايات) — احفظها كقالب وكررها حتى تخرج دون تفكير.</p>',
-go: [["🎤 تحدث", "speak"], ["💬 محادثة", "talk"], ["🤖 المدرّب", "tutor"]]
+go: [["🎤 تحدث", "speak"], ["💬 محادثة", "speak"], ["🧠 مركز AI", "ai-center"]]
 },
 {
 id: "hw-conv", icon: "💬", cat: "skills", kw: "المحادثة حوار conversation dialog مواقف",
@@ -307,7 +307,7 @@ t: { ar: "تدريب المحادثة", en: "Conversation training", de: "Gespr�
 body: '<h4>🧱 ابنِ مخزون العبارات (Chunks)</h4><p>الألمان يتحدثون بقوالب جاهزة — احفظها كاملة لا كلمة كلمة:</p><div class="hw-de">Wie geht es dir? / Ich hätte gern ... / Wie viel kostet das?<br>Können Sie mir helfen? / Bis später!</div>'
 + '<h4>🎬 الطريقة</h4><p>اختر موقفًا واحدًا (مطعم، سوق، محطة) وتدرب عليه 3 أيام: يوم استماع، يوم ترديد، يوم تمثيل الدورين بنفسك. أخطاؤك في المحادثة تُصحح في «المدرّب».</p>'
 + '<h4>✅ علامة التقدم</h4><p>تدير حوار مطعم/سوق كاملًا دون توقف طويل.</p>',
-go: [["💬 محادثة", "talk"], ["🌍 مواقف", "real"], ["🎬 مواقف ألمانية", "situations"]]
+go: [["💬 محادثة", "speak"], ["🌍 مواقف", "real"], ["🎬 مواقف ألمانية", "situations"]]
 },
 {
 id: "hw-write", icon: "✍️", cat: "skills", kw: "الكتابة schreiben writing فقرة",
@@ -315,14 +315,14 @@ t: { ar: "الكتابة: من كلمة لفقرة", en: "Writing: from word to 
 body: '<h4>🪜 السلم</h4><div class="hw-de">Tisch → ein großer Tisch → Der Tisch ist groß.<br>→ Der Tisch ist groß und neu. Er steht im Zimmer.</div><p>كلمة ← عبارة ← جملة ← 3 جمل ← فقرة قصيرة.</p>'
 + '<h4>📝 ماذا تكتب يوميًا؟ (موضوع واحد، 3–5 جمل)</h4><p>عرّف بنفسك • صِف عائلتك • صِف يومك • صِف غرفتك • تحدث عن طعامك • هواياتك • خططك للأسبوع. اكتب في «مختبر الكتابة» وراجع تصحيحه، ثم أعد كتابة النص مصححًا بيدك.</p>'
 + '<h4>⚠️</h4><p>لا تستخدم مترجمًا لكتابة النص كاملًا — اكتب بما تعرف، والخطأ هنا مفيد لأنه يُصحح.</p>',
-go: [["✍️ مختبر الكتابة", "writing"], ["📄 الشرح", "explain"], ["🤖 المدرّب", "tutor"]]
+go: [["✍️ مختبر الكتابة", "writing"], ["📄 الشرح", "explain"], ["🧠 مركز AI", "ai-center"]]
 },
 {
 id: "hw-think", icon: "🧠", cat: "skills", kw: "التفكير بالألمانية denken think self-talk حديث ذاتي",
 t: { ar: "كيف تبدأ التفكير بالألمانية", en: "How to start thinking in German", de: "Auf Deutsch denken" },
 body: '<h4>🎯 المبدأ</h4><p>الترجمة في الرأس (عربي ← ألماني) بطيئة. الهدف: ربط الكلمة بالموقف مباشرة. عندما ترى خبزًا فكّر <span dir="ltr">Brot</span> لا «خبز = Brot».</p>'
 + '<h4>🛠️ تمارين يومية</h4><p><b>1)</b> سمِّ 10 أشياء حولك بالألمانية.<br><b>2)</b> صِف فعلك الحالي: <span dir="ltr">Ich trinke Kaffee. Ich sitze.</span><br><b>3)</b> حديث ذاتي دقيقتين يوميًا.<br><b>4)</b> أعد استخدام 3 قوالب جمل تعرفها في مواقف جديدة.<br><b>5)</b> احفظ عبارات كاملة (chunks) لا كلمات مفردة.</p>',
-go: [["🎤 تحدث", "speak"], ["💬 محادثة", "talk"], ["🎬 مواقف ألمانية", "situations"]]
+go: [["🎤 تحدث", "speak"], ["💬 محادثة", "speak"], ["🎬 مواقف ألمانية", "situations"]]
 },
 {
 id: "hw-notrans", icon: "🚫", cat: "skills", kw: "ترجمة حرفية بدون ترجمة literal translation wortwörtlich",
@@ -336,7 +336,7 @@ id: "hw-fromsent", icon: "📖", cat: "skills", kw: "التعلم من الجم�
 t: { ar: "كيف تتعلم من الجمل والمواقف اليومية", en: "How to learn from sentences & daily situations", de: "Aus Sätzen und Alltag lernen" },
 body: '<h4>📖 بروتوكول الجملة الواحدة (5 دقائق)</h4><p>1) اقرأ الجملة واستمع لها. 2) افهم معناها كاملًا. 3) استخرج منها: كلمة جديدة + قاعدة مستخدمة. 4) بدّل كلمة واحدة وكرر: <span dir="ltr">Ich trinke Kaffee → Ich trinke Tee.</span> 5) كوّن جملة جديدة بنفس النمط عن حياتك.</p>'
 + '<h4>🏠 المواقف اليومية مصدر مجاني</h4><p>المطبخ = أفعال الأكل، الشارع = الاتجاهات، السوق = الأرقام والأسعار. كل موقف تمر به اسأل: كيف أقول ما يحدث الآن بالألمانية؟ الجملة الواحدة التي تربطها بحياتك تساوي عشر جمل محفوظة.</p>',
-go: [["💬 الجمل", "sentences"], ["🌍 مواقف", "real"], ["🎭 مواقف تدريبية", "dlife"]]
+go: [["💬 الجمل", "sentences"], ["🌍 مواقف", "real"], ["🎭 مواقف تدريبية", "simulator"]]
 },
 {
 id: "hw-review", icon: "🔁", cat: "review", kw: "المراجعة review wiederholung مراجعة الدروس",
@@ -360,7 +360,7 @@ t: { ar: "تقوية نقاط الضعف", en: "Fixing weak areas", de: "Schwäc
 body: '<h4>🔍 اكتشفها</h4><p>«التدريب الذكي» يكتشف ضعفك تلقائيًا ويبني جلسات عليه. «تقدمي» و«المهارات» يريانك بالأرقام أين تنزف درجات: أدوات؟ جمع؟ استماع؟</p>'
 + '<h4>🛠️ بروتوكول التقوية (أسبوع واحد لكل نقطة)</h4><p>1) حدد نقطة واحدة فقط (الأضعف). 2) ارجع لوحدتها هنا واقرأ طريقتها. 3) 15 دقيقة يوميًا عليها فقط + مراجعتها. 4) اختبر نفسك نهاية الأسبوع. 5) انتقل للنقطة التالية فقط بعد تحسن الرقم.</p>'
 + '<h4>⚠️</h4><p>لا تهاجم 5 نقاط معًا — التشتت يُبقي كل شيء ضعيفًا. نقطة واحدة في الأسبوع.</p>',
-go: [["🎯 تدريب ذكي", "practice"], ["📈 تقدمي", "analytics"], ["🤖 المدرّب", "tutor"]]
+go: [["🎯 تدريب ذكي", "practice"], ["📈 تقدمي", "analytics"], ["🧠 مركز AI", "ai-center"]]
 },
 {
 id: "hw-mastery", icon: "✅", cat: "review", kw: "إتقان أتقنت الدرس mastery beherrschung علامات",

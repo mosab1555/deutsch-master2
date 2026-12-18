@@ -116,7 +116,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     rec("LS-DEFAR", "default interface language is Arabic RTL", /"L":"ar"/.test(lang0) && /"dir":"rtl"/.test(lang0), lang0);
 
     // nav labels in Arabic mode contain Arabic; snapshot them
-    const navAr = await E("Array.from(document.querySelectorAll('.nav-item')).map(b=>b.textContent.trim()).join(' | ').slice(0,400)");
+    const navSnapshotExpr = "Array.from(document.querySelectorAll('.nav-item')).map(b=>{const c=b.cloneNode(true);c.querySelectorAll('.nav-ico,.badge,[aria-hidden=true]').forEach(x=>x.remove());return c.textContent.replace(/\\d+/g,'').replace(/\\s+/g,' ').trim()}).join(' | ').slice(0,400)";
+    const navAr = await E(navSnapshotExpr);
     rec("LS-NAVAR", "Arabic nav labels render in ar mode", /[\u0600-\u06FF]/.test(navAr), String(navAr).slice(0, 120));
 
     // German snapshot: vocab card German words (must never change across switch)
@@ -177,7 +178,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     // switch back to Arabic: nav restores exactly
     await cdp.ev("setHeaderLang('ar')"); await sleep(1200);
-    const navAr2 = await E("Array.from(document.querySelectorAll('.nav-item')).map(b=>b.textContent.trim()).join(' | ').slice(0,400)");
+    const navAr2 = await E(navSnapshotExpr);
     rec("LS-BACKAR", "EN->AR restores Arabic nav labels", navAr2 === navAr, String(navAr2).slice(0, 100));
 
     // persistence across reload

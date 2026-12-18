@@ -230,9 +230,13 @@ function js(expr) { return vm.runInContext(expr, sandbox); }
 function fireErr(tag, fn) { try { return fn(); } catch (e) { errors.push(tag + ": " + e.message); return null; } }
 function byId(id) { const e = document.getElementById(id); if (!e) errors.push("missing-id: " + id); return e; }
 function clickNav(page) {
-  const b = document.querySelectorAll(".nav-item").find(e => e.dataset.page === page);
-  if (!b) { errors.push("missing-nav: " + page); return false; }
-  fireErr("nav-" + page, () => b.click());
+  const primary = document.querySelectorAll(".nav-item").find(e => e.dataset.page === page);
+  if (primary) { fireErr("nav-" + page, () => primary.click()); return true; }
+  const tool = document.querySelectorAll("[data-goto]").find(e => e.getAttribute("data-goto") === page);
+  const hub = document.querySelectorAll(".nav-item").find(e => e.dataset.page === "toolkit");
+  if (!tool || !hub) { errors.push("missing-nav-or-tool: " + page); return false; }
+  fireErr("tool-hub-" + page, () => hub.click());
+  fireErr("tool-" + page, () => tool.click());
   return true;
 }
 function activePage() { const p = document.querySelectorAll(".page").find(e => e.classList.contains("active")); return p ? p.getAttribute("id") : null; }
