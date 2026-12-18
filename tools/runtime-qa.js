@@ -286,7 +286,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const testsBeforeQuit = await E("S.testsTaken||0");
   const quitOutcome = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()");
   await sleep(400);
-  const quitState = await E("JSON.stringify({setup:!document.getElementById('quizSetup').classList.contains('hidden'),play:!document.getElementById('quizPlay').classList.contains('hidden'),result:!document.getElementById('quizResult').classList.contains('hidden'),questions:quizQs.length,tests:S.testsTaken||0})");
+  const quitState = await E("({setup:!document.getElementById('quizSetup').classList.contains('hidden'),play:!document.getElementById('quizPlay').classList.contains('hidden'),result:!document.getElementById('quizResult').classList.contains('hidden'),questions:quizQs.length,tests:S.testsTaken||0})");
   const quitJ = JSON.parse(quitState);
   const quitChecks = {
     confirmed: String(quitOutcome) === "confirmed",
@@ -479,7 +479,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---- UI-004 modal + toast lifecycle ---- */
   await cdp.ev("showPage('vocab')"); await sleep(800);
-  const modalLife = await cdp.ev("(()=>{const d=document.querySelector('.word-card .de-line');if(!d)return 'no-card';d.click();return new Promise(res=>{setTimeout(()=>{const open=!document.getElementById('detailModal').classList.contains('hidden');document.getElementById('closeDetail').click();setTimeout(()=>res('open='+open+' closed='+document.getElementById('detailModal').classList.contains('hidden')),300)},400)})})()", true);
+  const modalLife = await cdp.ev("(()=>{const d=[...document.querySelectorAll('#page-vocab.active .word-card .de-line')].find(line=>{const card=line.closest('.word-card');const id=card&&card.getAttribute('data-wid');const w=VOCAB.find(x=>x&&x.id===id);return !!(w&&(w.type==='اسم'||w.art!=='-'));});if(!d)return 'no-noun-card';d.click();return new Promise(res=>{setTimeout(()=>{const open=!document.getElementById('detailModal').classList.contains('hidden');const close=document.getElementById('closeDetail');if(close)close.click();setTimeout(()=>res('open='+open+' closed='+document.getElementById('detailModal').classList.contains('hidden')),300)},400)})})()", true);
   rec("UI-004", "detail modal opens and closes", String(modalLife).includes("open=true") && String(modalLife).includes("closed=true"), modalLife);
 
   /* ---- A11Y-002 naming audit (static DOM properties, real values) ---- */
@@ -515,7 +515,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rmFb = await E("!document.getElementById('quizFeedback').classList.contains('hidden')");
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   rec("A11Y-004", "app functions under reduced-motion emulation", rm === "true" && rmFb === "true" && String(a11yAns) !== "no-q", "matches=" + rm + " fb=" + rmFb + " ans=" + a11yAns);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(400);
+  const reducedMotionQuit = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()"); await sleep(400);
 
   /* ---- PERF-002 boot + big-list timing ---- */
   const perf = await cdp.send("Page.reload");
