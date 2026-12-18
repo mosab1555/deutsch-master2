@@ -3,7 +3,7 @@
 -- The fixture identity and progress rows are inserted inside a transaction
 -- and removed by ROLLBACK at the end.
 --
--- Requires migration 20261218133000_rls_policy_security_hardening.sql.
+-- Requires migration 20261218131636_rls_policy_security_hardening.sql.
 
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
