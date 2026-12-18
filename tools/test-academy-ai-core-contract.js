@@ -6,6 +6,7 @@ const edge=read("supabase/functions/academy-ai-core/index.ts"),portal=read("clie
 const runtime=read("tools/test-academy-ai-core-runtime.js");
 check("Academy AI is a distinct JWT-protected Edge Function",config.includes("[functions.academy-ai-core]")&&config.includes("verify_jwt = true")&&edge.includes("Deno.serve"));
 check("Academy AI is off by default and uses a separate OpenAI secret",edge.includes('ACADEMY_AI_ENABLED","false"')&&edge.includes("ACADEMY_OPENAI_API_KEY")&&!edge.includes('env("OPENAI_API_KEY")'));
+check("Obvious student identifiers are rejected before quota or OpenAI",edge.includes("function containsDirectIdentifiers")&&edge.includes("ACADEMY_PERSONAL_DATA_NOT_ALLOWED")&&runtime.includes("Direct student identifiers were not blocked"));
 check("Academy gateway validates the isolated Academy Supabase session",edge.includes("/auth/v1/user")&&edge.includes("SUPABASE_PUBLISHABLE_KEYS")&&auth.includes("dm-academy-auth-v1"));
 check("Academy AI UI never uses learner AuthModule or client",!portal.includes("AuthModule")&&!portal.includes("supabaseClient")&&portal.includes("AcademyAuth.getClient()"));
 check("Active academy membership and staff role are verified on the server",edge.includes("academy_members")&&edge.includes('["platform_owner","academy_owner","academy_admin","teacher"]')&&edge.includes("status=eq.active"));
