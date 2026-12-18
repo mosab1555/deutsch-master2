@@ -12,16 +12,23 @@ This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed 
 - Raw prompts and the short conversation history are sent to the OpenAI API to generate answers (`store: false` is set on Responses requests). AI conversation history is held only in the active page memory, is cleared on sign-out/account changes or page reload, and is never added to the cloud-synced `user_progress.state`. Deutsch Master does not persist raw prompts or transcripts in its database; it stores only assessed task, CEFR level, correctness, and compact skill/error tags from a fixed allow-list enforced both by the Edge Function schema and PostgreSQL CHECK constraints. Provider-side processing and any applicable abuse-monitoring retention remain subject to the provider account settings and terms.
 - Learning memory records assessed sentence corrections, writing reviews, and submitted practice/roleplay attempts only when the model explicitly marks `evaluated_attempt=true`; requesting another exercise, asking for clarification, changing a scenario, or sending a non-answer is never stored as an attempt. Vocabulary lookups, translations, explanations, examples, and first-turn exercise generation are not treated as wrong answers. The database retains at most the latest 300 compact learning events per learner; correct attempts do not carry error tags.
 - Quota defaults to 30 requests per learner per day and 500 requests per platform per day (`AI_REQUESTS_PER_DAY` and `AI_GLOBAL_REQUESTS_PER_DAY`); the platform-wide reservation is atomic and quota counters are retained for 90 days.
-- The gateway is disabled by default; set server secret `AI_ENABLED=true` only after staging verification. Keep it false as an emergency kill switch.
+- The learner gateway is deployed to Staging as `ai-core` with JWT verification enabled. It remains disabled by default (`AI_ENABLED=false`) until `OPENAI_API_KEY` is configured as an Edge Function secret and authenticated live smoke tests pass. Keep the disabled value as an emergency kill switch.
 - AI usage is limited to 30 requests per authenticated user per UTC day by default. AI_REQUESTS_PER_DAY can set a value from 1 to 100.
-- The Academy portal uses a separate, intentionally isolated AcademyAuth Supabase client. The new `academy-ai-core` gateway and teacher-panel UI are present on this feature branch only; they require an independently approved Academy Supabase deployment, `ACADEMY_AI_ENABLED=true`, a separate `ACADEMY_OPENAI_API_KEY`, and the dedicated quota-only migration `20261218000001_academy_ai_quota.sql` on that Academy project. The server verifies active membership, role, tenant, and assigned class for teachers; `student`, removed, unassigned, and cross-academy access is denied. The gateway does not read learner progress, profiles, enrollments, or student personal data, and does not store teacher prompts or responses. It is not deployed or enabled in any environment yet.
+- The Academy portal has a separate `AcademyAuth` session/client boundary, but the current Academy config still targets learner Staging (`uafwvkgaijmcofistjum`). This is session isolation, not database isolation. A distinct Academy Supabase project has not yet been provisioned. The `academy-ai-core` gateway and teacher panel exist on this branch only and must remain undeployed until the separate project is created and its Academy schema is installed. That project will need `ACADEMY_AI_ENABLED=true` only after role-scope smoke tests, a separate `ACADEMY_OPENAI_API_KEY`, and the quota-only migration `20261218000001_academy_ai_quota.sql`. The server verifies active membership, role, tenant, and assigned class for teachers; `student`, removed, unassigned, and cross-academy access is denied. It does not read learner progress, profiles, enrollments, or student personal data, and does not store teacher prompts or responses.
 
-## Required staging setup before live AI calls
-1. Apply supabase/migrations/20261218000000_ai_core.sql to the staging project.
-2. Set Supabase Edge Function secrets OPENAI_API_KEY; keep `AI_ENABLED=false` during setup. After the smoke tests pass, explicitly set `AI_ENABLED=true`. Optionally set OPENAI_MODEL, AI_REQUESTS_PER_DAY, and AI_ALLOWED_ORIGINS.
-3. Deploy supabase/functions/ai-core/index.ts as ai-core with JWT verification enabled.
-4. Verify authenticated tutor requests, unauthenticated rejection, quota exhaustion, invalid input, and upstream failure mapping.
-5. Only after staging verification, schedule a separate production migration/deployment review. This branch does not deploy to production.
+## Staging deployment status (18 December 2026)
+- Staging `deutsch-master-staging` is `ACTIVE_HEALTHY`.
+- `supabase/migrations/20261218125520_ai_core.sql` is applied; Supabase records migration version `20261218125520` as `ai_core`.
+- The live pgTAP suite `supabase/tests/ai_core_rls_test.sql` passed **36/36** assertions inside a transaction that was rolled back.
+- `ai-core` is deployed as Edge Function version 1 with `verify_jwt=true`.
+- AI remains off (`AI_ENABLED=false` by default). `OPENAI_API_KEY` has not yet been provisioned through the available secrets manager, so no real OpenAI request has been made.
+- `20261026000000_translation_quota.sql` was restored to source control from the already-applied Staging catalog. It is already present in Staging and must not be re-applied there.
+- Production schema, secrets, Edge Functions, and the public Pages site were not changed.
+
+## Remaining learner AI activation steps
+1. Add `OPENAI_API_KEY` using the Staging project's Edge Function Secrets manager; never commit it or paste it into chat. Keep `AI_ENABLED=false` while configuring.
+2. Run authenticated browser/API smoke tests for signed-in users, guest rejection, quotas, CORS, timeouts, and upstream failures.
+3. Only after all checks pass, set `AI_ENABLED=true` in Staging. Do not enable it in Production as part of this change.
 
 ## Not yet in this milestone
 - Realtime voice conversation and pronunciation scoring.
