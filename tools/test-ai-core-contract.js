@@ -59,7 +59,7 @@ check("Learning event writes use a server-only invoker RPC with per-user retenti
 check("Learning event retention function has valid dollar-quoted SQL body",sql.includes("as $function$")&&sql.includes("$function$;"));
 check("Correct answers do not accumulate false error tags",edge.includes("p_error_tags:result.is_correct?[]:result.error_tags.slice(0,5)"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
-check("Tutor history preserves both user and assistant turns plus allowlisted task context",js.includes('rows.push({role:"user",content:q})')&&js.includes('rows.push({role:"assistant",content:a,task:task})')&&js.includes("rows.slice(-8)")&&study.includes('task:mode==="conv"?"roleplay":mode'));
+check("Tutor history preserves user and assistant turns plus task metadata only for AI replies",js.includes('rows.push({role:"user",content:q})')&&js.includes('assistant.task=task;rows.push(assistant)')&&js.includes("rows.slice(-8)")&&study.includes('if(r&&r.aiResult)tutorEntry.task=mode==="conv"?"roleplay":mode'));
 const aiTestContext={window:{},document:{readyState:"loading",addEventListener:()=>{}}};
 vm.createContext(aiTestContext);
 try{vm.runInContext(js,aiTestContext,{timeout:1000});}catch(e){}
@@ -77,7 +77,7 @@ check("Privacy policy discloses AI provider processing",privacy.includes("OpenAI
 check("Terms disclose limits of AI-generated learning guidance",terms.includes("مساعد الذكاء الاصطناعي")&&terms.includes("قد تحتوي على أخطاء"));
 check("privacy and terms are mirrored to www",privacy===read("www/privacy.html")&&terms===read("www/terms.html"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
-check("Vocabulary, adaptive practice, and writing review are exposed as AI tasks",js.includes('vocab:"vocab"')&&js.includes('practice:"practice"')&&js.includes('writing_review:"writing_review"')&&edge.includes('practice:"Create a short adaptive exercise')&&edge.includes('writing_review:"Assess writing'));
+check("Vocabulary, adaptive practice, and writing review are exposed as AI tasks",js.includes('vocab:"vocab"')&&js.includes('practice:"practice"')&&js.includes('writing_review:"writing_review"')&&edge.includes('practice:"Use the recent conversation to run one adaptive exercise at a time.')&&edge.includes('writing_review:"Assess writing'));
 check("Guests get local writing correction and a clear login gate for AI-only practice",js.includes('window.TutorLocal.ask("correct",message)')&&study.includes('mode==="correct"||mode==="writing_review"')&&study.includes('mode==="practice")'));
 check("Vocabulary tutor uses authenticated AI while guests retain the local dictionary",js.includes('vocab:"vocab"')&&!js.includes('if(mode==="vocab")return')&&edge.includes('"vocab"')&&sql.includes("'vocab'"));
 check("Vocabulary task has a dedicated accuracy-first teaching prompt",edge.includes('vocab:"Explain the supplied German word or phrase')&&edge.includes("Do not invent an article, plural, meaning, or usage"));
