@@ -16,6 +16,7 @@ for(const p of ["client/index.html","client/academy.html"]){
 }
 const supabaseConfig=read("supabase/config.toml"),aiSqlTest=read("supabase/tests/ai_core_rls_test.sql");
 check("AI Edge Function JWT verification is explicitly enabled",supabaseConfig.includes("[functions.ai-core]")&&supabaseConfig.includes("verify_jwt = true"));
+check("Edge Function end-to-end runtime tests are included in npm test",pkg.scripts.test.includes("test-ai-core-edge-runtime.js")&&fs.existsSync(path.join(root,"tools","test-ai-core-edge-runtime.js")));
 check("AI contextual selection is explicit, capped, localized, and never auto-submitted",js.includes('id="dmAiUseSelection"')&&js.includes("window.getSelection")&&js.includes('slice(0,900)')&&js.includes('input.value=combined.slice(0,1600)')&&js.includes('selectionEmpty:"حدد كلمة أو فقرة')&&js.includes('selectionEmpty:"Select a word or passage')&&js.includes('selectionEmpty:"Wähle zuerst ein Wort'));
 check("AI assistant uses localized response labels in ar/en/de",js.includes('correction:"Correction:"')&&js.includes('correction:"Korrektur:"')&&js.includes('correction:"التصحيح:"')&&js.includes("answerHtml(r,COPY[uiLanguage()])"));
 check("AI assistant dialog is labelled, controlled, and restores keyboard focus",js.includes('aria-controls","dmAiPanel"')&&js.includes('aria-labelledby","dmAiTitle"')&&js.includes('aria-modal","false"')&&js.includes("else launch.focus()")&&js.includes('window.addEventListener("dm-ai-session-reset"'));
