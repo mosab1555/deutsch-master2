@@ -12,8 +12,6 @@
 -- 4) Duplicate permissive SELECT policies on profiles/user_progress are
 --    consolidated with explicit OR logic identical to the former policies.
 
-BEGIN;
-
 CREATE SCHEMA IF NOT EXISTS private;
 REVOKE ALL ON SCHEMA private FROM PUBLIC, anon;
 GRANT USAGE ON SCHEMA private TO authenticated, service_role;
@@ -523,4 +521,3 @@ CREATE POLICY user_progress_select_scoped ON public.user_progress
     OR public.is_platform_owner()
   );
 
-COMMIT;
