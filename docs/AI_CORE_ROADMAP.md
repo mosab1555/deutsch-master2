@@ -50,3 +50,12 @@ The shared AI gateway, site-wide quick assistant, dedicated AI Learning Center, 
 
 ## Validation
 npm test includes tools/test-ai-core-contract.js. npm run www remains the source-of-truth mirror generation step. CI must pass before this branch is ready for review.
+
+## Monthly AI budget guardrail — approved target (18 December 2026)
+- The owner approved a **USD 10 monthly OpenAI API budget target** as the initial operating ceiling. This is a budget requirement, not evidence that billing, an API key, or live AI has been enabled.
+- Current learner AI quotas are request-count limits only (30 per learner/day and 500 platform-wide/day). They do **not** enforce a USD monthly spend ceiling. Do not describe them as a hard dollar cap.
+- Before enabling provider-backed AI, implement a server-side monthly budget ledger with atomic reservations, per-user limits, a configurable hard stop, and reconciliation against actual provider token usage. The gateway must fail closed if the ledger is unavailable or the configured budget is missing/invalid.
+- Estimate and reserve the maximum possible cost before each provider call using a server-maintained allowlist of supported model prices and strict input/output token ceilings. After the response, reconcile the reservation against reported usage; release unused reservation. If usage is absent or malformed, retain the conservative reservation rather than releasing it.
+- Keep provider keys server-only. Never trust a browser-supplied model, token price, budget, or usage amount. Model changes must require an explicit server-side price entry and tests.
+- Add tests for concurrent reservations, month-boundary behavior (UTC), exhausted budget, failed ledger/RPC, provider timeout/error, missing usage, reconciliation, per-user cap, and global cap. Test rollback/atomicity in staging before any live activation.
+- Until this is implemented and verified, keep `AI_ENABLED=false`. The USD 10 target is not a guarantee against provider-side billing differences; configure provider billing alerts/limits as a second independent control when the API account is available.
