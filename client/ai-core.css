@@ -1,0 +1,18 @@
+/* Deutsch Master AI — site-wide assistant */
+.dm-ai-launcher{position:fixed;inset-inline-start:20px;bottom:20px;z-index:10020;border:0;border-radius:999px;padding:13px 17px;background:linear-gradient(135deg,#635bff,#087f8c);color:#fff;font:700 14px inherit;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer}
+.dm-ai-launcher:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.dm-ai-panel{position:fixed;inset-inline-start:20px;bottom:82px;z-index:10021;width:min(390px,calc(100vw - 32px));height:min(560px,calc(100dvh - 116px));display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(130,145,175,.35);border-radius:20px;background:var(--panel,#101827);color:var(--text,#f4f6fb);box-shadow:0 22px 60px rgba(0,0,0,.4);direction:rtl}
+.dm-ai-panel[data-open="true"]{display:flex}
+.dm-ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(130,145,175,.2)}
+.dm-ai-head strong{font-size:15px}.dm-ai-head small{display:block;opacity:.7;margin-top:3px}
+.dm-ai-close{border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer}
+.dm-ai-log{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dm-ai-msg{max-width:92%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.75;overflow-wrap:anywhere}
+.dm-ai-msg.user{align-self:flex-start;background:rgba(90,110,150,.2)}
+.dm-ai-msg.assistant{align-self:flex-end;background:rgba(14,130,135,.16);border:1px solid rgba(14,130,135,.22)}
+.dm-ai-composer{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(130,145,175,.2)}
+.dm-ai-composer textarea{flex:1;min-width:0;min-height:44px;max-height:110px;resize:vertical;padding:10px;border-radius:12px;border:1px solid rgba(130,145,175,.35);background:rgba(120,130,150,.08);color:inherit;font:inherit}
+.dm-ai-send{border:0;border-radius:12px;padding:0 15px;background:#168c8d;color:white;font-weight:700;cursor:pointer}
+.dm-ai-send:disabled{opacity:.55;cursor:wait}.dm-ai-note{font-size:11px;opacity:.68;padding:0 14px 10px}
+.dm-ai-answer{line-height:1.9}.dm-ai-history-item{padding:8px 0;border-bottom:1px solid rgba(130,145,175,.18);line-height:1.7}
+@media(max-width:600px){.dm-ai-launcher{inset-inline-start:12px;bottom:12px;padding:12px 14px}.dm-ai-panel{inset-inline-start:8px;bottom:70px;width:calc(100vw - 16px);height:min(560px,calc(100dvh - 88px));border-radius:16px}}
