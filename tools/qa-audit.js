@@ -173,7 +173,7 @@ ok("games:all-24-dispatched", ["rush","battle","builder","memory","missing","tf"
 // ---- 11. Sidebar test-cluster icons are unique (no repeated icon) ----
 (function () {
   const htmlSrc = fs.readFileSync(path.join(__dirname, "..", "client", "index.html"), "utf8");
-  const cluster = ["dashboard", "vocab", "grammar", "listen", "speak", "simulator", "quiz", "review", "tutor", "toolkit", "analytics", "profile"];
+  const cluster = ["dashboard", "vocab", "flashcards", "grammar", "listen", "speak", "simulator", "quiz", "review", "ai-center", "toolkit", "profile"];
   const icons = cluster.map(p => {
     const m = htmlSrc.match(new RegExp('data-page="' + p + '"><span class="nav-ico">([^<]*)<'));
     return p + "=" + (m ? m[1] : "?");
