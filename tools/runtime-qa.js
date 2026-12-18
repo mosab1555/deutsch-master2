@@ -393,6 +393,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const aiVoiceResult = await E("(()=>{const oldS=window.SpeechRecognition,oldW=window.webkitSpeechRecognition;function Mock(){this.start=()=>{if(this.onstart)this.onstart();if(this.onresult)this.onresult({results:[[{transcript:'Ich möchte einen Termin.'}]]});if(this.onend)this.onend();};this.stop=()=>{if(this.onend)this.onend();};}window.SpeechRecognition=Mock;window.webkitSpeechRecognition=Mock;const b=document.getElementById('dmAiCVoice');b.click();const out={text:document.getElementById('dmAiCInput').value,sendEnabled:!document.getElementById('dmAiCSend').disabled};if(oldS===undefined)delete window.SpeechRecognition;else window.SpeechRecognition=oldS;if(oldW===undefined)delete window.webkitSpeechRecognition;else window.webkitSpeechRecognition=oldW;return JSON.stringify(out)})()");
   let aiVoice={};try{aiVoice=JSON.parse(aiVoiceResult);}catch(e){}
   rec("AI-CENTER-006", "German voice input fills the composer without auto-sending", String(aiVoice.text).includes("Ich möchte einen Termin")&&aiVoice.sendEnabled===true, JSON.stringify(aiVoice));
+  const aiSelectionResult = await E("(()=>{window.DM_AI_SELECTED_TEXT='Ich lerne Deutsch.';document.getElementById('dmAiCSelection').click();return JSON.stringify({value:document.getElementById('dmAiCInput').value,cleared:window.DM_AI_SELECTED_TEXT===''})})()");
+  let aiSelection={};try{aiSelection=JSON.parse(aiSelectionResult);}catch(e){}
+  rec("AI-CENTER-007", "selected text carries into the AI composer and clears after use", String(aiSelection.value).includes("Ich lerne Deutsch.")&&aiSelection.cleared===true, JSON.stringify(aiSelection));
 
 
   /* ---- SPEAK-001 fallback (no SR in headless) + text path ---- */
