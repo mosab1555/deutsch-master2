@@ -10,7 +10,7 @@
   async function call(task,message,context){
     const c=authClient();if(!c)throw new Error("AI_AUTH_REQUIRED");if(!(await hasSession(c)))throw new Error("AI_AUTH_REQUIRED");
     const x=context||{},body={task:task,text:String(message||"").slice(0,1600),level:["A1","A2","B1","B2"].includes(x.level)?x.level:"A1",uiLanguage:["ar","de","en"].includes(x.uiLanguage)?x.uiLanguage:"ar",pageContext:String(x.pageContext||pageName()).slice(0,80),history:cleanHistory(x.history||history)};
-    const r=await c.functions.invoke("ai-core",{body:body});if(r.error)throw r.error;if(!r.data||r.data.ok!==true||!r.data.result)throw new Error(r.data&&r.data.error||"AI_REQUEST_FAILED");return r.data.result;
+    const r=await c.functions.invoke("ai-core",{body:body});if(r.error){let code="";try{const response=r.error.context,copy=response&&typeof response.clone==="function"?response.clone():null,detail=copy?await copy.json():null;if(detail&&typeof detail.error==="string")code=detail.error;}catch(e){}if(code)throw new Error(code==="UNAUTHORIZED"?"AI_AUTH_REQUIRED":code);}if(!r.data||r.data.ok!==true||!r.data.result)throw new Error(r.data&&r.data.error||"AI_REQUEST_FAILED");return r.data.result;
   }
   async function askTutor(mode,message,context){
     if(mode==="vocab")return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
@@ -21,6 +21,8 @@
     const raw=String(error&&(error.message||error.name)||error||"");
     if(raw.indexOf("AI_AUTH_REQUIRED")>=0||raw.indexOf("401")>=0)return "سجّل الدخول لتشغيل المدرس الذكي. المساعد المحلي يظل متاحًا للضيف.";
     if(raw.indexOf("AI_DISABLED")>=0)return "مساعد الذكاء الاصطناعي متوقف مؤقتًا. سيتم تفعيله بعد اكتمال الاختبارات واعتماد التشغيل.";
+    if(raw.indexOf("AI_TIMEOUT")>=0)return "استغرق رد المدرّس وقتًا أطول من اللازم. حاول مرة أخرى بعد قليل.";
+    if(raw.indexOf("AI_PROVIDER_BUSY")>=0)return "خدمة الذكاء الاصطناعي مشغولة حاليًا. حاول مرة أخرى بعد قليل.";
     if(raw.indexOf("AI_NOT_CONFIGURED")>=0||raw.indexOf("AI_NOT_READY")>=0)return "خدمة AI لم تُجهّز بعد على الخادم. يلزم إعداد المفتاح وتطبيق ترحيل قاعدة البيانات.";
     if(raw.indexOf("AI_DAILY_LIMIT")>=0||raw.indexOf("429")>=0)return "وصلت إلى حد استخدام AI اليومي. جرّب مرة أخرى غدًا.";
     if(raw.indexOf("AI_REFUSED")>=0)return "لا أستطيع تنفيذ الطلب بهذه الصياغة. اكتب سؤالك في إطار تعلم اللغة الألمانية وسأساعدك.";
