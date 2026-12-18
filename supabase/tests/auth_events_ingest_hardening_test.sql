@@ -6,7 +6,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(16);
+SELECT plan(19);
 
 SELECT ok(
   (SELECT c.relrowsecurity
@@ -31,6 +31,18 @@ SELECT ok(
   NOT has_table_privilege('authenticated','public.auth_events','UPDATE')
   AND NOT has_table_privilege('authenticated','public.auth_events','DELETE'),
   'authenticated cannot rewrite or delete auth events'
+);
+SELECT ok(
+  NOT has_sequence_privilege('anon','public.auth_events_id_seq','USAGE'),
+  'anon cannot consume auth-event sequence values'
+);
+SELECT ok(
+  has_sequence_privilege('authenticated','public.auth_events_id_seq','USAGE'),
+  'authenticated retains sequence USAGE for inserts'
+);
+SELECT ok(
+  NOT has_sequence_privilege('service_role','public.auth_events_id_seq','USAGE'),
+  'service_role cannot consume auth-event sequence values directly'
 );
 SELECT ok(
   NOT has_table_privilege('service_role','public.auth_events','SELECT')
