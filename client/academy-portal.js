@@ -73,7 +73,8 @@ try {
       noMember: "لا توجد عضوية أكاديمية لحسابك بعد. اطلب من مالك المنصة أو مدير الأكاديمية إضافتك عبر User ID.",
       myId: "معرّف المستخدم الخاص بك (انسخه وأرسله للمدير):",
       overview: "نظرة عامة", settings: "الملف والإعدادات", teachers: "المعلمون والأعضاء",
-      classes: "الفصول", enroll: "التسجيل", teacherDash: "لوحة المعلم"
+      classes: "الفصول", enroll: "التسجيل", teacherDash: "لوحة المعلم",
+      acadAiTitle:"🤖 مساعد AI للمدرس",acadAiDesc:"أنشئ خطط دروس وأوراق عمل وأنشطة ومعايير تقييم. الخدمة منفصلة عن حساب المتعلم.",acadAiTaskLesson:"خطة درس",acadAiTaskWorksheet:"ورقة عمل",acadAiTaskActivity:"نشاط صفي",acadAiTaskRubric:"معيار تقييم",acadAiTaskGrammar:"شرح قاعدة",acadAiTaskTutor:"اسأل مساعد المدرس",acadAiLevel:"المستوى",acadAiPrompt:"اكتب المطلوب التعليمي دون بيانات تعريفية عن الطلاب...",acadAiRun:"إنشاء المادة",acadAiBusy:"جارٍ إعداد المادة التعليمية…",acadAiNote:"لا تكتب أسماء الطلاب أو أرقامهم أو بياناتهم الشخصية. المساعد لا يقرأ سجلات تقدم الطلاب ولا يحفظ نص الطلب أو الرد؛ تُحفظ عدادات الاستخدام فقط.",acadAiEmpty:"ستظهر المادة هنا بعد إنشائها.",acadAiDisabled:"مساعد الأكاديمية غير مفعّل أو لم يُنشر بعد في بيئة الأكاديمية.",acadAiDenied:"هذا الحساب غير مصرح له باستخدام مساعد المدرس في هذا الفصل.",acadAiClassRequired:"يجب أن تكون مُعيّنًا إلى فصل نشط قبل استخدام مساعد المدرس.",acadAiUnavailable:"خدمة مساعد الأكاديمية غير متاحة حاليًا. لم تتغير بيانات الأكاديمية.",acadAiObjectives:"أهداف التعلم",acadAiSteps:"خطوات الدرس",acadAiMaterials:"المواد المطلوبة",acadAiQuestions:"الأسئلة ومفتاح الإجابة",acadAiTeacherNotes:"ملاحظات للمدرس",acadAiNext:"الخطوة التالية"
     },
     en: {
       setupOk: "🟢 Academy database is ready and connected.",
@@ -97,7 +98,8 @@ try {
       noMember: "Your account has no academy membership yet. Ask a platform owner or academy manager to add you via User ID.",
       myId: "Your User ID (copy and send it to the manager):",
       overview: "Overview", settings: "Profile & settings", teachers: "Teachers & members",
-      classes: "Classes", enroll: "Enrollment", teacherDash: "Teacher dashboard"
+      classes: "Classes", enroll: "Enrollment", teacherDash: "Teacher dashboard",
+      acadAiTitle:"🤖 AI teacher assistant",acadAiDesc:"Create lesson plans, worksheets, classroom activities, and assessment rubrics. This uses the separate Academy account.",acadAiTaskLesson:"Lesson plan",acadAiTaskWorksheet:"Worksheet",acadAiTaskActivity:"Class activity",acadAiTaskRubric:"Assessment rubric",acadAiTaskGrammar:"Grammar explanation",acadAiTaskTutor:"Ask the teacher assistant",acadAiLevel:"Level",acadAiPrompt:"Describe the teaching task. Do not include identifiable student information...",acadAiRun:"Generate material",acadAiBusy:"Preparing teaching material…",acadAiNote:"Do not enter student names, IDs, or personal details. The assistant does not read student progress records or store prompts/replies; only usage counters are retained.",acadAiEmpty:"Your generated material will appear here.",acadAiDisabled:"Academy AI is not enabled or has not been deployed to the Academy environment yet.",acadAiDenied:"This account is not authorized to use the teacher assistant for this class.",acadAiClassRequired:"You must be assigned to an active class before using the teacher assistant.",acadAiUnavailable:"The Academy assistant is currently unavailable. No Academy data was changed.",acadAiObjectives:"Learning objectives",acadAiSteps:"Lesson steps",acadAiMaterials:"Materials",acadAiQuestions:"Questions and answer key",acadAiTeacherNotes:"Teacher notes",acadAiNext:"Next step"
     },
     de: {
       setupOk: "🟢 Akademie-Datenbank ist bereit und verbunden.",
@@ -121,7 +123,8 @@ try {
       noMember: "Dein Konto hat noch keine Akademie-Mitgliedschaft. Bitte einen Plattform-Owner oder Manager um Hinzufügen per User-ID.",
       myId: "Deine User-ID (kopieren und an den Manager senden):",
       overview: "Überblick", settings: "Profil & Einstellungen", teachers: "Lehrer & Mitglieder",
-      classes: "Klassen", enroll: "Einschreibung", teacherDash: "Lehrer-Dashboard"
+      classes: "Klassen", enroll: "Einschreibung", teacherDash: "Lehrer-Dashboard",
+      acadAiTitle:"🤖 KI-Assistent für Lehrkräfte",acadAiDesc:"Erstelle Unterrichtspläne, Arbeitsblätter, Aktivitäten und Bewertungsraster. Die Anmeldung ist von der Lern-App getrennt.",acadAiTaskLesson:"Unterrichtsplan",acadAiTaskWorksheet:"Arbeitsblatt",acadAiTaskActivity:"Klassenaktivität",acadAiTaskRubric:"Bewertungsraster",acadAiTaskGrammar:"Grammatikerklärung",acadAiTaskTutor:"Frage den Lehrkräfte-Assistenten",acadAiLevel:"Niveau",acadAiPrompt:"Beschreibe die Unterrichtsaufgabe. Keine personenbezogenen Schülerdaten eingeben...",acadAiRun:"Material erstellen",acadAiBusy:"Unterrichtsmaterial wird erstellt…",acadAiNote:"Keine Schülernamen, IDs oder persönlichen Daten eingeben. Der Assistent liest keine Lernfortschrittsdaten und speichert weder Eingaben noch Antworten; nur Nutzungszähler werden gespeichert.",acadAiEmpty:"Das erstellte Material erscheint hier.",acadAiDisabled:"Academy-KI ist nicht aktiviert oder noch nicht in der Akademie-Umgebung bereitgestellt.",acadAiDenied:"Dieses Konto darf den Lehrkräfte-Assistenten für diese Klasse nicht verwenden.",acadAiClassRequired:"Du musst einer aktiven Klasse zugewiesen sein, um den Lehrkräfte-Assistenten zu nutzen.",acadAiUnavailable:"Der Akademie-Assistent ist derzeit nicht verfügbar. Akademiedaten wurden nicht verändert.",acadAiObjectives:"Lernziele",acadAiSteps:"Unterrichtsschritte",acadAiMaterials:"Materialien",acadAiQuestions:"Fragen und Lösungsschlüssel",acadAiTeacherNotes:"Hinweise für Lehrkräfte",acadAiNext:"Nächster Schritt"
     }
   };
   function tr(k) {
@@ -987,6 +990,108 @@ try {
     await load();
   }
 
+
+  function academyAiPanelHtml() {
+    return '<section class="panel glass" id="academyAiPanel">' +
+      '<h3>' + esc(tr("acadAiTitle")) + '</h3>' +
+      '<p class="muted">' + esc(tr("acadAiDesc")) + '</p>' +
+      '<div class="row-flex"><select id="acadAiTask" aria-label="' + esc(tr("acadAiTitle")) + '">' +
+      '<option value="lesson_plan">' + esc(tr("acadAiTaskLesson")) + '</option>' +
+      '<option value="worksheet">' + esc(tr("acadAiTaskWorksheet")) + '</option>' +
+      '<option value="class_activity">' + esc(tr("acadAiTaskActivity")) + '</option>' +
+      '<option value="assessment_rubric">' + esc(tr("acadAiTaskRubric")) + '</option>' +
+      '<option value="grammar_explanation">' + esc(tr("acadAiTaskGrammar")) + '</option>' +
+      '<option value="teacher_tutor">' + esc(tr("acadAiTaskTutor")) + '</option></select>' +
+      '<select id="acadAiLevel" aria-label="' + esc(tr("acadAiLevel")) + '">' +
+      '<option value="A1">A1</option><option value="A2" selected>A2</option><option value="B1">B1</option><option value="B2">B2</option></select></div>' +
+      '<textarea id="acadAiPrompt" rows="3" maxlength="2000" placeholder="' + esc(tr("acadAiPrompt")) + '"></textarea>' +
+      '<div class="row-flex"><button class="btn btn-primary sm" id="acadAiRun" type="button">' + esc(tr("acadAiRun")) + '</button></div>' +
+      '<p class="muted">' + esc(tr("acadAiNote")) + '</p>' +
+      '<div id="acadAiOutput" aria-live="polite">' + esc(tr("acadAiEmpty")) + '</div>' +
+      '</section>';
+  }
+
+  function academyAiResultHtml(result) {
+    var html = '<div class="panel glass"><h4>' + esc(result.title || "") + '</h4>';
+    if (result.answer) html += '<p>' + esc(result.answer) + '</p>';
+    if (result.answer_ar) html += '<p class="muted">' + esc(result.answer_ar) + '</p>';
+    if (Array.isArray(result.objectives) && result.objectives.length) {
+      html += '<h5>' + esc(tr("acadAiObjectives")) + '</h5><ul>' +
+        result.objectives.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+    }
+    if (Array.isArray(result.steps) && result.steps.length) {
+      html += '<h5>' + esc(tr("acadAiSteps")) + '</h5><ol>' +
+        result.steps.slice(0, 8).map(function (x) {
+          return '<li><b>' + esc(x.title || "") + '</b> (' + esc(String(x.duration_minutes || 0)) + ' min) — ' + esc(x.description || "") + '</li>';
+        }).join("") + '</ol>';
+    }
+    if (Array.isArray(result.materials) && result.materials.length) {
+      html += '<h5>' + esc(tr("acadAiMaterials")) + '</h5><ul>' +
+        result.materials.slice(0, 8).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+    }
+    if (Array.isArray(result.questions) && result.questions.length) {
+      html += '<h5>' + esc(tr("acadAiQuestions")) + '</h5><ol>' +
+        result.questions.slice(0, 10).map(function (x) {
+          return '<li>' + esc(x.prompt || "") + '<br><span class="muted">' + esc(x.answer_key || "") + '</span> — ' + esc(String(x.points || 0)) + '</li>';
+        }).join("") + '</ol>';
+    }
+    if (result.teacher_notes) html += '<h5>' + esc(tr("acadAiTeacherNotes")) + '</h5><p>' + esc(result.teacher_notes) + '</p>';
+    if (result.next_step) html += '<p><b>' + esc(tr("acadAiNext")) + ':</b> ' + esc(result.next_step) + '</p>';
+    return html + '</div>';
+  }
+
+  function bindAcademyAiPanel() {
+    var button = el("acadAiRun"), input = el("acadAiPrompt"), output = el("acadAiOutput");
+    if (!button || !input || !output) return;
+    button.addEventListener("click", async function () {
+      var promptText = String(input.value || "").trim();
+      if (!promptText || button.disabled) return;
+      var academyId = S.currentAcademy, userId = S.user && S.user.id;
+      if (!academyId || !userId || !window.AcademyAuth || !window.AcademyAuth.getClient) {
+        output.textContent = tr("acadAiUnavailable"); return;
+      }
+      var client = window.AcademyAuth.getClient();
+      if (!client || !client.functions || typeof client.functions.invoke !== "function") {
+        output.textContent = tr("acadAiUnavailable"); return;
+      }
+      var classSelect = el("acadTDClass");
+      var classId = classSelect && classSelect.value ? classSelect.value : null;
+      var taskSelect = el("acadAiTask"), levelSelect = el("acadAiLevel");
+      var body = {
+        academyId: academyId,
+        classId: classId,
+        task: taskSelect ? taskSelect.value : "lesson_plan",
+        level: levelSelect ? levelSelect.value : "A1",
+        uiLanguage: lang(),
+        text: promptText
+      };
+      button.disabled = true;
+      output.textContent = tr("acadAiBusy");
+      try {
+        var response = await client.functions.invoke("academy-ai-core", { body: body });
+        // Discard late responses after an Academy account or tenant switch.
+        if (!S.user || S.user.id !== userId || S.currentAcademy !== academyId) return;
+        if (response && response.error) {
+          output.textContent = tr("acadAiUnavailable"); return;
+        }
+        var data = response && response.data;
+        if (!data || data.ok !== true || !data.result) {
+          var code = data && data.error;
+          output.textContent = code === "ACADEMY_CLASS_REQUIRED" ? tr("acadAiClassRequired") :
+            code === "ACADEMY_ACCESS_DENIED" ? tr("acadAiDenied") :
+            (code === "ACADEMY_AI_DISABLED" || code === "ACADEMY_AI_NOT_CONFIGURED" || code === "ACADEMY_AI_NOT_READY") ?
+              tr("acadAiDisabled") : tr("acadAiUnavailable");
+          return;
+        }
+        output.innerHTML = academyAiResultHtml(data.result);
+      } catch (e) {
+        output.textContent = tr("acadAiUnavailable");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
   async function renderTeacherDash() {
     var box = el("acadTeacherBody");
     if (!box) return;
@@ -1004,11 +1109,12 @@ try {
       if (!all.error) classes = (all.data || []).filter(function (c) { return !c.archived_at; }).slice(0, 5);
     }
     if (!classes.length) {
-      box.innerHTML = '<div class="muted">لا توجد فصول مُسندة إليك بعد. عند تعيينك من مدير الأكاديمية ستظهر فصولك هنا مع طلابها وتقدمهم.</div>';
+      box.innerHTML = academyAiPanelHtml() + '<div class="muted">لا توجد فصول مُسندة إليك بعد. عند تعيينك من مدير الأكاديمية ستظهر فصولك هنا مع طلابها وتقدمهم.</div>';
+      bindAcademyAiPanel();
       return;
     }
     if (!S.teacherDash.classId) S.teacherDash.classId = classes[0].id;
-    box.innerHTML =
+    box.innerHTML = academyAiPanelHtml() +
       '<div class="row-flex"><label class="muted">الفصل:</label><select id="acadTDClass">' +
       classes.map(function (c) {
         return '<option value="' + esc(c.id) + '"' + (c.id === S.teacherDash.classId ? " selected" : "") + ">" + esc(c.name) + " (" + esc(c.level || "—") + ")</option>";
@@ -1018,6 +1124,7 @@ try {
       '<div id="acadTDList"><div class="muted">…</div></div>' +
       '<div id="acadTDDetail"></div>' +
       '<div class="muted">تُحسب الملخصات فقط من سجلات التقدم الحقيقية (user_progress.state). الغياب = لا بيانات (يُعرض صراحة)، ولا تُخترع درجات أو حضور.</div>';
+    bindAcademyAiPanel();
     el("acadTDClass").addEventListener("change", function (e) { S.teacherDash.classId = e.target.value; S.teacherDash.page = 1; S.teacherDash.detail = null; load(); });
     el("acadTDPrev").addEventListener("click", function () { S.teacherDash.page = Math.max(1, S.teacherDash.page - 1); load(); });
     el("acadTDNext").addEventListener("click", function () { S.teacherDash.page = S.teacherDash.page + 1; load(); });
