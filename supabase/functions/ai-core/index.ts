@@ -20,7 +20,7 @@ function validResult(r){return !!r&&typeof r.answer==="string"&&typeof r.answer_
 function namedKey(jsonName,singleName,legacyName){const raw=env(jsonName);if(raw){try{const values=JSON.parse(raw);return values&&typeof values.default==="string"?values.default:"";}catch(e){return "";}}return env(singleName)||env(legacyName);}
 function publishableKey(){return namedKey("SUPABASE_PUBLISHABLE_KEYS","SUPABASE_PUBLISHABLE_KEY","SUPABASE_ANON_KEY");}
 function secretKey(){return namedKey("SUPABASE_SECRET_KEYS","SUPABASE_SECRET_KEY","SUPABASE_SERVICE_ROLE_KEY");}
-async function verifyUser(req){const auth=req.headers.get("authorization")||"";if(!/^Bearer\\s+\\S+$/i.test(auth))return null;const base=env("SUPABASE_URL").replace(/\\/+$/,"");const key=publishableKey();if(!base||!key)return null;const r=await fetch(base+"/auth/v1/user",{headers:{apikey:key,authorization:auth}});if(!r.ok)return null;const u=await r.json();return u&&typeof u.id==="string"?u:null;}
+async function verifyUser(req){const auth=req.headers.get("authorization")||"";if(!/^Bearer\s+\S+$/i.test(auth))return null;const base=env("SUPABASE_URL").replace(/\/+$/,"");const key=publishableKey();if(!base||!key)return null;const r=await fetch(base+"/auth/v1/user",{headers:{apikey:key,authorization:auth}});if(!r.ok)return null;const u=await r.json();return u&&typeof u.id==="string"?u:null;}
 function serviceHeaders(key){const headers={apikey:key,"content-type":"application/json"};if(!key.startsWith("sb_secret_"))headers.authorization="Bearer "+key;return headers;}
 async function quota(base,key,userId,limit){const r=await fetch(base+"/rest/v1/rpc/consume_ai_daily_quota",{method:"POST",headers:serviceHeaders(key),body:JSON.stringify({p_user_id:userId,p_day:new Date().toISOString().slice(0,10),p_limit:limit})});if(!r.ok)throw new Error("AI_NOT_READY");return await r.json()===true;}
 async function memory(base,key,userId){const url=base+"/rest/v1/ai_learning_events?user_id=eq."+encodeURIComponent(userId)+"&select=task,learner_level,error_tags,skill_tags,was_correct,created_at&order=created_at.desc&limit=8";const r=await fetch(url,{headers:serviceHeaders(key)});if(!r.ok)return [];const v=await r.json();return Array.isArray(v)?v:[];}
@@ -42,7 +42,7 @@ Deno.serve(async req=>{
   const level=LEVELS.has(data.level)?data.level:"A1",lang=LANGS.has(data.uiLanguage)?data.uiLanguage:"ar";
   const history=historyRows(data.history),page=String(data.pageContext||"").slice(0,80);
   const user=await verifyUser(req);if(!user)return fail("UNAUTHORIZED",401,origin);
-  const base=env("SUPABASE_URL").replace(/\\/+$/,"\"),service=secretKey(),apiKey=env("OPENAI_API_KEY");
+  const base=env("SUPABASE_URL").replace(/\/+$/,""),service=secretKey(),apiKey=env("OPENAI_API_KEY");
   if(!base||!service)return fail("AI_NOT_READY",503,origin);if(!apiKey)return fail("AI_NOT_CONFIGURED",503,origin);
   const parsed=Number.parseInt(env("AI_REQUESTS_PER_DAY","30"),10),limit=Number.isFinite(parsed)?Math.max(1,Math.min(100,parsed)):DEFAULT_DAILY_LIMIT;
   let permitted=false;try{permitted=await quota(base,service,user.id,limit);}catch(e){return fail("AI_NOT_READY",503,origin);}
