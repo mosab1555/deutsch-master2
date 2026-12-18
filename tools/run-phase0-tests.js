@@ -92,7 +92,7 @@ function runOne(suite) {
   const tail = lines.slice(-8).join("\n");
   const code = r.status === null ? "TIMEOUT/SIGNAL" : r.status;
   console.log("### " + suite.id + " -> exit " + code);
-  if (tail) console.log(tail);
+  if (tail) console.log(r.status === 0 ? tail : out.trim());
   return r.status === 0;
 }
 
