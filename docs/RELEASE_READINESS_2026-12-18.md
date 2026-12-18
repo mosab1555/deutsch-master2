@@ -2,17 +2,18 @@
 
 ## Current decision
 
-**Not ready for public release yet.** The learner AI schema and JWT-protected Edge Function are now deployed to Staging and its live database pgTAP suite passes. AI remains disabled until the provider secret and authenticated live smoke tests are completed. Academy database isolation and legal/security sign-offs are also outstanding.
+**Learner web release is published; full commercial/AI/Academy readiness is still gated.** Commit `4b1a775ae45e72e46ba38326ae339f8820b5e1cd` is on `main`; GitHub Pages deployment run #207 succeeded, and Phase 0 + Browser QA run #255 both completed successfully on that exact commit. Learner AI remains disabled until the provider secret and authenticated live smoke tests are completed. Academy database isolation and legal/security sign-offs are also outstanding.
 
 This checklist is intentionally conservative: it distinguishes code readiness from a live service that has actually been deployed and tested.
 
 ## GitHub change sequence
 
-- PR #2 (learner audit/remediation) was merged into `main`; PR #4 is the current rebased AI Core and learner UX review: https://github.com/mosab1555/deutsch-master2/pull/4
-- PR #4 targets `main` from `feature/ai-core-rebased-2026-12-18` and remains Draft pending owner review and any remaining external-service gates.
-- Do not publish the feature branch directly to GitHub Pages; public publication remains a separate release action.
+- PR #2 and PR #4 were merged into `main`; PR #4: https://github.com/mosab1555/deutsch-master2/pull/4
+- Merge commit: `4b1a775ae45e72e46ba38326ae339f8820b5e1cd` (`feat: publish learner AI center and hardening`).
+- GitHub Pages deployment run #207 succeeded: https://github.com/mosab1555/deutsch-master2/actions/runs/50372313507
+- Phase 0 + Browser QA run #255 succeeded: https://github.com/mosab1555/deutsch-master2/actions/runs/50372313541
 
-## Implementation delivered in the feature branch
+## Implementation delivered on `main`
 
 - A shared authenticated AI Edge Function using the OpenAI Responses API and strict structured JSON output.
 - Server-only `OPENAI_API_KEY`; atomic per-user quota (default 30/day) plus platform-wide quota (default 500/day); 90-day quota-counter retention; bounded request size/history; explicit web-origin allowlist.
@@ -45,7 +46,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 - [ ] Set `OPENAI_API_KEY` only in Staging → Edge Functions → Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done. The current connected tools have no Edge Function secret-write action; owner dashboard action is required.
 - [ ] Verify signed-in request success and guest/unauthenticated rejection with real authenticated sessions.
-- [x] Run the pull-request `browser-qa` GitHub Actions job to completion on head `0beca4ffacea1e4b3966760d81c0b7b7be4a75ee` in run #252; Phase 0 and Browser QA both completed successfully, including language switch, Test Center, and freeze/performance regression. This is browser automation, not a real OAuth/SMS/password-reset delivery or physical-device test.
+- [x] Run Phase 0 and `browser-qa` to completion on published `main` commit `4b1a775ae45e72e46ba38326ae339f8820b5e1cd` in run #255. Both jobs succeeded. Browser suites passed: runtime/navigation/PWA, auth DOM, account identity and guest isolation seams, Academy simulator, Anki flashcards, assessment center, language switching, Test Center, and Test Center freeze/performance regression (12/12 checks in the freeze suite). This is browser automation, not real OAuth/SMS/password-reset delivery or physical-device testing.
 - [ ] Verify request bounds, CORS rejection, daily quota exhaustion, provider timeout/errors, and the absence of raw prompt/transcript rows.
 - [ ] Verify tutor guest/local behavior and signed-in AI behavior in real desktop and mobile browsers.
 - [x] Review and remediate Staging database security/performance warnings; only the Auth leaked-password-protection warning remains.
@@ -59,7 +60,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 ## Separate Academy AI gate (not deployed)
 
-- [ ] Confirm the organization and approve the quoted cost for a new dedicated Academy Supabase project. The connected Supabase account currently exposes only the `Deutsch Master` organization; no separate Academy project exists.
+- [ ] Upgrade the `Deutsch Master` organization from Free to Pro in the Supabase Dashboard, then verify the plan and current project quote. The connected organization is still Free as of the latest check; no separate Academy project exists.
 - [ ] Create and verify the distinct Academy Supabase project; never point the Academy function at learner Production or learner Staging.
 - [ ] Update Academy build-time URL/key/approved-ref configuration to target the dedicated project only. The current config still targets learner Staging, so no Academy AI deployment is safe yet.
 - [ ] Apply `20261218000001_academy_ai_quota.sql` to the approved Academy project to provide independent quotas only; do not create learner AI memory tables in the Academy database.
@@ -72,7 +73,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 ## Pre-launch security and legal gate
 
-- [blocked — current Free plan] Supabase Auth leaked-password protection is not available on the organization's current Free plan; Supabase documents this feature as Pro and above. Do not assume it can be enabled from the Free dashboard, and no plan upgrade has been made. The Auth advisor warning therefore remains open as a plan-level limitation; re-check only if the organization plan changes.
+- [blocked — current Free plan] Supabase Auth leaked-password protection is not available on the organization's current Free plan; Supabase documents this feature as Pro and above. The Auth advisor warning remains open as a plan-level limitation; re-check after the organization plan changes.
 - [ ] Set and test account deletion/data export behavior; current in-app cloud-account deletion is not complete.
 - [ ] Replace privacy/terms placeholders with an owner privacy contact, retention periods, applicable jurisdiction, and deletion process.
 - [ ] Complete legal review of external AI processing, OpenAI API account/data controls, age checks, and guardian-consent flow before allowing minors.
