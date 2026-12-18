@@ -15,13 +15,14 @@ for(const p of ["client/index.html","client/academy.html"]){
  check(p+" every navigation and shortcut target resolves",targets.every(t=>pageIds.has(t)));
 }
 check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer"+String.fromCharCode(92)+"s+"+String.fromCharCode(92)+"S+"));
-check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){return false;}})());
+let edgeSyntaxError="";check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){edgeSyntaxError=String(e&&e.stack||e);console.error("AI_EDGE_SYNTAX_ERROR",edgeSyntaxError);return false;}})());
 const keyEnv={};
 const edgeContext={Deno:{env:{get:k=>keyEnv[k]},serve:handler=>{edgeContext.handler=handler;}},console};
 vm.createContext(edgeContext);
-try{vm.runInContext(edge,edgeContext,{timeout:1000});}catch(e){}
+let edgeRuntimeError="";try{vm.runInContext(edge,edgeContext,{timeout:1000});}catch(e){edgeRuntimeError=String(e&&e.stack||e);console.error("AI_EDGE_RUNTIME_ERROR",edgeRuntimeError);}
 keyEnv.SUPABASE_PUBLISHABLE_KEYS=JSON.stringify({default:"sb_publishable_test"});
 keyEnv.SUPABASE_SECRET_KEYS=JSON.stringify({default:"sb_secret_test"});
+check("Edge Function test harness initialized",typeof edgeContext.publishableKey==="function"&&typeof edgeContext.secretKey==="function"&&typeof edgeContext.serviceHeaders==="function"&&typeof edgeContext.validResult==="function");
 check("new Supabase key dictionaries resolve default keys",edgeContext.publishableKey()==="sb_publishable_test"&&edgeContext.secretKey()==="sb_secret_test");
 const newSecretHeaders=edgeContext.serviceHeaders("sb_secret_test");
 check("new Supabase secret key uses apikey only",newSecretHeaders.apikey==="sb_secret_test"&&!Object.prototype.hasOwnProperty.call(newSecretHeaders,"authorization"));
