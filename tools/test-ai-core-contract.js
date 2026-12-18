@@ -17,7 +17,8 @@ for(const p of ["client/index.html","client/academy.html"]){
 const supabaseConfig=read("supabase/config.toml"),aiSqlTest=read("supabase/tests/ai_core_rls_test.sql");
 check("AI Edge Function JWT verification is explicitly enabled",supabaseConfig.includes("[functions.ai-core]")&&supabaseConfig.includes("verify_jwt = true"));
 check("AI database pgTAP suite covers grants, quotas, RLS, and 300-event retention",aiSqlTest.includes("SELECT plan(36)")&&aiSqlTest.includes("public.ai_global_daily_usage")&&aiSqlTest.includes("public.consume_ai_daily_quota")&&aiSqlTest.includes("301 learning events")&&aiSqlTest.includes("anonymous users cannot read AI learning signals"));
-check("AI pgTAP assertion count and RPC signatures match the migration",((aiSqlTest.match(/^SELECT (?:has_table|ok|is|lives_ok|throws_like)\(/gm)||[]).length===36)&&aiSqlTest.includes("record_ai_learning_event(uuid,text,text,text[],text[],boolean)"));
+const aiSqlAssertionCount=aiSqlTest.split("\n").filter(line=>line.startsWith("SELECT has_table(")||line.startsWith("SELECT ok(")||line.startsWith("SELECT is(")||line.startsWith("SELECT lives_ok(")||line.startsWith("SELECT throws_like(")).length;
+check("AI pgTAP assertion count and RPC signatures match the migration",aiSqlAssertionCount===36&&aiSqlTest.includes("record_ai_learning_event(uuid,text,text,text[],text[],boolean)"));
 check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer"+String.fromCharCode(92)+"s+"+String.fromCharCode(92)+"S+"));
 let edgeSyntaxError="";check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){edgeSyntaxError=String(e&&e.stack||e);console.error("AI_EDGE_SYNTAX_ERROR",edgeSyntaxError);return false;}})());
 const keyEnv={};
