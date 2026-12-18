@@ -51,6 +51,12 @@ async function main(){
  const student=harness({memberRole:"student"});
  const studentRes=await student.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
  assert(studentRes.status===403&&student.quotaWrites.length===0&&!student.calls.some(x=>x.includes("/v1/responses")),"Student role entered the teacher AI gateway");
+ const noProviderKeyStudent=harness({memberRole:"student",env:{ACADEMY_OPENAI_API_KEY:""}});
+ const noProviderKeyStudentRes=await noProviderKeyStudent.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
+ assert(noProviderKeyStudentRes.status===403&&(await noProviderKeyStudentRes.json()).error==="ACADEMY_ACCESS_DENIED","Unauthorized student learned provider configuration state");
+ const noProviderKeyManager=harness({memberRole:"academy_admin",env:{ACADEMY_OPENAI_API_KEY:""}});
+ const noProviderKeyManagerRes=await noProviderKeyManager.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
+ assert(noProviderKeyManagerRes.status===503&&(await noProviderKeyManagerRes.json()).error==="ACADEMY_AI_NOT_CONFIGURED","Authorized academy manager did not receive provider configuration status");
  const teacherNoClass=harness({memberRole:"teacher"});
  const noClassRes=await teacherNoClass.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
  assert(noClassRes.status===403&&(await noClassRes.json()).error==="ACADEMY_CLASS_REQUIRED"&&teacherNoClass.quotaWrites.length===0,"Teacher without class failed to fail closed");
