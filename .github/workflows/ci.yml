@@ -149,8 +149,15 @@ jobs:
           TEST_CENTER: ${{ steps.test_center.outcome }}
           TEST_CENTER_FREEZE: ${{ steps.test_center_freeze.outcome }}
         run: |
-          printf 'runtime=%s\\nauth_dom=%s\\nauth_identity=%s\\nacademy_sim=%s\\nanki_dom=%s\\nassessment=%s\\nlanguage=%s\\ntest_center=%s\\ntest_center_freeze=%s\\n' \\
-            "$RUNTIME" "$AUTH_DOM" "$AUTH_IDENTITY" "$ACADEMY_SIM" "$ANKI_DOM" "$ASSESSMENT" "$LANGUAGE" "$TEST_CENTER" "$TEST_CENTER_FREEZE"
+          echo "runtime=$RUNTIME"
+          echo "auth_dom=$AUTH_DOM"
+          echo "auth_identity=$AUTH_IDENTITY"
+          echo "academy_sim=$ACADEMY_SIM"
+          echo "anki_dom=$ANKI_DOM"
+          echo "assessment=$ASSESSMENT"
+          echo "language=$LANGUAGE"
+          echo "test_center=$TEST_CENTER"
+          echo "test_center_freeze=$TEST_CENTER_FREEZE"
           test "$RUNTIME" = success
           test "$AUTH_DOM" = success
           test "$AUTH_IDENTITY" = success
