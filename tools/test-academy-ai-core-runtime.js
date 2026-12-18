@@ -57,6 +57,11 @@ async function main(){
  const personalData=harness({memberRole:"academy_admin"});
  const personalDataResponse=await personalData.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare for student name Ahmed at ahmed@example.com, phone +201001234567, ID 12345678-1234-4234-8234-123456789abc."});
  assert(personalDataResponse.status===422&&(await personalDataResponse.json()).error==="ACADEMY_PERSONAL_DATA_NOT_ALLOWED"&&personalData.quotaWrites.length===0&&!personalData.calls.some(x=>x==="https://api.openai.com/v1/responses"),"Direct student identifiers were not blocked before quota/provider calls");
+ for (const identifierText of ["Contact learner at learner@example.com", "Call learner at +201001234567", "Student UUID 12345678-1234-4234-8234-123456789abc"]) {
+  const isolatedIdentifier=harness({memberRole:"academy_admin"});
+  const identifierResponse=await isolatedIdentifier.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a class lesson. "+identifierText});
+  assert(identifierResponse.status===422&&isolatedIdentifier.quotaWrites.length===0&&!isolatedIdentifier.calls.some(x=>x==="https://api.openai.com/v1/responses"),"An obvious email, phone, or UUID identifier bypassed the Academy prompt guard");
+ }
  const noProviderKeyManager=harness({memberRole:"academy_admin",env:{ACADEMY_OPENAI_API_KEY:""}});
  const noProviderKeyManagerRes=await noProviderKeyManager.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
  assert(noProviderKeyManagerRes.status===503&&(await noProviderKeyManagerRes.json()).error==="ACADEMY_AI_NOT_CONFIGURED","Authorized academy manager did not receive provider configuration status");
