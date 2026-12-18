@@ -53,9 +53,10 @@ const MIG = "supabase/migrations/20261015000000_academy_core.sql";
 const RB = "supabase/manual/20261015_academy_core_rollback.sql";
 const BASE = "supabase/migration.sql";
 const HARDEN = "supabase/migrations/20261218131636_rls_policy_security_hardening.sql";
+const HARDEN_TAP = "supabase/tests/rls_policy_hardening_test.sql";
 
 // ---------- S1: files exist ----------
-const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE), harden = read(HARDEN);
+const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE), harden = read(HARDEN), hardenTap = read(HARDEN_TAP);
 ok("S1 pgTAP suite exists", !!tap, TAP);
 ok("S1 migration exists", !!mig, MIG);
 ok("S1 rollback exists", !!rb, RB);
@@ -256,6 +257,15 @@ ok("S11 repair prerequisites cite staging, never prod, postgres owner",
   !!rep && /uafwvkgaijmcofistjum/i.test(rep) && /bhdgpscedjowchldsjnd/i.test(rep)
   && /AS\s+postgres\s+owner/i.test(rep));
 ok("S11 follow-up RLS hardening migration exists", !!harden, HARDEN);
+ok("S11 hardening pgTAP suite exists", !!hardenTap, HARDEN_TAP);
+const hardenPlanMatch = hardenTap && hardenTap.match(/SELECT\\s+plan\\((\\d+)\\)\\s*;/i);
+const hardenPlanCount = hardenTap ? (hardenTap.match(/^\\s*SELECT\\s+(?:is|ok|lives_ok|throws_like)\\s*\\(/gmi) || []).length : -1;
+ok("S11 hardening pgTAP plan matches assertions and rolls back",
+  !!hardenTap && !!hardenPlanMatch && Number(hardenPlanMatch[1]) === hardenPlanCount
+  && /SELECT\\s+\\*\\s+FROM\\s+finish\\(\\)\\s*;/i.test(hardenTap)
+  && /ROLLBACK\\s*;\\s*$/.test(hardenTap.trim())
+  && !/(^|\\n)\\s*COMMIT\\s*;/i.test(hardenTap));
+
 ok("S11 follow-up moves all 9 privileged implementations to private with empty search_path",
   !!harden && (harden.match(/CREATE OR REPLACE FUNCTION private\./g) || []).length === 9
   && (harden.match(/SECURITY DEFINER\s+SET search_path = ''/g) || []).length === 9);
