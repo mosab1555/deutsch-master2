@@ -80,8 +80,8 @@ SELECT set_config('request.jwt.claim.sub','f0000000-0000-4000-8000-0000000000c1'
 SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"f0000000-0000-4000-8000-0000000000c1"}',true);
 
 SELECT lives_ok(
-  $INSERT INTO public.auth_events(user_id,event_type,provider,success,user_agent)
-    VALUES ('f0000000-0000-4000-8000-0000000000c1','fixture_login','email',true,'pgTAP fixture')$,
+  $q$INSERT INTO public.auth_events(user_id,event_type,provider,success,user_agent)
+    VALUES ('f0000000-0000-4000-8000-0000000000c1','fixture_login','email',true,'pgTAP fixture')$q$,
   'authenticated user can insert an own auth event'
 );
 SELECT is(
@@ -91,8 +91,8 @@ SELECT is(
   'authenticated user can read the own auth event'
 );
 SELECT throws_like(
-  $INSERT INTO public.auth_events(user_id,event_type,success)
-    VALUES ('f0000000-0000-4000-8000-0000000000c2','cross_user_fixture',false)$,
+  $q$INSERT INTO public.auth_events(user_id,event_type,success)
+    VALUES ('f0000000-0000-4000-8000-0000000000c2','cross_user_fixture',false)$q$,
   '%new row violates row-level security policy%',
   'authenticated user cannot insert an auth event for another user'
 );
@@ -100,8 +100,8 @@ SELECT throws_like(
 RESET ROLE;
 SET LOCAL ROLE anon;
 SELECT throws_like(
-  $INSERT INTO public.auth_events(user_id,event_type,success)
-    VALUES (NULL,'anonymous_fixture',false)$,
+  $q$INSERT INTO public.auth_events(user_id,event_type,success)
+    VALUES (NULL,'anonymous_fixture',false)$q$,
   '%permission denied for table auth_events%',
   'anon is denied direct auth-event ingestion'
 );
