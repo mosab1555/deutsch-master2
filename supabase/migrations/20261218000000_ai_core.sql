@@ -8,7 +8,7 @@ create table if not exists public.ai_daily_usage (
   primary key (user_id, usage_date)
 );
 alter table public.ai_daily_usage enable row level security;
-revoke all on public.ai_daily_usage from anon, authenticated;
+revoke all on public.ai_daily_usage from public, anon, authenticated;
 grant all on public.ai_daily_usage to service_role;
 
 create table if not exists public.ai_global_daily_usage (
@@ -33,6 +33,7 @@ create table if not exists public.ai_learning_events (
 );
 create index if not exists ai_learning_events_user_recent_idx on public.ai_learning_events(user_id,created_at desc);
 alter table public.ai_learning_events enable row level security;
+revoke all on public.ai_learning_events from public, anon, authenticated;
 drop policy if exists ai_learning_events_select_own on public.ai_learning_events;
 create policy ai_learning_events_select_own on public.ai_learning_events for select to authenticated using ((select auth.uid())=user_id);
 revoke insert,update,delete on public.ai_learning_events from anon,authenticated;
