@@ -59,6 +59,8 @@ check("legacy tutor history converts to alternating user and assistant messages"
 check("normalized AI history is bounded to eight messages",Array.isArray(normalized)&&aiTestContext.window.AICore.normalizeHistory(Array.from({length:6},(_,i)=>({q:"q"+i,a:"a"+i}))).length===8);
 check("AI refusals are handled explicitly",edge.includes("function hasRefusal(data)")&&edge.includes('fail("AI_REFUSED",422,origin)')&&js.includes("AI_REFUSED"));
 check("AI gateway is disabled by default until explicitly enabled",edge.includes('function aiEnabled(){return env("AI_ENABLED","false").toLowerCase()==="true";}')&&edge.includes('if(!aiEnabled())return fail("AI_DISABLED",503,origin);')&&js.includes("AI_DISABLED"));
+check("Browser adapter reads structured Edge Function error codes",js.includes("r.error.context")&&js.includes("response.clone()")&&js.includes("AI_PROVIDER_BUSY")&&js.includes("AI_TIMEOUT"));
+check("OpenAI and privileged Supabase keys are never shipped in browser code",edge.includes('env("OPENAI_API_KEY")')&&!js.includes("OPENAI_API_KEY")&&!js.includes("sb_secret_")&&!study.includes("OPENAI_API_KEY"));
 const privacy=read("client/privacy.html"),terms=read("client/terms.html");
 check("Privacy policy discloses AI provider processing",privacy.includes("OpenAI API")&&privacy.includes("آخر 8 رسائل")&&privacy.includes("لا تخزّن Deutsch Master") );
 check("Terms disclose limits of AI-generated learning guidance",terms.includes("مساعد الذكاء الاصطناعي")&&terms.includes("قد تحتوي على أخطاء"));
