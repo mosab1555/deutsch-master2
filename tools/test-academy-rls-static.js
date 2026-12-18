@@ -375,10 +375,17 @@ console.log("====");
 // ---------- S14: auth-event ingestion least-privilege alignment ----------
 const AUTH_EVENTS_MIG = "supabase/migrations/20261218152021_restrict_anonymous_auth_event_ingest_20261218.sql";
 const AUTH_EVENTS_TAP = "supabase/tests/auth_events_ingest_hardening_test.sql";
+const AUTH_EVENTS_SEQUENCE_MIG = "supabase/migrations/20261218153241_restrict_auth_events_sequence_access_20261218.sql";
 const authEventsMig = read(AUTH_EVENTS_MIG);
 const authEventsTap = read(AUTH_EVENTS_TAP);
+const authEventsSequenceMig = read(AUTH_EVENTS_SEQUENCE_MIG);
 ok("S14 auth-event hardening migration exists at registered Staging version",
   !!authEventsMig, AUTH_EVENTS_MIG);
+ok("S14 auth-event sequence migration matches registered Staging version",
+  !!authEventsSequenceMig
+  && /REVOKE ALL ON SEQUENCE public\.auth_events_id_seq FROM PUBLIC, anon, service_role/i.test(authEventsSequenceMig)
+  && /GRANT USAGE ON SEQUENCE public\.auth_events_id_seq TO authenticated/i.test(authEventsSequenceMig),
+  AUTH_EVENTS_SEQUENCE_MIG);
 ok("S14 denies direct anon/service access and retains authenticated own-row access",
   !!authEventsMig
   && /REVOKE ALL ON TABLE public\.auth_events FROM PUBLIC, anon, service_role/i.test(authEventsMig)
