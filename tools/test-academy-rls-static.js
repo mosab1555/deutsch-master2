@@ -347,6 +347,30 @@ if (!localStack) {
   console.log("INFO   supabase test db --file " + TAP + "   (isolated env only, NEVER --linked production)");
 }
 
+// ---------- S13: explicit advisor hardening ----------
+const ADVISOR_MIG = "supabase/migrations/20261218134043_staging_advisor_hardening.sql";
+const ADVISOR_TAP = "supabase/tests/staging_advisor_hardening_test.sql";
+const advisorMig = read(ADVISOR_MIG);
+const advisorTap = read(ADVISOR_TAP);
+ok("S13 advisor hardening migration exists", !!advisorMig, ADVISOR_MIG);
+ok("S13 advisor hardening pgTAP suite exists", !!advisorTap, ADVISOR_TAP);
+ok("S13 migration adds six restrictive browser-role deny policies",
+  !!advisorMig && (advisorMig.match(/CREATE POLICY deny_client_access/g) || []).length === 6
+  && (advisorMig.match(/AS RESTRICTIVE[\\s\\S]{0,80}FOR ALL[\\s\\S]{0,80}TO anon, authenticated[\\s\\S]{0,80}USING \\(false\\)[\\s\\S]{0,80}WITH CHECK \\(false\\)/g) || []).length === 6);
+ok("S13 migration adds all ten FK-supporting indexes",
+  !!advisorMig && (advisorMig.match(/CREATE INDEX IF NOT EXISTS idx_[a-z_]+_fk/g) || []).length === 10);
+ok("S13 migration contains no grants, destructive table changes, or data deletion",
+  !!advisorMig && !/\\b(GRANT|DROP TABLE|TRUNCATE|DELETE FROM)\\b/i.test(advisorMig));
+const advisorPlan = advisorTap && advisorTap.match(/SELECT\\s+plan\\((\\d+)\\)\\s*;/i);
+const advisorCount = advisorTap ? (advisorTap.match(/^\\s*SELECT\\s+ok\\s*\\(/gmi) || []).length : -1;
+ok("S13 pgTAP plan matches 16 assertions", !!advisorPlan && Number(advisorPlan[1]) === 16 && advisorCount === 16,
+  "plan=" + (advisorPlan ? advisorPlan[1] : "missing") + " assertions=" + advisorCount);
+ok("S13 pgTAP suite is transactional and rolls back",
+  !!advisorTap && /(^|\\n)\\s*BEGIN\\s*;/i.test(advisorTap)
+  && /SELECT\\s+\\*\\s+FROM\\s+finish\\(\\)\\s*;/i.test(advisorTap)
+  && /ROLLBACK\\s*;\\s*$/.test(advisorTap.trim())
+  && !/(^|\\n)\\s*COMMIT\\s*;/i.test(advisorTap));
+
 console.log("====");
 console.log("TOTAL pass=" + pass + " fail=" + fail + " RESULT: " + (fail ? "FAIL" : "PASS (static only; live RLS NOT executed)"));
 process.exit(fail ? 1 : 0);
