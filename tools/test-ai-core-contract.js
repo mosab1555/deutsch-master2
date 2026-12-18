@@ -47,6 +47,7 @@ check("Input and history have hard limits",edge.includes("MAX_TEXT_CHARS=1600")&
 check("Atomic quota is checked before OpenAI call",edge.indexOf("await quota(")<edge.indexOf('fetch("https://api.openai.com/v1/responses"'));
 check("CORS uses an explicit allowlist",edge.includes("ORIGIN_NOT_ALLOWED")&&!edge.includes('access-control-allow-origin":"*"'));
 check("Learning telemetry avoids raw prompts",sql.includes("ai_learning_events")&&sql.includes("error_tags")&&!sql.includes("input_text text"));
+check("Database independently enforces fixed learning-tag taxonomy",sql.includes("cardinality(error_tags)<=5")&&sql.includes("cardinality(skill_tags)<=5")&&sql.includes("error_tags <@ array[")&&sql.includes("skill_tags <@ array["));
 check("Learning signal table has RLS and owner filter",sql.includes("enable row level security")&&sql.includes("auth.uid())=user_id"));
 check("Quota function is invoker and service-role-only",sql.includes("security invoker")&&sql.includes("usage_row.request_count<p_limit")&&sql.includes("to service_role"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
