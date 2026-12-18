@@ -80,7 +80,7 @@ check("AI Teacher interface supports Arabic, English, and German",["ar","en","de
 check("AI Teacher error messages follow the selected UI language",js.includes("function uiLanguage()")&&js.includes("const ERROR_TEXT=")&&js.includes("ERROR_TEXT[uiLanguage()]"));
 check("AI Teacher direction is controlled by selected language",js.includes('panel.dir=L==="ar"?"rtl":"ltr"')&&!css.includes("direction:rtl"));
 check("Academy auth remains isolated from the learner AI Edge Function",!read("client/academy.html").includes("ai-core.js")&&!read("client/academy.html").includes("ai-core.css")&&read("client/academy.html").includes("academy-auth.js")&&!read("client/academy.html").includes("AuthModule"));
-check("Service worker precaches versioned AI assets",sw.includes("german-academy-v73")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
+check("Service worker precaches versioned AI assets",sw.includes("german-academy-v74")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
 check("AI contract suite is part of npm test",pkg.scripts.test.includes("test-ai-core-contract.js"));
 check("AI CSS provides a mobile layout",css.includes("@media(max-width:600px)")&&css.includes(".dm-ai-panel"));
 for(const f of ["ai-core.js","ai-core.css","index.html","academy.html","study.js","sw.js"])check("www mirror matches client/"+f,read("client/"+f)===read("www/"+f));
