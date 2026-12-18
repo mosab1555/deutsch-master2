@@ -17,16 +17,22 @@
     const c=authClient();if(!(await hasSession(c)))return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
     const result=await call(TASKS[mode]||"tutor",message,context);return {aiResult:result};
   }
+  function uiLanguage(){try{return window.S&&["ar","en","de"].includes(S.uiLang)?S.uiLang:"ar";}catch(e){return "ar";}}
+  const ERROR_TEXT={
+    ar:{auth:"سجّل الدخول لتشغيل المدرس الذكي. المساعد المحلي يظل متاحًا للضيف.",disabled:"مساعد الذكاء الاصطناعي متوقف مؤقتًا حتى اكتمال الاختبارات واعتماد التشغيل.",timeout:"استغرق رد المدرّس وقتًا أطول من اللازم. حاول مرة أخرى بعد قليل.",busy:"خدمة الذكاء الاصطناعي مشغولة حاليًا. حاول مرة أخرى بعد قليل.",setup:"خدمة AI لم تُجهّز بعد على الخادم. يلزم إعداد المفتاح وتطبيق ترحيل قاعدة البيانات.",limit:"وصلت إلى حد استخدام AI اليومي. جرّب مرة أخرى غدًا.",refused:"اكتب سؤالك في إطار تعلم اللغة الألمانية وسأساعدك.",generic:"حدث خطأ في المدرس الذكي. راجع اتصالك وحاول مرة أخرى."},
+    en:{auth:"Sign in to use the AI teacher. The local tutor remains available to guests.",disabled:"The AI assistant is temporarily disabled until staging checks and launch approval are complete.",timeout:"The AI teacher took too long to respond. Please try again shortly.",busy:"The AI service is busy right now. Please try again shortly.",setup:"The AI service is not configured on the server yet. Its secret and database migration are required.",limit:"You have reached today's AI usage limit. Please try again tomorrow.",refused:"Please ask your question in the context of learning German.",generic:"The AI teacher encountered an error. Check your connection and try again."},
+    de:{auth:"Bitte melde dich an, um den KI-Lehrer zu verwenden. Der lokale Tutor bleibt für Gäste verfügbar.",disabled:"Der KI-Assistent ist vorübergehend deaktiviert, bis die Staging-Tests und die Freigabe abgeschlossen sind.",timeout:"Der KI-Lehrer hat zu lange gebraucht. Bitte versuche es gleich noch einmal.",busy:"Der KI-Dienst ist momentan ausgelastet. Bitte versuche es später erneut.",setup:"Der KI-Dienst ist auf dem Server noch nicht eingerichtet. Der geheime Schlüssel und die Datenbankmigration fehlen.",limit:"Du hast dein tägliches KI-Nutzungslimit erreicht. Bitte versuche es morgen erneut.",refused:"Stelle deine Frage bitte im Kontext des Deutschlernens.",generic:"Beim KI-Lehrer ist ein Fehler aufgetreten. Prüfe deine Verbindung und versuche es erneut."}
+  };
   function userMessage(error){
-    const raw=String(error&&(error.message||error.name)||error||"");
-    if(raw.indexOf("AI_AUTH_REQUIRED")>=0||raw.indexOf("401")>=0)return "سجّل الدخول لتشغيل المدرس الذكي. المساعد المحلي يظل متاحًا للضيف.";
-    if(raw.indexOf("AI_DISABLED")>=0)return "مساعد الذكاء الاصطناعي متوقف مؤقتًا. سيتم تفعيله بعد اكتمال الاختبارات واعتماد التشغيل.";
-    if(raw.indexOf("AI_TIMEOUT")>=0)return "استغرق رد المدرّس وقتًا أطول من اللازم. حاول مرة أخرى بعد قليل.";
-    if(raw.indexOf("AI_PROVIDER_BUSY")>=0)return "خدمة الذكاء الاصطناعي مشغولة حاليًا. حاول مرة أخرى بعد قليل.";
-    if(raw.indexOf("AI_NOT_CONFIGURED")>=0||raw.indexOf("AI_NOT_READY")>=0)return "خدمة AI لم تُجهّز بعد على الخادم. يلزم إعداد المفتاح وتطبيق ترحيل قاعدة البيانات.";
-    if(raw.indexOf("AI_DAILY_LIMIT")>=0||raw.indexOf("429")>=0)return "وصلت إلى حد استخدام AI اليومي. جرّب مرة أخرى غدًا.";
-    if(raw.indexOf("AI_REFUSED")>=0)return "لا أستطيع تنفيذ الطلب بهذه الصياغة. اكتب سؤالك في إطار تعلم اللغة الألمانية وسأساعدك.";
-    return "حدث خطأ في المدرس الذكي. راجع اتصالك وحاول مرة أخرى.";
+    const raw=String(error&&(error.message||error.name)||error||""),m=ERROR_TEXT[uiLanguage()];
+    if(raw.indexOf("AI_AUTH_REQUIRED")>=0||raw.indexOf("401")>=0)return m.auth;
+    if(raw.indexOf("AI_DISABLED")>=0)return m.disabled;
+    if(raw.indexOf("AI_TIMEOUT")>=0)return m.timeout;
+    if(raw.indexOf("AI_PROVIDER_BUSY")>=0)return m.busy;
+    if(raw.indexOf("AI_NOT_CONFIGURED")>=0||raw.indexOf("AI_NOT_READY")>=0)return m.setup;
+    if(raw.indexOf("AI_DAILY_LIMIT")>=0||raw.indexOf("429")>=0)return m.limit;
+    if(raw.indexOf("AI_REFUSED")>=0)return m.refused;
+    return m.generic;
   }
   window.AICore={call:call,askTutor:askTutor,userMessage:userMessage,normalizeHistory:cleanHistory};
   try{if(window.TutorAPI){window.TutorAPI.backend="remote";window.TutorAPI.remote={ask:askTutor};}}catch(e){}
@@ -37,23 +43,40 @@
   }
   function mountAssistant(){
     if(document.getElementById("dmAiLauncher"))return;
-    const launch=document.createElement("button");launch.id="dmAiLauncher";launch.type="button";launch.className="dm-ai-launcher";launch.textContent="🤖 AI Teacher";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-expanded","false");
-    const panel=document.createElement("section");panel.id="dmAiPanel";panel.className="dm-ai-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Deutsch Master AI Teacher");panel.setAttribute("data-open","false");
-    panel.innerHTML='<div class="dm-ai-head"><div><strong>Deutsch Master AI</strong><small>مدرسك الذكي في كل صفحة</small></div><button class="dm-ai-close" type="button" aria-label="إغلاق">×</button></div><div class="dm-ai-log" id="dmAiLog" aria-live="polite"><div class="dm-ai-msg assistant">اسأل عن كلمة أو قاعدة أو اطلب مني تصحيح جملة. سأراعي موضوع الصفحة الحالية ومستواك.</div></div><div class="dm-ai-note" id="dmAiNote">يلزم تسجيل الدخول لاستخدام AI. يُرسل سؤالك لمزوّد الخدمة لتوليد الرد؛ لا نخزّن نص المحادثة في قاعدة Deutsch Master، ونحفظ إشارات تعلم مختصرة فقط.</div><form class="dm-ai-composer" id="dmAiForm"><textarea id="dmAiInput" maxlength="1600" rows="2" placeholder="اكتب سؤالك هنا…"></textarea><button class="dm-ai-send" id="dmAiSend" type="submit">إرسال</button></form>';
+    const launch=document.createElement("button");launch.id="dmAiLauncher";launch.type="button";launch.className="dm-ai-launcher";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-expanded","false");
+    const panel=document.createElement("section");panel.id="dmAiPanel";panel.className="dm-ai-panel";panel.setAttribute("role","dialog");panel.setAttribute("data-open","false");
+    panel.innerHTML='<div class="dm-ai-head"><div><strong class="dm-ai-title"></strong><small class="dm-ai-sub"></small></div><button class="dm-ai-close" type="button">×</button></div><div class="dm-ai-log" id="dmAiLog" aria-live="polite"><div class="dm-ai-msg assistant dm-ai-intro"></div></div><div class="dm-ai-note" id="dmAiNote"></div><form class="dm-ai-composer" id="dmAiForm"><textarea id="dmAiInput" maxlength="1600" rows="2"></textarea><button class="dm-ai-send" id="dmAiSend" type="submit"></button></form>';
     document.body.appendChild(panel);document.body.appendChild(launch);
-    const log=panel.querySelector("#dmAiLog"),input=panel.querySelector("#dmAiInput"),form=panel.querySelector("#dmAiForm"),send=panel.querySelector("#dmAiSend");
-    function toggle(open){panel.setAttribute("data-open",open?"true":"false");launch.setAttribute("aria-expanded",open?"true":"false");if(open)input.focus();}
+    const log=panel.querySelector("#dmAiLog"),input=panel.querySelector("#dmAiInput"),form=panel.querySelector("#dmAiForm"),send=panel.querySelector("#dmAiSend"),note=panel.querySelector("#dmAiNote");
+    let noteMode="idle";
+    const COPY={
+      ar:{launcher:"🤖 AI Teacher",heading:"Deutsch Master AI",sub:"مدرّسك الذكي في كل صفحة",intro:"اسأل عن كلمة أو قاعدة أو اطلب تصحيح جملة. سأراعي موضوع الصفحة الحالية ومستواك.",note:"يلزم تسجيل الدخول لاستخدام AI. يُرسل سؤالك لمزوّد الخدمة؛ ولا نخزّن نص المحادثة الخام في قاعدة Deutsch Master.",placeholder:"اكتب سؤالك هنا…",send:"إرسال",thinking:"أفكر في سؤالك…",close:"إغلاق",active:"تتعلم الآن في: "},
+      en:{launcher:"🤖 AI Teacher",heading:"Deutsch Master AI",sub:"Your smart teacher on every page",intro:"Ask about a word or grammar point, or request a sentence correction. I'll consider your current page and level.",note:"Sign in to use AI. Your prompt is sent to the AI provider; Deutsch Master does not store raw conversation text in its database.",placeholder:"Ask your question…",send:"Send",thinking:"Thinking…",close:"Close",active:"Learning on: "},
+      de:{launcher:"🤖 KI-Lehrer",heading:"Deutsch Master AI",sub:"Dein intelligenter Lehrer auf jeder Seite",intro:"Frage nach einem Wort oder einer Grammaregel oder bitte um Satzkorrektur. Ich berücksichtige deine aktuelle Seite und dein Niveau.",note:"Bitte melde dich an. Deine Frage wird an den KI-Anbieter gesendet; Deutsch Master speichert keine rohen Gesprächsverläufe in seiner Datenbank.",placeholder:"Stelle deine Frage…",send:"Senden",thinking:"Ich denke nach…",close:"Schließen",active:"Aktuelles Lernmodul: "}
+    };
+    function applyLanguage(){
+      const L=uiLanguage(),x=COPY[L];
+      launch.textContent=x.launcher;launch.setAttribute("aria-label",x.launcher);panel.setAttribute("aria-label",x.heading);
+      panel.querySelector(".dm-ai-title").textContent=x.heading;panel.querySelector(".dm-ai-sub").textContent=x.sub;
+      panel.querySelector(".dm-ai-intro").textContent=x.intro;panel.querySelector(".dm-ai-close").setAttribute("aria-label",x.close);
+      input.placeholder=x.placeholder;send.textContent=x.send;
+      note.textContent=noteMode==="active"?x.active+pageName():x.note;
+      panel.dir=L==="ar"?"rtl":"ltr";
+    }
+    function toggle(open){applyLanguage();panel.setAttribute("data-open",open?"true":"false");launch.setAttribute("aria-expanded",open?"true":"false");if(open)input.focus();}
     launch.addEventListener("click",()=>toggle(panel.getAttribute("data-open")!=="true"));panel.querySelector(".dm-ai-close").addEventListener("click",()=>toggle(false));
+    document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("[data-setlang]"):null;if(b)setTimeout(applyLanguage,0);});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.getAttribute("data-open")==="true")toggle(false);});
+    applyLanguage();
     form.addEventListener("submit",async e=>{
-      e.preventDefault();const q=input.value.trim();if(!q||send.disabled)return;input.value="";addMessage(log,"user",esc(q));send.disabled=true;send.textContent="…";
-      const pending=document.createElement("div");pending.className="dm-ai-msg assistant";pending.textContent="أفكر في سؤالك…";log.appendChild(pending);log.scrollTop=log.scrollHeight;
+      e.preventDefault();const q=input.value.trim();if(!q||send.disabled)return;input.value="";addMessage(log,"user",esc(q));send.disabled=true;send.textContent=COPY[uiLanguage()].thinking;
+      const pending=document.createElement("div");pending.className="dm-ai-msg assistant";pending.textContent=COPY[uiLanguage()].thinking;log.appendChild(pending);log.scrollTop=log.scrollHeight;
       try{
-        const r=await call("tutor",q,{level:(window.S&&S.tutorLevel)||"A1",uiLanguage:(window.S&&S.uiLang)||"ar",pageContext:pageName(),history:history});
+        const r=await call("tutor",q,{level:(window.S&&S.tutorLevel)||"A1",uiLanguage:uiLanguage(),pageContext:pageName(),history:history});
         pending.remove();addMessage(log,"assistant",answerHtml(r));history.push({role:"user",content:q},{role:"assistant",content:String(r.answer||"").slice(0,700)});while(history.length>8)history.shift();
-        panel.querySelector("#dmAiNote").textContent="تتعلم الآن في: "+pageName()+" • يتم استخدام إشارات الأخطاء السابقة لتخصيص التدريب.";
+        noteMode="active";applyLanguage();
       }catch(err){pending.remove();addMessage(log,"assistant",esc(userMessage(err)));}
-      finally{send.disabled=false;send.textContent="إرسال";input.focus();}
+      finally{send.disabled=false;applyLanguage();input.focus();}
     });
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountAssistant,{once:true});else mountAssistant();
