@@ -59,7 +59,7 @@ check("Supabase new and legacy key environments are supported",edge.includes("SU
 check("new Supabase secret key never enters Authorization bearer",edge.includes('key.startsWith("sb_secret_")')&&edge.includes('headers.authorization="Bearer "+key'));check("OpenAI key remains server-only",edge.includes("OPENAI_API_KEY")&&!js.includes("OPENAI_API_KEY"));
 check("Responses API uses strict JSON schema",edge.includes("api.openai.com/v1/responses")&&edge.includes('type:"json_schema"')&&edge.includes("strict:true"));
 check("Input and history have hard limits",edge.includes("MAX_TEXT_CHARS=1600")&&edge.includes("slice(-8)")&&edge.includes("MAX_BODY_BYTES"));
-check("Adaptive practice distinguishes learner answers from follow-up requests",edge.includes("substantive attempt to answer that exact exercise")&&edge.includes("requesting another question")&&edge.includes("set evaluated_attempt=false"));
+check("Adaptive practice distinguishes learner answers from follow-up requests",edge.includes("substantive attempt to answer that exact exercise")&&edge.includes("asks for another question")&&edge.includes("set evaluated_attempt=false"));
 check("Atomic quota is checked before OpenAI call",edge.indexOf("await quota(")<edge.indexOf('fetch("https://api.openai.com/v1/responses"'));
 check("CORS uses an explicit allowlist",edge.includes("ORIGIN_NOT_ALLOWED")&&!edge.includes('access-control-allow-origin":"*"'));
 check("Learning telemetry avoids raw prompts",sql.includes("ai_learning_events")&&sql.includes("error_tags")&&!sql.includes("input_text text"));
