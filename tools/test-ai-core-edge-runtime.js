@@ -151,7 +151,7 @@ async function main() {
   const noAuth = createHarness();
   const unauthenticated = await noAuth.send({}, { auth: false });
   assert(unauthenticated.status === 401 && noAuth.calls.length === 0,
-    "Unauthenticated request reached Supabase or OpenAI");
+    "Unauthenticated request reached Supabase or OpenAI: status=" + unauthenticated.status + " outbound=" + noAuth.calls.length + " calls=" + JSON.stringify(noAuth.calls));
 
   const invalid = createHarness();
   const invalidResponse = await invalid.send({ task: "correct", text: "x".repeat(1601) });
