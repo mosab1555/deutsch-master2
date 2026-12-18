@@ -91,7 +91,7 @@ ok("adv:journey-gated-phases", /advJourneyPhases/.test(adv) && /Deutschland/.tes
 ok("adv:tutor-coach-data", /advCoach/.test(adv) && /بتغلط/.test(adv));
 ok("adv:learning-path", /advSuggestions/.test(adv) && /ماذا تدرس الآن|adv_path/.test(adv));
 ok("adv:new-scenarios-6", (adv.match(/id:"(train|uni|jobiv|ausb|wohn|dir)"/g) || []).length === 6);
-ok("adv:simulator-records-mistakes", /simRecordMistake/.test(C("simulator.js")) && /recordMistake/.test(C("simulator.js")));
+ok("adv:simulator-records-mistakes", /function simRecordMistake/.test(C("simulator.js")) && /recordMistake\(w,/.test(C("simulator.js")));
 ok("adv:html-pages", ["lislab", "fixsent", "finderr", "chall"].every(p => {
   try {
     const h = fs.readFileSync(path.join(__dirname, "..", "client", "index.html"), "utf8");
