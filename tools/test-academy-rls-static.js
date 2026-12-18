@@ -395,8 +395,8 @@ ok("S14 denies direct anon/service access and retains authenticated own-row acce
 const authEventsPlan = authEventsTap && authEventsTap.match(/SELECT\s+plan\((\d+)\)\s*;/i);
 const authEventsCount = authEventsTap
   ? (authEventsTap.match(/^\s*SELECT\s+(?:ok|is|lives_ok|throws_like)\s*\(/gmi) || []).length : -1;
-ok("S14 auth-event pgTAP plan matches all 16 assertions",
-  !!authEventsPlan && Number(authEventsPlan[1]) === 16 && authEventsCount === 16,
+ok("S14 auth-event pgTAP plan matches all 19 assertions",
+  !!authEventsPlan && Number(authEventsPlan[1]) === 19 && authEventsCount === 19,
   "plan=" + (authEventsPlan ? authEventsPlan[1] : "missing") + " assertions=" + authEventsCount);
 ok("S14 auth-event pgTAP exercises authenticated, cross-user and anon paths, then rolls back",
   !!authEventsTap
