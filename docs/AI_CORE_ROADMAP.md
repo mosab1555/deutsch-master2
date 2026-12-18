@@ -20,6 +20,10 @@ This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed 
 - Staging `deutsch-master-staging` is `ACTIVE_HEALTHY`.
 - `supabase/migrations/20261218125520_ai_core.sql` is applied; Supabase records migration version `20261218125520` as `ai_core`.
 - The live pgTAP suite `supabase/tests/ai_core_rls_test.sql` passed **36/36** assertions inside a transaction that was rolled back.
+- Staging also applied `20261218131636 rls_policy_security_hardening` and `20261218131742 fix_rls_progress_wrapper_ambiguity`. Nine SECURITY DEFINER implementations now live in the non-exposed `private` schema with empty `search_path`; their public compatibility wrappers are SECURITY INVOKER. The RLS policies use statement-level `(SELECT auth.uid())` and duplicate profile/progress SELECT policies were consolidated without changing their OR-based access rules.
+- Live pgTAP passed: RLS hardening **19/19**, Academy core isolation **52/52**, consent RLS **31/31**, and learner AI RLS/quota **36/36**. Every suite ended in `ROLLBACK`; post-run checks found no test users or test rows left behind.
+- After hardening, Supabase Staging reports only one warning: `auth_leaked_password_protection` is disabled. The 25 RLS init-plan warnings, 9 exposed SECURITY DEFINER function warnings, and 12 duplicate permissive-policy warnings are cleared.
+
 - `ai-core` is deployed as Edge Function version 1 with `verify_jwt=true`.
 - AI remains off (`AI_ENABLED=false` by default). `OPENAI_API_KEY` has not yet been provisioned through the available secrets manager, so no real OpenAI request has been made.
 - `20261026000000_translation_quota.sql` was restored to source control from the already-applied Staging catalog. It is already present in Staging and must not be re-applied there.
