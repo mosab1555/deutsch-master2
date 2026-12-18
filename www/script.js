@@ -5425,7 +5425,9 @@ function finishQuiz(){
   r.scrollIntoView({behavior:"smooth"});
 }
 function quickArticleQuiz(w){
-  showPage("quiz");
+  /* Build the question before navigation. The old flow called showPage("quiz")
+     both before and after buildQuestions(), triggering duplicate page-state,
+     scroll and reveal work for a single click. */
   document.querySelectorAll(".quiz-type").forEach(x=>x.classList.toggle("active",x.getAttribute("data-type")==="article"));
   quizType="article";
   if(w.art==="-"){toast(window.t("sc_no_art_mixed"),"ok");quizType="mixed";}
