@@ -5385,7 +5385,8 @@ function abandonQuiz(){
   toast(quizAbandonMsg("done").replace("{a}",answered).replace("{t}",total),"ok");
   /* Abandoning a session does not change the learner summary. Avoid a full-app repaint here:
      renderAll() walks every dashboard/statistics view and can block the main thread. */
-  try{renderMistakes();}catch(e){}
+  /* The mistakes view is independent and usually hidden during a quiz. */
+  try{if(document.querySelector("#page-mistakes.active"))renderMistakes();}catch(e){}
 }
 $("quizQuit").addEventListener("click",()=>{abandonQuiz();});
 function quizTypeName(x){try{var m={mixed:"qt_mixed",article:"qt_article","de-ar":"qt_dear","ar-de":"qt_arde",plural:"qt_plural",write:"qt_write",listening:"qt_listen",listenArticle:"qt_listenart",sentence:"qt_sentence",order:"qt_order",quick:"qt_quick",mistakes:"sc_qt_mist"};if(m[x]&&typeof window.t==="function"){var v=window.t(m[x]);if(v&&v!==m[x])return v;}}catch(e){}var f={mixed:"🎲 شامل",article:"🎯 الأدوات","de-ar":"📖 الكلمة → المعنى","ar-de":"🔄 عربي → ألماني",plural:"👥 الجمع",write:"✍️ كتابة الأداة",listening:"🎧 استماع",listenArticle:"🎧+🎯 استماع وأداة",sentence:"🧩 إكمال الجملة",order:"🔀 ترتيب الجملة",quick:"⚡ اختبار سريع",mistakes:"❌ أخطائي"};return f[x]||x;}
