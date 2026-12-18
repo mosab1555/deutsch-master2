@@ -13,6 +13,7 @@ check("Provider configuration is checked only after Academy role and tenant veri
 check("Teacher scope requires matching academy class and an active assignment",edge.includes("ACADEMY_CLASS_REQUIRED")&&edge.includes("class_teachers")&&edge.includes("teacher_id")&&edge.includes("academy_id=eq."));
 check("Student, removed member, unassigned, and wrong-tenant cases are tested",runtime.includes('memberRole:"student"')&&runtime.includes("active:false")&&runtime.includes("assigned:false")&&runtime.includes("classExists:false"));
 check("Teacher portal calls only academy-ai-core with Academy session",portal.includes('functions.invoke("academy-ai-core"')&&!portal.includes("AICore.call"));
+check("Teacher UI maps server errors and discards stale class responses",portal.includes("function academyAiStatusText(code)")&&portal.includes("academyAiResponseError(response)")&&portal.includes("currentClassId !== classId")&&portal.includes("ACADEMY_CLASS_REQUIRED")&&portal.includes("ACADEMY_ACCESS_DENIED"));
 check("Client and www Academy portal files match byte-for-byte",portal===www);
 check("Academy Edge does not query learner progress/profile/enrollment tables",!(/user_progress|class_enrollments|profiles|student_id|student_name/.test(edge)));
 check("AI quota migration exists for independently deployed Academy project",migration.includes("consume_ai_daily_quota")&&migration.includes("ai_global_daily_usage")&&migration.includes("limit 300"));
