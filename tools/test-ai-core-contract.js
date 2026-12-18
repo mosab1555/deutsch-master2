@@ -62,11 +62,15 @@ check("AI refusals are handled explicitly",edge.includes("function hasRefusal(da
 check("AI gateway is disabled by default until explicitly enabled",edge.includes('function aiEnabled(){return env("AI_ENABLED","false").toLowerCase()==="true";}')&&edge.includes('if(!aiEnabled())return fail("AI_DISABLED",503,origin);')&&js.includes("AI_DISABLED"));
 check("Browser adapter reads structured Edge Function error codes",js.includes("r.error.context")&&js.includes("response.clone()")&&js.includes("AI_PROVIDER_BUSY")&&js.includes("AI_TIMEOUT"));
 check("OpenAI and privileged Supabase keys are never shipped in browser code",edge.includes('env("OPENAI_API_KEY")')&&!js.includes("OPENAI_API_KEY")&&!js.includes("sb_secret_")&&!study.includes("OPENAI_API_KEY"));
+const learnerHtml=read("client/index.html");
+check("AI bridge loads after the learner tutor and authenticated client",learnerHtml.indexOf('<script src="study.js"></script>')>=0&&learnerHtml.indexOf('<script src="study.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>')&&learnerHtml.indexOf('<script src="auth.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>'));
 const privacy=read("client/privacy.html"),terms=read("client/terms.html");
 check("Privacy policy discloses AI provider processing",privacy.includes("OpenAI API")&&privacy.includes("آخر 8 رسائل")&&privacy.includes("لا تخزّن Deutsch Master") );
 check("Terms disclose limits of AI-generated learning guidance",terms.includes("مساعد الذكاء الاصطناعي")&&terms.includes("قد تحتوي على أخطاء"));
 check("privacy and terms are mirrored to www",privacy===read("www/privacy.html")&&terms===read("www/terms.html"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
+check("Vocabulary, adaptive practice, and writing review are exposed as AI tasks",js.includes('vocab:"vocab"')&&js.includes('practice:"practice"')&&js.includes('writing_review:"writing_review"')&&edge.includes('practice:"Create a short adaptive exercise')&&edge.includes('writing_review:"Assess writing'));
+check("Guests get local writing correction and a clear login gate for AI-only practice",js.includes('window.TutorLocal.ask("correct",message)')&&study.includes('mode==="correct"||mode==="writing_review"')&&study.includes('mode==="practice")'));
 check("Vocabulary tutor uses authenticated AI while guests retain the local dictionary",js.includes('vocab:"vocab"')&&!js.includes('if(mode==="vocab")return')&&edge.includes('"vocab"')&&sql.includes("'vocab'"));
 check("Vocabulary task has a dedicated accuracy-first teaching prompt",edge.includes('vocab:"Explain the supplied German word or phrase')&&edge.includes("Do not invent an article, plural, meaning, or usage"));
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
