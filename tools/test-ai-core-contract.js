@@ -3,7 +3,7 @@
 const fs=require("fs"),path=require("path"),vm=require("vm"),root=path.join(__dirname,"..");
 function read(f){return fs.readFileSync(path.join(root,f),"utf8");}
 let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
-const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218000000_ai_core.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
+const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218125520_ai_core.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
 for(const p of ["client/index.html","client/academy.html"]){
  const html=read(p),nav=(html.match(/<nav class="nav" id="mainNav">([\s\S]*?)<\/nav>/)||[])[1]||"",primary=(nav.match(/class="nav-item(?! hidden)[^"]*"/g)||[]).length;
  const learnerPortal=p==="client/index.html";
