@@ -20,7 +20,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - Server-only `OPENAI_API_KEY`; per-user daily request quota; bounded request size/history; explicit web-origin allowlist.
 - Supabase key support for both named publishable/secret-key dictionaries and the legacy anon/service-role variables. New `sb_secret_` keys are sent only in the `apikey` header.
 - Compact learner navigation with a tool hub that keeps specialist tools reachable.
-- A site-wide AI Teacher panel plus an AI-backed tutor path; local guest tutor behavior remains available.
+- A site-wide AI Teacher panel in the learner portal (`index.html`) plus an AI-backed tutor path; local guest tutor behavior remains available. The Academy portal remains isolated on `AcademyAuth` and keeps its local tutor until a separately deployed Academy AI gateway is tested.
 - Removed two superseded fixed-content conversation surfaces while preserving the rest of the learning modules and content banks.
 - Escaped remaining dynamic experience-dashboard values before HTML insertion.
 - Privacy and terms pages now disclose AI provider processing, database learning-signal storage, and AI accuracy limitations.
@@ -61,7 +61,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - Realtime voice conversation and pronunciation assessment.
 - AI feedback embedded in every individual vocabulary, listening, writing, grammar, and exam activity.
 - Adaptive exam generation/grading with reviewed CEFR/Goethe alignment.
-- Academy-specific teacher workflows: assignments, cohort analytics, teacher review, and reporting.
+- Academy-specific AI gateway and teacher assistant, plus teacher workflows: assignments, cohort analytics, teacher review, and reporting.
 - A final feature-by-feature duplicate-tool audit beyond the two superseded conversation surfaces removed here.
 - A complete legal/commercial readiness audit for subscriptions, payments, certificates, and multi-academy licensing.
 
