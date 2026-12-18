@@ -233,8 +233,10 @@ function clickNav(page) {
   const primary = document.querySelectorAll(".nav-item").find(e => e.dataset.page === page);
   if (primary) { fireErr("nav-" + page, () => primary.click()); return true; }
   const tool = document.querySelectorAll("[data-goto]").find(e => e.getAttribute("data-goto") === page);
-  if (!tool) { errors.push("missing-nav-or-tool: " + page); return false; }
-  fireErr("tool-" + page, () => { showPage("toolkit"); tool.click(); });
+  const hub = document.querySelectorAll(".nav-item").find(e => e.dataset.page === "toolkit");
+  if (!tool || !hub) { errors.push("missing-nav-or-tool: " + page); return false; }
+  fireErr("tool-hub-" + page, () => hub.click());
+  fireErr("tool-" + page, () => tool.click());
   return true;
 }
 function activePage() { const p = document.querySelectorAll(".page").find(e => e.classList.contains("active")); return p ? p.getAttribute("id") : null; }
