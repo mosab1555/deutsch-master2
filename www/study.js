@@ -480,6 +480,7 @@ const TUTOR_CONV=[
 {bot:"Willkommen am Flughafen! Wohin fliegen Sie?",ar:"أهلًا في المطار! إلى أين تسافر؟",hint:"أجب: Ich fliege nach ...",keys:["fliege","nach","berlin","kairo"],ok:"ممتاز! إجابة سفر واضحة. ✈️",no:"حاول: Ich fliege nach + المدينة."},
 {bot:"Guten Tag! Was fehlt Ihnen?",ar:"طاب يومك! ما مشكلتك؟ (عند الطبيب)",hint:"أجب: Ich habe ...",keys:["habe","kopf","schmerzen","fieber","husten"],ok:"وصف جيد للأعراض. 🏥",no:"حاول: Ich habe + العرض (مثال: Kopfschmerzen)."}];
 /* Tutor conversation stats (real counts only): turns + per-scenario practice. */
+let tutorSessionResetListener=null;
 function tutorStats(){try{if(!S.tutorStats)S.tutorStats={turns:0,ok:0,scen:{}};return S.tutorStats;}catch(e){return {turns:0,ok:0,scen:{}};}}
 function renderTutor(){
   ensureStudy();
@@ -490,7 +491,8 @@ function renderTutor(){
   +'<div id="tutorOut"></div><h4>📜 آخر المحادثات</h4><div id="tutorHist"></div></div>';
   let mode="correct";
   try{if(!S.tutorLevel)S.tutorLevel="A1";}catch(e){}
-  let tutorLastSay="";
+  let tutorLastSay="",usingAIHistory=false;
+  const remoteTutorHistory=[];
   try{
     $("tutorLevel").value=S.tutorLevel;
     $("tutorLevel").addEventListener("change",()=>{S.tutorLevel=$("tutorLevel").value;Store.save();toast("مستوى المحادثة: "+S.tutorLevel,"ok");});
@@ -503,13 +505,17 @@ function renderTutor(){
     b.classList.add("active");toast("وضع: "+b.textContent,"ok");
   }));
   const hist=()=>{
-    $("tutorHist").innerHTML=S.tutor.hist.slice(-5).reverse().map(h=>'<div class="muted">🧑 '+escapeHtml(h.q)+'<br>🤖 '+escapeHtml(h.a)+'</div>').join("")||'<div class="muted">لا شيء بعد.</div>';
+    const rows=usingAIHistory?remoteTutorHistory:S.tutor.hist;
+    $("tutorHist").innerHTML=rows.slice(-5).reverse().map(h=>'<div class="muted">🧑 '+escapeHtml(h.q)+'<br>🤖 '+escapeHtml(h.a)+'</div>').join("")||'<div class="muted">لا شيء بعد.</div>';
   };
+  try{if(tutorSessionResetListener)window.removeEventListener("dm-ai-session-reset",tutorSessionResetListener);}catch(e){}
+  tutorSessionResetListener=()=>{remoteTutorHistory.length=0;usingAIHistory=false;try{hist();}catch(e){}};
+  try{window.addEventListener("dm-ai-session-reset",tutorSessionResetListener);}catch(e){}
   hist();
   const run=()=>{
     const q=$("tutorIn").value.trim(),go=$("tutorGo");if(!q||go&&go.disabled)return;
     if(go){go.disabled=true;go.dataset.originalLabel=go.textContent;go.textContent="…";}
-    Promise.resolve().then(()=>TutorAPI.ask(mode,q,{level:S.tutorLevel||"A1",uiLanguage:S.uiLang||"ar",history:(S.tutor.hist||[]).slice(-6)})).then(r=>{
+    Promise.resolve().then(()=>TutorAPI.ask(mode,q,{level:S.tutorLevel||"A1",uiLanguage:S.uiLang||"ar"})).then(r=>{
       if(r&&r.localFallback)r=r.legacy;
       let a="";
       if(r&&r.aiResult){
@@ -556,7 +562,10 @@ function renderTutor(){
       }
       $("tutorOut").innerHTML='<div class="panel glass">'+a+'</div>';
       try{const sb=$("tutorSay");if(sb&&tutorLastSay)sb.addEventListener("click",()=>speak(tutorLastSay));}catch(e){}
-      S.tutor.hist.push({q:q,a:$("tutorOut").textContent.slice(0,160),task:mode==="conv"?"roleplay":mode});Store.save();hist();
+      const tutorEntry={q:q,a:$("tutorOut").textContent.slice(0,160)};
+      if(r&&r.aiResult){usingAIHistory=true;remoteTutorHistory.push(tutorEntry);while(remoteTutorHistory.length>5)remoteTutorHistory.shift();}
+      else{usingAIHistory=false;S.tutor.hist.push(tutorEntry);Store.save();}
+      hist();
     }).catch(err=>{
       const message=window.AICore&&typeof window.AICore.userMessage==="function"?window.AICore.userMessage(err):"تعذر تشغيل المدرّب الآن. حاول مرة أخرى.";
       $("tutorOut").innerHTML='<div class="quiz-feedback no">'+escapeHtml(message)+'</div>';
