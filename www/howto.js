@@ -84,7 +84,7 @@ function ensureHowto() {
 }
 function hwSave() { try { if (typeof save === "function") save(); } catch (e) {} }
 function hwT(k) { try { if (typeof t === "function") return t(k); } catch (e) {} return k; }
-function hwGo(page) { try { if (typeof showPage === "function") showPage(page); } catch (e) {} }
+function hwGo(page) { try { if (page === "ai-center" && !document.getElementById("page-ai-center")) page = "tutor"; if (typeof showPage === "function") showPage(page); } catch (e) {} }
 
 /* ---------- categories ---------- */
 var DM_HOWTO_CATS = [
