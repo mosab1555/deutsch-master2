@@ -167,8 +167,11 @@ function wrongAns(q) {
   check("weak skill outweighs mastered", wBad > wGood * 2, wBad.toFixed(2) + " vs " + wGood.toFixed(2));
   const P = mkPools([]);
   const adapt = { acc: { article: { n: 10, ok: 1 } }, mistSkills: {}, recent: [], difficulty: "adaptive" };
-  // Statistical assertion (not a single random draw): weak skill must surface
-  // in the majority of 5 independent sessions.
+  // Deterministic PRNG keeps this adaptive-targeting regression reproducible.
+  const originalRandom = Math.random;
+  let adaptiveSeed = 7;
+  Math.random = function () { adaptiveSeed = (adaptiveSeed * 1664525 + 1013904223) >>> 0; return adaptiveSeed / 4294967296; };
+  try {
   let hits = 0; const samples = [];
   for (let r = 0; r < 5; r++) {
     const s = smBuildSession(10, P, adapt);
@@ -176,6 +179,7 @@ function wrongAns(q) {
     if (r === 0) samples.push(s.qs.map(q => q.skill).join(","));
   }
   check("adaptive session targets weak skill", hits >= 3, hits + "/5 [" + samples[0] + "]");
+  } finally { Math.random = originalRandom; }
 })();
 
 /* ---------- 6. anti-repeat history ---------- */
