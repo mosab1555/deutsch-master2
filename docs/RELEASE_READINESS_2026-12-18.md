@@ -32,7 +32,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - Production migrations currently list the December 15, 2026 hardening set; the AI Core migration is **not** applied there.
 - Production Edge Functions currently include `translate-de-ar`; `ai-core` is **not** deployed there.
 - Staging Supabase project `deutsch-master-staging` is now **ACTIVE_HEALTHY**. Its migration history includes `20261218125520 ai_core` and the previously applied `20261026000000 translation_quota` migration. The latter's source file has now been restored in Git.
-- Staging Supabase checks report existing warnings: leaked-password protection disabled, 25 RLS init-plan performance findings, 9 existing SECURITY DEFINER functions executable by authenticated users, and 12 sets of multiple permissive policies. No critical issues were reported. These existing findings require a separate security remediation pass.
+- Staging Supabase checks now report **one warning only**: leaked-password protection is disabled. The 25 RLS init-plan findings, 9 exposed SECURITY DEFINER function findings, and 12 duplicate permissive-policy findings have been cleared. No critical issues are reported.
 - No production migration, secret update, Edge Function deployment, or public Pages deployment was performed for this feature.
 
 ## Staging learner AI gate
@@ -41,11 +41,15 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - [x] Apply `supabase/migrations/20261218125520_ai_core.sql` to Staging; Supabase records version `20261218125520`.
 - [x] Run live pgTAP: 36/36 assertions passed inside a rolled-back transaction.
 - [x] Deploy `ai-core` with JWT verification enabled.
+- [x] Apply `20261218131636_rls_policy_security_hardening.sql` and `20261218131742_fix_rls_progress_wrapper_ambiguity.sql`; Supabase records migration versions `20261218131636` and `20261218131742`.
+- [x] Run live pgTAP: RLS hardening **19/19**, Academy core **52/52**, consent RLS **31/31**, and learner AI **36/36**; each suite ran inside a rolled-back transaction.
+- [x] Recheck Supabase issues after hardening: RLS init-plan, exposed SECURITY DEFINER, and duplicate permissive-policy warnings are cleared; leaked-password protection is the only remaining warning.
+
 - [ ] Set `OPENAI_API_KEY` only in Staging Edge Function Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done.
 - [ ] Verify signed-in request success and guest/unauthenticated rejection with real authenticated sessions.
 - [ ] Verify request bounds, CORS rejection, daily quota exhaustion, provider timeout/errors, and the absence of raw prompt/transcript rows.
 - [ ] Verify tutor guest/local behavior and signed-in AI behavior in real desktop and mobile browsers.
-- [ ] Review and remediate the existing Staging security/performance warnings before public launch.
+- [x] Review and remediate Staging database security/performance warnings; only the Auth leaked-password-protection warning remains.
 
 ## Separate Academy AI gate (not deployed)
 
@@ -62,7 +66,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 ## Pre-launch security and legal gate
 
-- [ ] Enable Supabase Auth leaked-password protection and rerun security checks.
+- [ ] Enable Supabase Auth leaked-password protection from the Supabase Dashboard (Authentication → Settings → Password Security), then rerun security checks. The connected Supabase management tools do not expose this Auth setting.
 - [ ] Set and test account deletion/data export behavior; current in-app cloud-account deletion is not complete.
 - [ ] Replace privacy/terms placeholders with an owner privacy contact, retention periods, applicable jurisdiction, and deletion process.
 - [ ] Complete legal review of external AI processing, OpenAI API account/data controls, age checks, and guardian-consent flow before allowing minors.
