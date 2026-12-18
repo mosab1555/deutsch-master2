@@ -54,6 +54,9 @@ async function main(){
  const noProviderKeyStudent=harness({memberRole:"student",env:{ACADEMY_OPENAI_API_KEY:""}});
  const noProviderKeyStudentRes=await noProviderKeyStudent.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
  assert(noProviderKeyStudentRes.status===403&&(await noProviderKeyStudentRes.json()).error==="ACADEMY_ACCESS_DENIED","Unauthorized student learned provider configuration state");
+ const personalData=harness({memberRole:"academy_admin"});
+ const personalDataResponse=await personalData.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare for student name Ahmed at ahmed@example.com, phone +201001234567, ID 12345678-1234-4234-8234-123456789abc."});
+ assert(personalDataResponse.status===422&&(await personalDataResponse.json()).error==="ACADEMY_PERSONAL_DATA_NOT_ALLOWED"&&personalData.quotaWrites.length===0&&!personalData.calls.some(x=>x==="https://api.openai.com/v1/responses"),"Direct student identifiers were not blocked before quota/provider calls");
  const noProviderKeyManager=harness({memberRole:"academy_admin",env:{ACADEMY_OPENAI_API_KEY:""}});
  const noProviderKeyManagerRes=await noProviderKeyManager.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
  assert(noProviderKeyManagerRes.status===503&&(await noProviderKeyManagerRes.json()).error==="ACADEMY_AI_NOT_CONFIGURED","Authorized academy manager did not receive provider configuration status");
