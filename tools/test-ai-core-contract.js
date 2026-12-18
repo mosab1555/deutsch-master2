@@ -6,8 +6,8 @@ let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{
 const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218000000_ai_core.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
 for(const p of ["client/index.html","client/academy.html"]){
  const html=read(p),nav=(html.match(/<nav class="nav" id="mainNav">([\s\S]*?)<\/nav>/)||[])[1]||"",primary=(nav.match(/class="nav-item(?! hidden)[^"]*"/g)||[]).length;
- check(p+" includes AI stylesheet",html.includes('<link rel="stylesheet" href="ai-core.css">'));
- check(p+" loads AI adapter after app boot",html.includes('<script src="ai-core.js"></script>')&&html.indexOf('<script src="ai-core.js"></script>')>html.indexOf('<script src="app-init.js"></script>'));
+ const learnerPortal=p==="client/index.html";
+ check(p+" AI assets match the portal auth boundary",learnerPortal===html.includes('<link rel="stylesheet" href="ai-core.css">')&&learnerPortal===html.includes('<script src="ai-core.js"></script>')&&(!learnerPortal||html.indexOf('<script src="ai-core.js"></script>')>html.indexOf('<script src="app-init.js"></script>')));
  check(p+" includes consolidated tool hub",html.includes('id="page-toolkit"'));
  check(p+" primary navigation is compact",primary<=13);
  const pageIds=new Set([...html.matchAll(/id="page-([^"]+)"/g)].map(m=>m[1]));
@@ -65,7 +65,8 @@ check("privacy and terms are mirrored to www",privacy===read("www/privacy.html")
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
 check("Tutor shows readable failures and resets submit state",study.includes(".catch(err=>")&&study.includes("AICore.userMessage")&&study.includes(".finally(()=>"));
-check("Global assistant launches across the site",js.includes("dmAiLauncher")&&js.includes("mountAssistant"));
+check("Global assistant launches in the learner portal",js.includes("dmAiLauncher")&&js.includes("mountAssistant")&&read("client/index.html").includes('<script src="ai-core.js"></script>'));
+check("Academy auth remains isolated from the learner AI Edge Function",!read("client/academy.html").includes("ai-core.js")&&!read("client/academy.html").includes("ai-core.css")&&read("client/academy.html").includes("academy-auth.js")&&!read("client/academy.html").includes("AuthModule"));
 check("Service worker precaches versioned AI assets",sw.includes("german-academy-v73")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
 check("AI contract suite is part of npm test",pkg.scripts.test.includes("test-ai-core-contract.js"));
 check("AI CSS provides a mobile layout",css.includes("@media(max-width:600px)")&&css.includes(".dm-ai-panel"));
