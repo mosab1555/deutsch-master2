@@ -19,6 +19,7 @@ function json(body,status,origin){const h=new Headers(JSON_HEADERS);if(origin){h
 function fail(code,status,origin){return json({ok:false,error:code},status,origin||"");}
 function allowedOrigin(origin){if(!origin)return "";const base=["https://mosab1555.github.io","http://localhost:8080","http://127.0.0.1:8080","http://localhost:5500","http://127.0.0.1:5500","http://localhost","capacitor://localhost"];const extra=env("ACADEMY_AI_ALLOWED_ORIGINS").split(",").map(x=>x.trim()).filter(Boolean);return base.concat(extra).includes(origin)?origin:null;}
 function isUuid(v){return typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);}
+function containsDirectIdentifiers(value){const s=String(value||"");const email=/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;const uuid=/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;const labelled=/\b(?:student|learner|user|pupil)\s*(?:id|number|no\.?|uuid)\s*[:=#-]?\s*[A-Z0-9-]{5,}\b/i;const digit="[0-9٠-٩۰-۹]";const phone=new RegExp("(?:\\+?"+digit+"(?:[\\s().-]*"+digit+"){8,})");return email.test(s)||uuid.test(s)||labelled.test(s)||phone.test(s);}
 async function readBody(req){const n=Number(req.headers.get("content-length")||"0");if(n>MAX_BODY_BYTES||!req.body)return null;const reader=req.body.getReader(),chunks=[];let total=0;try{for(;;){const part=await reader.read();if(part.done)break;total+=part.value.byteLength;if(total>MAX_BODY_BYTES){try{await reader.cancel();}catch(e){}return null;}chunks.push(part.value);}}catch(e){try{await reader.cancel();}catch(ignore){}return null;}const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}return JSON.parse(new TextDecoder().decode(bytes));}
 function namedKey(jsonName,singleName,legacyName){const raw=env(jsonName);if(raw){try{const v=JSON.parse(raw);return v&&typeof v.default==="string"?v.default:"";}catch(e){return "";}}return env(singleName)||env(legacyName);}
 function publishableKey(){return namedKey("SUPABASE_PUBLISHABLE_KEYS","SUPABASE_PUBLISHABLE_KEY","SUPABASE_ANON_KEY");}
@@ -79,6 +80,7 @@ Deno.serve(async req=>{
   if(!base||!service)return fail("ACADEMY_AI_NOT_READY",503,origin);
   let access;try{access=await verifyAcademyScope(base,service,user.id,academyId,classId);}catch(e){return fail("ACADEMY_AI_NOT_READY",503,origin);}
   if(!access.ok)return fail(access.code,403,origin);
+  if(containsDirectIdentifiers(text))return fail("ACADEMY_PERSONAL_DATA_NOT_ALLOWED",422,origin);
   const apiKey=env("ACADEMY_OPENAI_API_KEY");if(!apiKey)return fail("ACADEMY_AI_NOT_CONFIGURED",503,origin);
   const effectiveLevel=access.classLevel||level;
   const per=Number.parseInt(env("ACADEMY_AI_REQUESTS_PER_DAY","30"),10),limit=Number.isFinite(per)?Math.max(1,Math.min(100,per)):DEFAULT_USER_LIMIT;
