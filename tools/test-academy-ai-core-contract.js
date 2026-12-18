@@ -1,0 +1,21 @@
+"use strict";
+const fs=require("fs"),path=require("path"),root=path.join(__dirname,"..");
+function read(p){return fs.readFileSync(path.join(root,p),"utf8");}
+let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
+const edge=read("supabase/functions/academy-ai-core/index.ts"),portal=read("client/academy-portal.js"),www=read("www/academy-portal.js"),auth=read("client/academy-auth.js"),config=read("supabase/config.toml"),migration=read("supabase/migrations/20261218000000_ai_core.sql"),privacy=read("client/privacy.html"),terms=read("client/terms.html"),docs=read("docs/AI_CORE_ROADMAP.md"),pkg=JSON.parse(read("package.json"));
+const runtime=read("tools/test-academy-ai-core-runtime.js");
+check("Academy AI is a distinct JWT-protected Edge Function",config.includes("[functions.academy-ai-core]")&&config.includes("verify_jwt = true")&&edge.includes("Deno.serve"));
+check("Academy AI is off by default and uses a separate OpenAI secret",edge.includes('ACADEMY_AI_ENABLED","false"')&&edge.includes("ACADEMY_OPENAI_API_KEY")&&!edge.includes('env("OPENAI_API_KEY")'));
+check("Academy gateway validates the isolated Academy Supabase session",edge.includes("/auth/v1/user")&&edge.includes("SUPABASE_PUBLISHABLE_KEYS")&&auth.includes("dm-academy-auth-v1"));
+check("Academy AI UI never uses learner AuthModule or client",!portal.includes("AuthModule")&&!portal.includes("supabaseClient")&&portal.includes("AcademyAuth.getClient()"));
+check("Active academy membership and staff role are verified on the server",edge.includes("academy_members")&&edge.includes('["platform_owner","academy_owner","academy_admin","teacher"]')&&edge.includes("status=eq.active"));
+check("Teacher scope requires matching academy class and an active assignment",edge.includes("ACADEMY_CLASS_REQUIRED")&&edge.includes("class_teachers")&&edge.includes("teacher_id")&&edge.includes("academy_id=eq."));
+check("Student, removed member, unassigned, and wrong-tenant cases are tested",runtime.includes('memberRole:"student"')&&runtime.includes("active:false")&&runtime.includes("assigned:false")&&runtime.includes("classExists:false"));
+check("Teacher portal calls only academy-ai-core with Academy session",portal.includes('functions.invoke("academy-ai-core"')&&!portal.includes("AICore.call"));
+check("Client and www Academy portal files match byte-for-byte",portal===www);
+check("Academy Edge does not query learner progress/profile/enrollment tables",!(/user_progress|class_enrollments|profiles|student_id|student_name/.test(edge)));
+check("AI quota migration exists for independently deployed Academy project",migration.includes("consume_ai_daily_quota")&&migration.includes("ai_global_daily_usage")&&migration.includes("limit 300"));
+check("Academy prompt never sends tenant or class identifiers to OpenAI",edge.includes("JSON.stringify({task:task,level:effectiveLevel,message:text})"));
+check("Privacy and terms disclose staff-only non-deployed Academy AI",privacy.includes("مساعد منفصل للمدرسين")&&terms.includes("لم تُنشر أو تُفعّل")&&docs.includes("ACADEMY_AI_ENABLED=true"));
+check("Academy runtime and static contract tests are in npm test",pkg.scripts.test.includes("test-academy-ai-core-runtime.js")&&pkg.scripts.test.includes("test-academy-ai-core-contract.js"));
+console.log("TOTAL pass="+pass+" fail="+fail+" RESULT: "+(fail?"FAIL":"PASS"));process.exit(fail?1:0);
