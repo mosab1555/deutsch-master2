@@ -1,3 +1,6 @@
+function expEscape(v){
+  return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function renderExp(){
   const box=$("expBox");if(!box)return;
   box.innerHTML='<div class="grid-2">'
@@ -17,7 +20,7 @@ function renderExpWidgets(){
       if(!d){d=document.createElement("div");d.id="expWidgets";d.className="panel glass reveal";el.appendChild(d);}
       const m=S.myg;
       d.innerHTML='<h3>🇩🇪 تجارب ألمانية</h3>'
-      +'<div class="muted">🌍 حياتي: يوم '+m.day+' • '+euro(m.balance)+' • مهارات '+mygSkillAvg()+'%</div>'
+      +'<div class="muted">🌍 حياتي: يوم '+expEscape(m.day)+' • '+expEscape(euro(m.balance))+' • مهارات '+expEscape(mygSkillAvg())+'%</div>'
       +'<div class="muted">🎭 محاكي المواقف: سيناريوهات تفاعلية وتقييم للأخطاء.</div>'
       +'<div class="row-flex"><button class="btn btn-primary sm" data-exp="mygermany">🌍 حياتي</button><button class="btn btn-gold sm" data-exp="simulator">🎭 محاكي المواقف</button><button class="btn btn-ghost sm" data-exp="exp">🌍 التجارب</button></div>';
       d.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>showPage(b.getAttribute("data-exp"))));
