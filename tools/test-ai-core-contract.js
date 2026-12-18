@@ -55,6 +55,8 @@ check("Learning telemetry avoids raw prompts",sql.includes("ai_learning_events")
 check("Database independently enforces fixed learning-tag taxonomy",sql.includes("cardinality(error_tags)<=5")&&sql.includes("cardinality(skill_tags)<=5")&&sql.includes("error_tags <@ array[")&&sql.includes("skill_tags <@ array["));
 check("Learning signal table has RLS and owner filter",sql.includes("enable row level security")&&sql.includes("auth.uid())=user_id"));
 check("Quota function is invoker and service-role-only",sql.includes("security invoker")&&sql.includes("usage_row.request_count<p_limit")&&sql.includes("to service_role"));
+check("Learning event writes use a server-only invoker RPC with per-user retention",sql.includes("record_ai_learning_event")&&sql.includes("pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0))")&&sql.includes("limit 300")&&sql.includes("from public,anon,authenticated")&&sql.includes("to service_role")&&edge.includes("/rest/v1/rpc/record_ai_learning_event"));
+check("Correct answers do not accumulate false error tags",edge.includes("p_error_tags:result.is_correct?[]:result.error_tags.slice(0,5)"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
 check("Tutor history preserves both user and assistant turns plus allowlisted task context",js.includes('rows.push({role:"user",content:q})')&&js.includes('rows.push({role:"assistant",content:a,task:task})')&&js.includes("rows.slice(-8)")&&study.includes('task:mode==="conv"?"roleplay":mode'));
 const aiTestContext={window:{},document:{readyState:"loading",addEventListener:()=>{}}};
