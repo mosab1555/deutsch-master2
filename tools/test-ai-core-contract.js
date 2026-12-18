@@ -14,6 +14,9 @@ for(const p of ["client/index.html","client/academy.html"]){
  const targets=[...html.matchAll(/(?:data-goto|data-page)="([^"]+)"/g)].map(m=>m[1]);
  check(p+" every navigation and shortcut target resolves",targets.every(t=>pageIds.has(t)));
 }
+const supabaseConfig=read("supabase/config.toml"),aiSqlTest=read("supabase/tests/ai_core_rls_test.sql");
+check("AI Edge Function JWT verification is explicitly enabled",supabaseConfig.includes("[functions.ai-core]")&&supabaseConfig.includes("verify_jwt = true"));
+check("AI database pgTAP suite covers grants, quotas, RLS, and 300-event retention",aiSqlTest.includes("SELECT plan(36)")&&aiSqlTest.includes("public.ai_global_daily_usage")&&aiSqlTest.includes("public.consume_ai_daily_quota")&&aiSqlTest.includes("301 learning events")&&aiSqlTest.includes("anonymous users cannot read AI learning signals"));
 check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer"+String.fromCharCode(92)+"s+"+String.fromCharCode(92)+"S+"));
 let edgeSyntaxError="";check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){edgeSyntaxError=String(e&&e.stack||e);console.error("AI_EDGE_SYNTAX_ERROR",edgeSyntaxError);return false;}})());
 const keyEnv={};
