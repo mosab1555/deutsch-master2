@@ -191,6 +191,7 @@
       finally{busy=false;send.disabled=false;send.textContent=COPY[lang()].send;input.focus();}
     });
     applyLanguage();setMode("practice");refreshStatus();
+    try{if(window.MutationObserver){const langObserver=new MutationObserver(records=>{if(records.some(r=>r.attributeName==="lang"))applyLanguage();});langObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});}}catch(e){}
     try{if(window.DM_AI_LAST_PAGE==null)window.DM_AI_LAST_PAGE="dashboard";}catch(e){}
   }
 
