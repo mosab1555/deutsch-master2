@@ -177,8 +177,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   /* ---- Flow A: vocab -> search -> detail -> quiz -> progress (VOC-001/004/005, TEST-004, PROG-008) ---- */
   await cdp.ev("showPage('vocab')");
   await sleep(1200);
-  const cards = await E("document.querySelectorAll('.word-card').length");
-  rec("VOC-001", "vocab cards render with article+arabic", Number(cards) > 100, "cards=" + cards);
+  const cardData = await E("(()=>{const a=[...document.querySelectorAll('#page-vocab.active #vocabGrid .word-card')];return JSON.stringify({cards:a.length,articles:a.filter(c=>c.querySelector('.article')).length,arabic:a.filter(c=>{const x=c.querySelector('.word-ar');return x&&x.textContent.trim().length>0}).length,german:a.filter(c=>{const x=c.querySelector('.word-de');return x&&x.textContent.trim().length>0}).length})})()");
+  const cardStats = JSON.parse(cardData);
+  rec("VOC-001", "paginated vocab cards render German, Arabic meaning and noun articles", cardStats.cards >= 50 && cardStats.articles >= 10 && cardStats.arabic >= 50 && cardStats.german >= 50, cardData);
   const pillBefore = await E("+document.getElementById('vocabCount').textContent");
   await cdp.ev("(()=>{const s=document.getElementById('vocabSearch');s.value='Tisch';s.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await sleep(800);
