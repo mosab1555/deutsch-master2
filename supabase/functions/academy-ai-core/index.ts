@@ -75,10 +75,11 @@ Deno.serve(async req=>{
   if(!enabled())return fail("ACADEMY_AI_DISABLED",503,origin);
   const level=LEVELS.has(body.level)?body.level:"A1",lang=LANGS.has(body.uiLanguage)?body.uiLanguage:"ar";
   let user;try{user=await verifyUser(req);}catch(e){return fail("AUTH_UNAVAILABLE",503,origin);}if(!user)return fail("UNAUTHORIZED",401,origin);
-  const base=env("SUPABASE_URL").replace(/\/+$/,""),service=secretKey(),apiKey=env("ACADEMY_OPENAI_API_KEY");
-  if(!base||!service)return fail("ACADEMY_AI_NOT_READY",503,origin);if(!apiKey)return fail("ACADEMY_AI_NOT_CONFIGURED",503,origin);
+  const base=env("SUPABASE_URL").replace(/\/+$/,""),service=secretKey();
+  if(!base||!service)return fail("ACADEMY_AI_NOT_READY",503,origin);
   let access;try{access=await verifyAcademyScope(base,service,user.id,academyId,classId);}catch(e){return fail("ACADEMY_AI_NOT_READY",503,origin);}
   if(!access.ok)return fail(access.code,403,origin);
+  const apiKey=env("ACADEMY_OPENAI_API_KEY");if(!apiKey)return fail("ACADEMY_AI_NOT_CONFIGURED",503,origin);
   const effectiveLevel=access.classLevel||level;
   const per=Number.parseInt(env("ACADEMY_AI_REQUESTS_PER_DAY","30"),10),limit=Number.isFinite(per)?Math.max(1,Math.min(100,per)):DEFAULT_USER_LIMIT;
   const all=Number.parseInt(env("ACADEMY_AI_GLOBAL_REQUESTS_PER_DAY","500"),10),globalLimit=Number.isFinite(all)?Math.max(1,Math.min(10000,all)):DEFAULT_GLOBAL_LIMIT;
