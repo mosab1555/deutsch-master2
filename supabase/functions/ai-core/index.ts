@@ -12,6 +12,7 @@ const OUTPUT_SCHEMA={type:"object",additionalProperties:false,properties:{
   next_question:{type:"string"},error_tags:{type:"array",maxItems:5,items:{type:"string",enum:LEARNING_TAGS}},skill_tags:{type:"array",maxItems:5,items:{type:"string",enum:LEARNING_TAGS}}
 },required:["answer","answer_ar","corrected_text","is_correct","explanation","examples","next_question","error_tags","skill_tags"]};
 function env(k,f){return Deno.env.get(k)||f||"";}
+function aiEnabled(){return env("AI_ENABLED","false").toLowerCase()==="true";}
 function json(body,status,origin){const h=new Headers(JSON_HEADERS);if(origin){h.set("access-control-allow-origin",origin);h.set("vary","Origin");}h.set("access-control-allow-methods","POST, OPTIONS");h.set("access-control-allow-headers","authorization, apikey, content-type, x-client-info");h.set("access-control-max-age","600");return new Response(status===204?null:JSON.stringify(body),{status:status,headers:h});}
 function fail(code,status,origin){return json({ok:false,error:code},status,origin||"");}
 function allowedOrigin(origin){if(!origin)return "";const base=["https://mosab1555.github.io","http://localhost:8080","http://127.0.0.1:8080","http://localhost:5500","http://127.0.0.1:5500","http://localhost","capacitor://localhost"];const extra=env("AI_ALLOWED_ORIGINS").split(",").map(x=>x.trim()).filter(Boolean);return base.concat(extra).includes(origin)?origin:null;}
@@ -41,6 +42,7 @@ Deno.serve(async req=>{
   if(!data||typeof data!=="object")return fail("INVALID_REQUEST",400,origin);
   const task=String(data.task||"tutor"),text=String(data.text||"").trim();
   if(!ALLOWED_TASKS.has(task)||!text||Array.from(text).length>MAX_TEXT_CHARS)return fail("INVALID_REQUEST",400,origin);
+  if(!aiEnabled())return fail("AI_DISABLED",503,origin);
   const level=LEVELS.has(data.level)?data.level:"A1",lang=LANGS.has(data.uiLanguage)?data.uiLanguage:"ar";
   const history=historyRows(data.history),page=String(data.pageContext||"").slice(0,80);
   let user;try{user=await verifyUser(req);}catch(e){return fail("AUTH_UNAVAILABLE",503,origin);}if(!user)return fail("UNAUTHORIZED",401,origin);
