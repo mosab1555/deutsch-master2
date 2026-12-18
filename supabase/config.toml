@@ -1,0 +1,7 @@
+# Deutsch Master Supabase CLI configuration.
+# Select the linked remote explicitly with `supabase link` / --project-ref.
+project_id = "deutsch-master2"
+
+# AI Core is a learner-session endpoint, never a public endpoint.
+[functions.ai-core]
+verify_jwt = true
