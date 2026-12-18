@@ -11,8 +11,9 @@ for(const p of ["client/index.html","client/academy.html"]){
  check(p+" includes consolidated tool hub",html.includes('id="page-toolkit"'));
  check(p+" primary navigation is compact",primary<=13);
 }
-check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer\\s+"));
-check("OpenAI key remains server-only",edge.includes("OPENAI_API_KEY")&&!js.includes("OPENAI_API_KEY"));
+check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer\\\\s+"));
+check("Supabase new and legacy key environments are supported",edge.includes("SUPABASE_PUBLISHABLE_KEYS")&&edge.includes("SUPABASE_SECRET_KEYS")&&edge.includes("SUPABASE_ANON_KEY")&&edge.includes("SUPABASE_SERVICE_ROLE_KEY"));
+check("new Supabase secret key never enters Authorization bearer",edge.includes('key.startsWith("sb_secret_")')&&edge.includes('headers.authorization="Bearer "+key'));check("OpenAI key remains server-only",edge.includes("OPENAI_API_KEY")&&!js.includes("OPENAI_API_KEY"));
 check("Responses API uses strict JSON schema",edge.includes("api.openai.com/v1/responses")&&edge.includes('type:"json_schema"')&&edge.includes("strict:true"));
 check("Input and history have hard limits",edge.includes("MAX_TEXT_CHARS=1600")&&edge.includes("slice(-8)")&&edge.includes("MAX_BODY_BYTES"));
 check("Atomic quota is checked before OpenAI call",edge.indexOf("await quota(")<edge.indexOf('fetch("https://api.openai.com/v1/responses"'));
