@@ -99,6 +99,7 @@ function createHarness(options) {
     fetch: fakeFetch,
     crypto: webcrypto,
     TextEncoder,
+    TextDecoder,
     Headers,
     Response,
     AbortSignal,
