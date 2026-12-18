@@ -507,8 +507,10 @@ function renderTutor(){
   };
   hist();
   const run=()=>{
-    const q=$("tutorIn").value.trim();if(!q)return;
-    TutorAPI.ask(mode,q,{level:S.tutorLevel||"A1",uiLanguage:S.uiLang||"ar",history:(S.tutor.hist||[]).slice(-6)}).then(r=>{
+    const q=$("tutorIn").value.trim(),go=$("tutorGo");if(!q||go&&go.disabled)return;
+    if(go){go.disabled=true;go.dataset.originalLabel=go.textContent;go.textContent="…";}
+    Promise.resolve().then(()=>TutorAPI.ask(mode,q,{level:S.tutorLevel||"A1",uiLanguage:S.uiLang||"ar",history:(S.tutor.hist||[]).slice(-6)})).then(r=>{
+      if(r&&r.localFallback)r=r.legacy;
       let a="";
       if(r&&r.aiResult){
         const z=r.aiResult;
@@ -554,6 +556,11 @@ function renderTutor(){
       $("tutorOut").innerHTML='<div class="panel glass">'+a+'</div>';
       try{const sb=$("tutorSay");if(sb&&tutorLastSay)sb.addEventListener("click",()=>speak(tutorLastSay));}catch(e){}
       S.tutor.hist.push({q:q,a:$("tutorOut").textContent.slice(0,160)});Store.save();hist();
+    }).catch(err=>{
+      const message=window.AICore&&typeof window.AICore.userMessage==="function"?window.AICore.userMessage(err):"تعذر تشغيل المدرّب الآن. حاول مرة أخرى.";
+      $("tutorOut").innerHTML='<div class="quiz-feedback no">'+escapeHtml(message)+'</div>';
+    }).finally(()=>{
+      if(go){go.disabled=false;go.textContent=go.dataset.originalLabel||"إرسال ➤";delete go.dataset.originalLabel;}
     });
   };
   $("tutorGo").addEventListener("click",run);
