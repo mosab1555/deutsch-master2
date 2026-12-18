@@ -11,7 +11,7 @@ for(const p of ["client/index.html","client/academy.html"]){
  check(p+" includes consolidated tool hub",html.includes('id="page-toolkit"'));
  check(p+" primary navigation is compact",primary<=13);
 }
-check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer\\\\s+"));
+check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes(String.raw`/^Bearer\\s+\\S+$/i`));
 check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){return false;}})());
 const keyEnv={};
 const edgeContext={Deno:{env:{get:k=>keyEnv[k]},serve:handler=>{edgeContext.handler=handler;}},console};
