@@ -270,7 +270,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (retryGoes === "none") retryDetail += "[card" + ri + ":" + clicked + " toast=" + toastTxt + "]";
   }
   rec("MIST-005", "mistake retry navigates to practice", String(retryGoes).includes("quiz") || String(retryGoes).includes("career"), "goes=" + retryGoes + " " + retryDetail);
-  await cdp.ev("showPage('quiz')"); await sleep(300);
+  // Retry navigation already opens the quiz page. Do not call showPage('quiz')
+  // again when it is active: that would throw away the live retry session and
+  // rebuild a large question pool a second time in the same browser flow.
+  const quizAlreadyActive = await E("document.querySelector('#page-quiz.active') ? 'yes' : 'no'");
+  if (quizAlreadyActive !== "yes") await cdp.ev("showPage('quiz')");
+  await sleep(300);
   await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(600);
   const resShown = await E("!document.getElementById('quizResult').classList.contains('hidden')");
   rec("TEST-006", "quiz finish shows results + retry", resShown === "true", "result=" + resShown);
