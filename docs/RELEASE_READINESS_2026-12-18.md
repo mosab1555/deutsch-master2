@@ -2,7 +2,7 @@
 
 ## Current decision
 
-**Not ready for public release yet.** The learner UX and the first AI Core implementation are prepared on a feature branch, but the required staging deployment, authenticated live-AI smoke tests, and legal/security sign-offs are still outstanding.
+**Not ready for public release yet.** The learner AI schema and JWT-protected Edge Function are now deployed to Staging and its live database pgTAP suite passes. AI remains disabled until the provider secret and authenticated live smoke tests are completed. Academy database isolation and legal/security sign-offs are also outstanding.
 
 This checklist is intentionally conservative: it distinguishes code readiness from a live service that has actually been deployed and tested.
 
@@ -20,37 +20,38 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - Server-only `OPENAI_API_KEY`; atomic per-user quota (default 30/day) plus platform-wide quota (default 500/day); 90-day quota-counter retention; bounded request size/history; explicit web-origin allowlist.
 - Supabase key support for both named publishable/secret-key dictionaries and the legacy anon/service-role variables. New `sb_secret_` keys are sent only in the `apikey` header.
 - Compact learner navigation with a tool hub that keeps specialist tools reachable.
-- A site-wide AI Teacher panel and AI-backed learner tutor; local guest tutoring remains available. A separate Academy teacher assistant and `academy-ai-core` Edge Function are implemented on this feature branch, but are not deployed or enabled. The Academy portal continues to use only `AcademyAuth`, with server-verified staff roles and class assignments.
+- A site-wide AI Teacher panel and AI-backed learner tutor; local guest tutoring remains available. The learner `ai-core` Edge Function is deployed to Staging with `verify_jwt=true` but is still disabled by default pending `OPENAI_API_KEY` and live authentication/provider tests. A separate Academy teacher assistant and `academy-ai-core` Edge Function are implemented on this feature branch, but are not deployed. Academy sessions are separated through `AcademyAuth`; the configured backend is still learner Staging, so database isolation is not complete.
 - Removed two superseded fixed-content conversation surfaces while preserving the rest of the learning modules and content banks.
 - Escaped remaining dynamic experience-dashboard values before HTML insertion.
 - Privacy and terms pages now disclose AI provider processing, database learning-signal storage, and AI accuracy limitations.
 - Source and generated `www/` copies are kept in parity and covered by tests.
 
-## Verified infrastructure state (read-only inspection)
+## Verified infrastructure state (18 December 2026)
 
 - Production Supabase project `deutsch-master` is active and healthy.
 - Production migrations currently list the December 15, 2026 hardening set; the AI Core migration is **not** applied there.
 - Production Edge Functions currently include `translate-de-ar`; `ai-core` is **not** deployed there.
-- Staging Supabase project `deutsch-master-staging` is currently **INACTIVE**. It has not been restored.
-- Supabase's production security checks report the warning `auth_leaked_password_protection`: leaked-password protection is disabled.
+- Staging Supabase project `deutsch-master-staging` is now **ACTIVE_HEALTHY**. Its migration history includes `20261218125520 ai_core` and the previously applied `20261026000000 translation_quota` migration. The latter's source file has now been restored in Git.
+- Staging Supabase checks report existing warnings: leaked-password protection disabled, 25 RLS init-plan performance findings, 9 existing SECURITY DEFINER functions executable by authenticated users, and 12 sets of multiple permissive policies. No critical issues were reported. These existing findings require a separate security remediation pass.
 - No production migration, secret update, Edge Function deployment, or public Pages deployment was performed for this feature.
 
-## Required staging gate
+## Staging learner AI gate
 
-- [ ] Owner approves restoring the paused staging project (restoration may incur project usage charges).
-- [ ] Set `OPENAI_API_KEY` only in Supabase Edge Function secrets. Never commit it or place it in browser code.
-- [ ] Apply `supabase/migrations/20261218000000_ai_core.sql` to staging only.
-- [ ] Run `supabase test db --file supabase/tests/ai_core_rls_test.sql --linked` against Staging only; never point this pgTAP suite at production.
-- [ ] Deploy `supabase/functions/ai-core/index.ts` to staging as `ai-core`, keeping JWT verification enabled for user-session calls.
-- [ ] Verify signed-in request success and guest/unauthenticated rejection.
-- [ ] Verify new Supabase key header handling and legacy-key fallback in the deployed runtime.
-- [ ] Verify request bounds, explicit CORS origin rejection, daily quota exhaustion, upstream timeout/error handling, and no raw prompt/transcript rows in the Deutsch Master database.
-- [ ] Verify tutor guest/local behavior and signed-in AI behavior in a real browser on desktop and mobile.
-- [ ] Review Supabase security/performance/health issues after migration.
+- [x] Owner approved restoring Staging; project is `ACTIVE_HEALTHY`.
+- [x] Apply `supabase/migrations/20261218125520_ai_core.sql` to Staging; Supabase records version `20261218125520`.
+- [x] Run live pgTAP: 36/36 assertions passed inside a rolled-back transaction.
+- [x] Deploy `ai-core` with JWT verification enabled.
+- [ ] Set `OPENAI_API_KEY` only in Staging Edge Function Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done.
+- [ ] Verify signed-in request success and guest/unauthenticated rejection with real authenticated sessions.
+- [ ] Verify request bounds, CORS rejection, daily quota exhaustion, provider timeout/errors, and the absence of raw prompt/transcript rows.
+- [ ] Verify tutor guest/local behavior and signed-in AI behavior in real desktop and mobile browsers.
+- [ ] Review and remediate the existing Staging security/performance warnings before public launch.
 
 ## Separate Academy AI gate (not deployed)
 
-- [ ] Identify and approve the distinct Academy Supabase project; never point the Academy function at learner Production or learner Staging.
+- [ ] Confirm the organization and approve the quoted cost for a new dedicated Academy Supabase project. The connected Supabase account currently exposes only the `Deutsch Master` organization; no separate Academy project exists.
+- [ ] Create and verify the distinct Academy Supabase project; never point the Academy function at learner Production or learner Staging.
+- [ ] Update Academy build-time URL/key/approved-ref configuration to target the dedicated project only. The current config still targets learner Staging, so no Academy AI deployment is safe yet.
 - [ ] Apply `20261218000001_academy_ai_quota.sql` to the approved Academy project to provide independent quotas only; do not create learner AI memory tables in the Academy database.
 - [ ] Run `supabase test db --file supabase/tests/academy_ai_quota_test.sql --linked` against the approved Academy project only; never run this suite against learner projects.
 - [ ] Set `ACADEMY_OPENAI_API_KEY` only as a secret in that Academy project; keep `ACADEMY_AI_ENABLED=false` until role-scope smoke tests pass.
