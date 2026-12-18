@@ -1,5 +1,5 @@
 /* Deutsch Master AI — site-wide assistant */
-.dm-ai-launcher{position:fixed;inset-inline-start:20px;bottom:20px;z-index:10020;border:0;border-radius:999px;padding:13px 17px;background:linear-gradient(135deg,#635bff,#087f8c);color:#fff;font:700 14px inherit;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer}
+.dm-ai-launcher{position:fixed;inset-inline-start:20px;bottom:20px;z-index:10020;border:0;border-radius:999px;padding:13px 17px;background:linear-gradient(135deg,#635bff,#087f8c);color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.32);cursor:pointer}
 .dm-ai-launcher:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .dm-ai-panel{position:fixed;inset-inline-start:20px;bottom:82px;z-index:10021;width:min(390px,calc(100vw - 32px));height:min(560px,calc(100dvh - 116px));display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(130,145,175,.35);border-radius:20px;background:var(--panel,#101827);color:var(--text,#f4f6fb);box-shadow:0 22px 60px rgba(0,0,0,.4);direction:rtl}
 .dm-ai-panel[data-open="true"]{display:flex}
