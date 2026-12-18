@@ -22,6 +22,7 @@
     if(raw.indexOf("AI_AUTH_REQUIRED")>=0||raw.indexOf("401")>=0)return "سجّل الدخول لتشغيل المدرس الذكي. المساعد المحلي يظل متاحًا للضيف.";
     if(raw.indexOf("AI_NOT_CONFIGURED")>=0||raw.indexOf("AI_NOT_READY")>=0)return "خدمة AI لم تُجهّز بعد على الخادم. يلزم إعداد المفتاح وتطبيق ترحيل قاعدة البيانات.";
     if(raw.indexOf("AI_DAILY_LIMIT")>=0||raw.indexOf("429")>=0)return "وصلت إلى حد استخدام AI اليومي. جرّب مرة أخرى غدًا.";
+    if(raw.indexOf("AI_REFUSED")>=0)return "لا أستطيع تنفيذ الطلب بهذه الصياغة. اكتب سؤالك في إطار تعلم اللغة الألمانية وسأساعدك.";
     return "حدث خطأ في المدرس الذكي. راجع اتصالك وحاول مرة أخرى.";
   }
   window.AICore={call:call,askTutor:askTutor,userMessage:userMessage,normalizeHistory:cleanHistory};
