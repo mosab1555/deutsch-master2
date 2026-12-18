@@ -12,7 +12,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(36);
+SELECT plan(40);
 
 -- ============ 0. Schema, RLS, and grants ============
 SELECT has_table('public', 'ai_daily_usage', 'per-user AI quota table exists');
@@ -23,8 +23,30 @@ SELECT ok((SELECT relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.
 SELECT ok((SELECT relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='ai_global_daily_usage'), 'global quota table has RLS enabled');
 SELECT ok((SELECT relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='ai_learning_events'), 'learning events table has RLS enabled');
 
-SELECT ok(NOT has_table_privilege('anon','public.ai_daily_usage','ALL') AND NOT has_table_privilege('authenticated','public.ai_daily_usage','ALL') AND has_table_privilege('service_role','public.ai_daily_usage','ALL'), 'per-user quota counters are inaccessible to PUBLIC, anon, and authenticated');
-SELECT ok(NOT has_table_privilege('anon','public.ai_global_daily_usage','ALL') AND NOT has_table_privilege('authenticated','public.ai_global_daily_usage','ALL') AND has_table_privilege('service_role','public.ai_global_daily_usage','ALL'), 'platform quota counters are inaccessible to PUBLIC, anon, and authenticated');
+SELECT ok(
+  NOT (has_table_privilege('anon','public.ai_daily_usage','SELECT') OR has_table_privilege('anon','public.ai_daily_usage','INSERT') OR has_table_privilege('anon','public.ai_daily_usage','UPDATE') OR has_table_privilege('anon','public.ai_daily_usage','DELETE') OR has_table_privilege('anon','public.ai_daily_usage','TRUNCATE') OR has_table_privilege('anon','public.ai_daily_usage','REFERENCES') OR has_table_privilege('anon','public.ai_daily_usage','TRIGGER'))
+  AND NOT (has_table_privilege('authenticated','public.ai_daily_usage','SELECT') OR has_table_privilege('authenticated','public.ai_daily_usage','INSERT') OR has_table_privilege('authenticated','public.ai_daily_usage','UPDATE') OR has_table_privilege('authenticated','public.ai_daily_usage','DELETE') OR has_table_privilege('authenticated','public.ai_daily_usage','TRUNCATE') OR has_table_privilege('authenticated','public.ai_daily_usage','REFERENCES') OR has_table_privilege('authenticated','public.ai_daily_usage','TRIGGER'))
+  AND has_table_privilege('service_role','public.ai_daily_usage','SELECT')
+  AND has_table_privilege('service_role','public.ai_daily_usage','INSERT')
+  AND has_table_privilege('service_role','public.ai_daily_usage','UPDATE')
+  AND has_table_privilege('service_role','public.ai_daily_usage','DELETE')
+  AND has_table_privilege('service_role','public.ai_daily_usage','TRUNCATE')
+  AND has_table_privilege('service_role','public.ai_daily_usage','REFERENCES')
+  AND has_table_privilege('service_role','public.ai_daily_usage','TRIGGER'),
+  'per-user quota counters are inaccessible to PUBLIC, anon, and authenticated'
+);
+SELECT ok(
+  NOT (has_table_privilege('anon','public.ai_global_daily_usage','SELECT') OR has_table_privilege('anon','public.ai_global_daily_usage','INSERT') OR has_table_privilege('anon','public.ai_global_daily_usage','UPDATE') OR has_table_privilege('anon','public.ai_global_daily_usage','DELETE') OR has_table_privilege('anon','public.ai_global_daily_usage','TRUNCATE') OR has_table_privilege('anon','public.ai_global_daily_usage','REFERENCES') OR has_table_privilege('anon','public.ai_global_daily_usage','TRIGGER'))
+  AND NOT (has_table_privilege('authenticated','public.ai_global_daily_usage','SELECT') OR has_table_privilege('authenticated','public.ai_global_daily_usage','INSERT') OR has_table_privilege('authenticated','public.ai_global_daily_usage','UPDATE') OR has_table_privilege('authenticated','public.ai_global_daily_usage','DELETE') OR has_table_privilege('authenticated','public.ai_global_daily_usage','TRUNCATE') OR has_table_privilege('authenticated','public.ai_global_daily_usage','REFERENCES') OR has_table_privilege('authenticated','public.ai_global_daily_usage','TRIGGER'))
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','SELECT')
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','INSERT')
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','UPDATE')
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','DELETE')
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','TRUNCATE')
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','REFERENCES')
+  AND has_table_privilege('service_role','public.ai_global_daily_usage','TRIGGER'),
+  'platform quota counters are inaccessible to PUBLIC, anon, and authenticated'
+);
 SELECT ok(NOT has_table_privilege('anon','public.ai_learning_events','ALL') AND has_table_privilege('authenticated','public.ai_learning_events','SELECT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','INSERT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','UPDATE') AND NOT has_table_privilege('authenticated','public.ai_learning_events','DELETE'), 'learning events are default-deny, with authenticated own-row SELECT only');
 SELECT ok(has_table_privilege('authenticated','public.ai_learning_events','SELECT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','INSERT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','UPDATE') AND NOT has_table_privilege('authenticated','public.ai_learning_events','DELETE'), 'authenticated users can only select learning signals');
 SELECT ok((SELECT count(*)=1 FROM pg_policies WHERE schemaname='public' AND tablename='ai_learning_events' AND cmd='SELECT'), 'learning signals have one own-row SELECT policy');
@@ -69,12 +91,12 @@ SELECT lives_ok(
 
 -- ============ 4. Authenticated own-row access ============
 RESET ROLE; SET ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','d0000000-0000-4000-8000-0000000000a1',false);
-SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-0000000000a1"}',false);
+SELECT set_config('request.jwt.claim.sub','d0000000-0000-4000-8000-0000000000a1',true);
+SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-0000000000a1"}',true);
 SELECT is((SELECT count(*)::int FROM public.ai_learning_events), 300, 'student A sees exactly A own learning signals');
 RESET ROLE; SET ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','d0000000-0000-4000-8000-0000000000b2',false);
-SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-0000000000b2"}',false);
+SELECT set_config('request.jwt.claim.sub','d0000000-0000-4000-8000-0000000000b2',true);
+SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"d0000000-0000-4000-8000-0000000000b2"}',true);
 SELECT is((SELECT count(*)::int FROM public.ai_learning_events), 1, 'student B sees only B learning signals');
 SELECT throws_like(
   $$INSERT INTO public.ai_learning_events(user_id,task,learner_level) VALUES ('d0000000-0000-4000-8000-0000000000b2','correct','A1')$$,
