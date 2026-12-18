@@ -1,0 +1,49 @@
+-- Deutsch Master AI Core: minimal learning signals and atomic daily quota.
+-- Student prompts and raw conversation text are deliberately not stored.
+create table if not exists public.ai_daily_usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  usage_date date not null,
+  request_count integer not null default 0 check (request_count >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, usage_date)
+);
+alter table public.ai_daily_usage enable row level security;
+revoke all on public.ai_daily_usage from anon, authenticated;
+grant all on public.ai_daily_usage to service_role;
+
+create table if not exists public.ai_learning_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  task text not null check (task in ('tutor','correct','translate','explain','examples','practice','roleplay','writing_review')),
+  learner_level text not null check (learner_level in ('A1','A2','B1','B2')),
+  error_tags text[] not null default '{}',
+  skill_tags text[] not null default '{}',
+  was_correct boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists ai_learning_events_user_recent_idx on public.ai_learning_events(user_id,created_at desc);
+alter table public.ai_learning_events enable row level security;
+drop policy if exists ai_learning_events_select_own on public.ai_learning_events;
+create policy ai_learning_events_select_own on public.ai_learning_events for select to authenticated using ((select auth.uid())=user_id);
+revoke insert,update,delete on public.ai_learning_events from anon,authenticated;
+grant select on public.ai_learning_events to authenticated;
+grant all on public.ai_learning_events to service_role;
+
+-- SECURITY INVOKER: only the server-only service_role may execute this RPC.
+create or replace function public.consume_ai_daily_quota(p_user_id uuid,p_day date,p_limit integer)
+returns boolean language plpgsql security invoker set search_path=public
+as $$
+declare v_count integer;
+begin
+  if p_user_id is null or p_day is null or p_limit<1 or p_limit>100 then return false; end if;
+  insert into public.ai_daily_usage as usage_row(user_id,usage_date,request_count,updated_at)
+  values(p_user_id,p_day,1,now())
+  on conflict(user_id,usage_date) do update
+    set request_count=usage_row.request_count+1,updated_at=now()
+    where usage_row.request_count<p_limit
+  returning request_count into v_count;
+  return v_count is not null;
+end;
+$$;
+revoke all on function public.consume_ai_daily_quota(uuid,date,integer) from public,anon,authenticated;
+grant execute on function public.consume_ai_daily_quota(uuid,date,integer) to service_role;
