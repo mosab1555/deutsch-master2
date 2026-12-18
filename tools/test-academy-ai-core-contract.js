@@ -18,6 +18,8 @@ check("Teacher UI maps server errors and discards stale class responses",portal.
 check("Client and www Academy portal files match byte-for-byte",portal===www);
 check("Academy Edge does not query learner progress/profile/enrollment tables",!(/user_progress|class_enrollments|profiles|student_id|student_name/.test(edge)));
 check("Academy has a separate quota-only migration without learner AI memory",academyQuotaMigration.includes("consume_academy_ai_daily_quota")&&academyQuotaMigration.includes("academy_ai_daily_usage")&&academyQuotaMigration.includes("academy_ai_global_daily_usage")&&!academyQuotaMigration.includes("ai_learning_events")&&!academyQuotaMigration.includes("user_progress"));
+const academyQuotaTest=read("supabase/tests/academy_ai_quota_test.sql");
+check("Academy quota-only pgTAP suite is isolated, rolls back, and has a correct plan",academyQuotaTest.includes("SELECT plan(18)")&&academyQuotaTest.includes("NEVER run against learner Production")&&academyQuotaTest.trim().endsWith("ROLLBACK;")&&academyQuotaTest.split("\n").filter(line=>line.startsWith("SELECT has_table(")||line.startsWith("SELECT ok(")||line.startsWith("SELECT is(")||line.startsWith("SELECT lives_ok(")||line.startsWith("SELECT throws_like(")).length===18);
 check("Academy Edge calls only the isolated Academy quota RPC",edge.includes("/rpc/consume_academy_ai_daily_quota")&&!edge.includes("/rpc/consume_ai_daily_quota"));
 check("Academy prompt never sends tenant or class identifiers to OpenAI",edge.includes("JSON.stringify({task:task,level:effectiveLevel,message:text})"));
 check("Privacy and terms disclose staff-only non-deployed Academy AI",privacy.includes("مساعد منفصل للمدرسين")&&terms.includes("لم تُنشر أو تُفعّل")&&docs.includes("ACADEMY_AI_ENABLED=true"));
