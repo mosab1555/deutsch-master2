@@ -52,6 +52,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 - [ ] Identify and approve the distinct Academy Supabase project; never point the Academy function at learner Production or learner Staging.
 - [ ] Apply `20261218000001_academy_ai_quota.sql` to the approved Academy project to provide independent quotas only; do not create learner AI memory tables in the Academy database.
+- [ ] Run `supabase test db --file supabase/tests/academy_ai_quota_test.sql --linked` against the approved Academy project only; never run this suite against learner projects.
 - [ ] Set `ACADEMY_OPENAI_API_KEY` only as a secret in that Academy project; keep `ACADEMY_AI_ENABLED=false` until role-scope smoke tests pass.
 - [ ] Deploy `academy-ai-core` with JWT verification enabled and separate Academy allowed origins.
 - [ ] Verify active `academy_owner` / `academy_admin` access, platform-owner access, assigned-teacher class access, and denial for students, removed members, unassigned teachers, unknown classes, and cross-academy IDs.
