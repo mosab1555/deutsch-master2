@@ -227,7 +227,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(600);
   const open0 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
   await cdp.ev("showPage('quiz')"); await sleep(700);
-  await cdp.ev("document.querySelector('[data-tc=kap\\:K1]').click()");
+  await cdp.ev("Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='kap:K1').click()");
   await sleep(800);
   const mistGone = await E("!Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
   const clearInfo = JSON.parse(clearReady);
@@ -241,7 +241,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const mistForce = await cdp.ev("(()=>{const w=VOCAB.find(x=>x&&x.kap==='K1'&&x.art&&x.art!=='-')||VOCAB.find(x=>x&&x.kap==='K1');if(!w)return 'no-K1-word';recordMistake(w,'__ci_wrong__','article',{q:'Test Center runtime fixture',ok:w.art||'article',chapterId:'K1',qid:'ci-test-center-mistake'});return 'recorded:'+w.id;})()");
   await sleep(500);
   const open1 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
-  await cdp.ev("document.querySelector('[data-tc=kap\\:K1]').click()");
+  await cdp.ev("Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='kap:K1').click()");
   let mistCard = "false";
   for (let mi = 0; mi < 10; mi++) {
     mistCard = await E("Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
