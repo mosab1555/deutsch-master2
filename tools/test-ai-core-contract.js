@@ -67,6 +67,8 @@ check("Privacy policy discloses AI provider processing",privacy.includes("OpenAI
 check("Terms disclose limits of AI-generated learning guidance",terms.includes("مساعد الذكاء الاصطناعي")&&terms.includes("قد تحتوي على أخطاء"));
 check("privacy and terms are mirrored to www",privacy===read("www/privacy.html")&&terms===read("www/terms.html"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
+check("Vocabulary tutor uses authenticated AI while guests retain the local dictionary",js.includes('vocab:"vocab"')&&!js.includes('if(mode==="vocab")return')&&edge.includes('"vocab"')&&sql.includes("'vocab'"));
+check("Vocabulary task has a dedicated accuracy-first teaching prompt",edge.includes('vocab:"Explain the supplied German word or phrase')&&edge.includes("Do not invent an article, plural, meaning, or usage"));
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
 check("Tutor shows readable failures and resets submit state",study.includes(".catch(err=>")&&study.includes("AICore.userMessage")&&study.includes(".finally(()=>"));
 check("Global assistant launches in the learner portal",js.includes("dmAiLauncher")&&js.includes("mountAssistant")&&read("client/index.html").includes('<script src="ai-core.js"></script>'));
