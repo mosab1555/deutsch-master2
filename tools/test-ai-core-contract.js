@@ -70,6 +70,8 @@ check("Guest fallback remains available",js.includes("localFallback:true")&&stud
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
 check("Tutor shows readable failures and resets submit state",study.includes(".catch(err=>")&&study.includes("AICore.userMessage")&&study.includes(".finally(()=>"));
 check("Global assistant launches in the learner portal",js.includes("dmAiLauncher")&&js.includes("mountAssistant")&&read("client/index.html").includes('<script src="ai-core.js"></script>'));
+check("AI Teacher interface supports Arabic, English, and German",["ar","en","de"].every(k=>js.includes(k+":{launcher:")&&js.includes(k+":{auth:"))&&js.includes("function applyLanguage()")&&js.includes("data-setlang"));
+check("AI Teacher error messages follow the selected UI language",js.includes("function uiLanguage()")&&js.includes("const ERROR_TEXT=")&&js.includes("ERROR_TEXT[uiLanguage()]"));
 check("Academy auth remains isolated from the learner AI Edge Function",!read("client/academy.html").includes("ai-core.js")&&!read("client/academy.html").includes("ai-core.css")&&read("client/academy.html").includes("academy-auth.js")&&!read("client/academy.html").includes("AuthModule"));
 check("Service worker precaches versioned AI assets",sw.includes("german-academy-v73")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
 check("AI contract suite is part of npm test",pkg.scripts.test.includes("test-ai-core-contract.js"));
