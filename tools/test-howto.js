@@ -15,8 +15,11 @@ function check(n, c, x) { if (c) { pass++; console.log("PASS " + n); } else { fa
 const EXPECT_HEAD = ["dashboard", "vocab", "grammar", "listen", "speak", "simulator", "quiz", "review", "tutor", "toolkit"];
 for (const f of ["client/index.html", "client/academy.html"]) {
   const h = RD(f);
-  const hubCount = (h.match(/data-goto="howto"/g) || []).length;
-  check(f + " howto is in the tool hub exactly once", hubCount === 1 && h.includes('id="page-toolkit"'));
+  const toolkitStart = h.indexOf('id="page-toolkit"');
+  const nextPage = toolkitStart >= 0 ? h.indexOf('<section class="page', toolkitStart + 1) : -1;
+  const toolkitHtml = toolkitStart >= 0 ? h.slice(toolkitStart, nextPage >= 0 ? nextPage : h.length) : "";
+  const hubCount = (toolkitHtml.match(/data-goto="howto"/g) || []).length;
+  check(f + " howto is in the tool hub exactly once", hubCount === 1 && toolkitStart >= 0);
   const navs = [...h.matchAll(/<button class="nav-item[^"]*" data-page="([^"]+)"/g)].map(m => m[1]);
   const head = navs.slice(0, 10);
   check(f + " sidebar starts with required head order", head.join(",") === EXPECT_HEAD.join(","), head.join(","));
