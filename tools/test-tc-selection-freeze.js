@@ -24,7 +24,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const CLIENT = path.join(ROOT, "client");
-const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME = process.env.CHROME || process.env.CHROME_PATH || (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
 const CDP_PORT = 19351;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
@@ -164,8 +164,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("S3", "counts converge to exact sync-built values", cv.pend === 0 && cv.bad.length === 0, "pend=" + cv.pend + " cards=" + cv.cards + " vocab=" + cv.vocab + (cv.bad.length ? " MISMATCH:" + cv.bad.slice(0, 3).join(";") : " all-exact"));
 
   // K0 remains the sparse fixture for the click-performance contract.
-  // Use content-backed K1 for the real assessment session; do not fabricate
-  // a session from a chapter with fewer than the required real questions.
+  // Use content-backed K1 for the real assessment session; the app must not
+  // fabricate a session from a chapter with fewer than the required questions.
   await cdp.ev("Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='kap:K1').click()");
   const k1ready = await cdp.ev("(async()=>{for(let i=0;i<120;i++){if(DMTestCenter.probePending()===0)return JSON.stringify({kap:DMTestCenter.sel.kap,avail:DMTestCenter.probeCount('K1','words',null)});await new Promise(r=>setTimeout(r,100));}return JSON.stringify({kap:DMTestCenter.sel.kap,avail:-1,pending:DMTestCenter.probePending()});})()", true, 60000);
   const k1j = JSON.parse(k1ready);
