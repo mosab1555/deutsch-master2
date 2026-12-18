@@ -21,7 +21,7 @@ function harness(opts){
   if(u.includes("/rest/v1/academies?"))return new Response(JSON.stringify(opts.academyExists===false?[]:[{id:ACADEMY}]),{status:200});
   if(u.includes("/rest/v1/classes?"))return new Response(JSON.stringify(opts.classExists===false?[]:[{id:CLASS,level:opts.classLevel||"A2"}]),{status:200});
   if(u.includes("/rest/v1/class_teachers?"))return new Response(JSON.stringify(opts.assigned===false?[]:[{class_id:CLASS}]),{status:200});
-  if(u.endsWith("/rpc/consume_ai_daily_quota")){state.quotaBody=JSON.parse(init.body||"{}");quotaWrites.push(state.quotaBody);return new Response(JSON.stringify(opts.quotaAllowed!==false),{status:200,headers:{"content-type":"application/json"}});}
+  if(u.endsWith("/rpc/consume_academy_ai_daily_quota")){state.quotaBody=JSON.parse(init.body||"{}");quotaWrites.push(state.quotaBody);return new Response(JSON.stringify(opts.quotaAllowed!==false),{status:200,headers:{"content-type":"application/json"}});}
   if(u==="https://api.openai.com/v1/responses"){
    state.openAiBody=JSON.parse(init.body||"{}");
    assert(init.headers&&init.headers.authorization==="Bearer sk-academy-test","Academy OpenAI secret was not used on the provider request");
