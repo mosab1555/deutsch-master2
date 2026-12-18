@@ -144,6 +144,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("RT-BOOT-4", "academy boots clean", e2.length === 0, "errs=" + e2.join("|").slice(0, 120));
   await goto("/index.html");
 
+  /* Headless Chrome has no physical audio device. Keep real Web Speech output
+     out of UI-flow tests so an autoplayed listening question cannot stall the
+     renderer; later TTS assertions still verify that the app safely invokes
+     the browser speech API. Real voice playback remains a device-only gate. */
+  const speechMock = await cdp.ev("(()=>{try{const s=window.speechSynthesis;if(!s)return 'unavailable';window.__dmSpeechProbe={calls:0,cancels:0};Object.defineProperty(s,'speak',{configurable:true,value:function(){window.__dmSpeechProbe.calls++;}});Object.defineProperty(s,'cancel',{configurable:true,value:function(){window.__dmSpeechProbe.cancels++;}});Object.defineProperty(s,'getVoices',{configurable:true,value:function(){return [{name:'Deutsch Master Test Voice',lang:'de-DE',voiceURI:'dm-test-de'}];}});return 'mocked';}catch(e){return 'mock-error:'+e.message;}})()");
+  rec("RT-TTS-MOCK", "headless voice output isolated (real device speech remains manual)", speechMock === "mocked" || speechMock === "unavailable", speechMock);
+
   /* ---- NAV-003 mobile sidebar ---- */
   await viewport(VP.mobS);
   const hamVis = await E("(()=>{const b=document.getElementById('menuBtn');if(!b)return 'missing';const r=b.getBoundingClientRect();return r.width>0&&r.height>0})()");
@@ -259,7 +266,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let retryGoes = "none", retryDetail = "";
   const retryCount = await cdp.ev("(()=>{return document.querySelectorAll('.mist-card [data-a=test]').length})()");
   for (let ri = Number(retryCount) - 1; ri >= 0 && retryGoes === "none"; ri--) {
-    const clicked = await cdp.ev("(()=>{const bs=[...document.querySelectorAll('.mist-card [data-a=test]')];const b=bs[" + ri + "];if(!b)return 'no-btn';b.click();return 'clicked:'+bs.length;})()");
+    const clicked = await cdp.ev("(()=>{const bs=[...document.querySelectorAll('.mist-card [data-a=test]')];const b=bs[" + ri + "];if(!b)return 'no-btn';b.click();const q=(typeof quizQs!=='undefined'&&quizQs[0])||null;return JSON.stringify({clicked:bs.length,quizType:typeof quizType!=='undefined'?quizType:'?',kind:q?q.kind:'none'});})()");
     await sleep(300);
     const toastTxt = await cdp.ev("(()=>{const box=document.getElementById('toasts');const t=box&&box.lastElementChild;return t?t.textContent.slice(0,60):'no-toast';})()");
     for (let rpi = 0; rpi < 12; rpi++) {
