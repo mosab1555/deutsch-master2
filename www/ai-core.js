@@ -41,22 +41,23 @@
   window.AICore={call:call,askTutor:askTutor,userMessage:userMessage,normalizeHistory:cleanHistory};
   try{if(window.TutorAPI){window.TutorAPI.backend="remote";window.TutorAPI.remote={ask:askTutor};}}catch(e){}
   function addMessage(log,role,html){const n=document.createElement("div");n.className="dm-ai-msg "+role;n.innerHTML=html;log.appendChild(n);log.scrollTop=log.scrollHeight;}
-  function answerHtml(r){
-    const b=[];if(r.answer)b.push(esc(r.answer));if(r.answer_ar)b.push("<span>"+esc(r.answer_ar)+"</span>");if(r.corrected_text)b.push("<b>التصحيح:</b> "+esc(r.corrected_text));if(r.explanation)b.push("<b>الشرح:</b> "+esc(r.explanation));
-    (Array.isArray(r.examples)?r.examples.slice(0,3):[]).forEach(x=>b.push("🇩🇪 "+esc(x.german||"")+"<br>🇪🇬 "+esc(x.arabic||"")));if(r.next_question)b.push("<b>سؤالي التالي:</b> "+esc(r.next_question));return b.join("<br><br>")||"لم يصل محتوى تعليمي في الرد.";
+  function answerHtml(r,labels){
+    const t=labels||{correction:"التصحيح:",explanation:"الشرح:",examples:"أمثلة:",nextQuestion:"سؤالي التالي:"};
+    const b=[];if(r.answer)b.push(esc(r.answer));if(r.answer_ar)b.push("<span>"+esc(r.answer_ar)+"</span>");if(r.corrected_text)b.push("<b>"+esc(t.correction)+"</b> "+esc(r.corrected_text));if(r.explanation)b.push("<b>"+esc(t.explanation)+"</b> "+esc(r.explanation));
+    const examples=Array.isArray(r.examples)?r.examples.slice(0,3):[];if(examples.length)b.push("<b>"+esc(t.examples)+"</b>");examples.forEach(x=>b.push("🇩🇪 "+esc(x.german||"")+"<br>🇪🇬 "+esc(x.arabic||"")));if(r.next_question)b.push("<b>"+esc(t.nextQuestion)+"</b> "+esc(r.next_question));return b.join("<br><br>")||"لم يصل محتوى تعليمي في الرد.";
   }
   function mountAssistant(){
     if(document.getElementById("dmAiLauncher"))return;
-    const launch=document.createElement("button");launch.id="dmAiLauncher";launch.type="button";launch.className="dm-ai-launcher";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-expanded","false");
-    const panel=document.createElement("section");panel.id="dmAiPanel";panel.className="dm-ai-panel";panel.setAttribute("role","dialog");panel.setAttribute("data-open","false");
-    panel.innerHTML='<div class="dm-ai-head"><div><strong class="dm-ai-title"></strong><small class="dm-ai-sub"></small></div><button class="dm-ai-close" type="button">×</button></div><div class="dm-ai-log" id="dmAiLog" aria-live="polite"><div class="dm-ai-msg assistant dm-ai-intro"></div></div><div class="dm-ai-note" id="dmAiNote"></div><form class="dm-ai-composer" id="dmAiForm"><textarea id="dmAiInput" maxlength="1600" rows="2"></textarea><button class="dm-ai-send" id="dmAiSend" type="submit"></button></form>';
+    const launch=document.createElement("button");launch.id="dmAiLauncher";launch.type="button";launch.className="dm-ai-launcher";launch.setAttribute("aria-haspopup","dialog");launch.setAttribute("aria-expanded","false");launch.setAttribute("aria-controls","dmAiPanel");
+    const panel=document.createElement("section");panel.id="dmAiPanel";panel.className="dm-ai-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","false");panel.setAttribute("aria-labelledby","dmAiTitle");panel.setAttribute("data-open","false");
+    panel.innerHTML='<div class="dm-ai-head"><div><strong class="dm-ai-title" id="dmAiTitle"></strong><small class="dm-ai-sub"></small></div><button class="dm-ai-close" type="button">×</button></div><div class="dm-ai-log" id="dmAiLog" aria-live="polite"><div class="dm-ai-msg assistant dm-ai-intro"></div></div><div class="dm-ai-note" id="dmAiNote"></div><form class="dm-ai-composer" id="dmAiForm"><textarea id="dmAiInput" maxlength="1600" rows="2"></textarea><button class="dm-ai-send" id="dmAiSend" type="submit"></button></form>';
     document.body.appendChild(panel);document.body.appendChild(launch);
     const log=panel.querySelector("#dmAiLog"),input=panel.querySelector("#dmAiInput"),form=panel.querySelector("#dmAiForm"),send=panel.querySelector("#dmAiSend"),note=panel.querySelector("#dmAiNote");
     let noteMode="idle";
     const COPY={
-      ar:{launcher:"🤖 AI Teacher",heading:"Deutsch Master AI",sub:"مدرّسك الذكي في كل صفحة",intro:"اسأل عن كلمة أو قاعدة أو اطلب تصحيح جملة. سأراعي موضوع الصفحة الحالية ومستواك.",note:"يلزم تسجيل الدخول لاستخدام AI. يُرسل سؤالك لمزوّد الخدمة؛ ولا نخزّن نص المحادثة الخام في قاعدة Deutsch Master.",placeholder:"اكتب سؤالك هنا…",send:"إرسال",thinking:"أفكر في سؤالك…",close:"إغلاق",active:"تتعلم الآن في: "},
-      en:{launcher:"🤖 AI Teacher",heading:"Deutsch Master AI",sub:"Your smart teacher on every page",intro:"Ask about a word or grammar point, or request a sentence correction. I'll consider your current page and level.",note:"Sign in to use AI. Your prompt is sent to the AI provider; Deutsch Master does not store raw conversation text in its database.",placeholder:"Ask your question…",send:"Send",thinking:"Thinking…",close:"Close",active:"Learning on: "},
-      de:{launcher:"🤖 KI-Lehrer",heading:"Deutsch Master AI",sub:"Dein intelligenter Lehrer auf jeder Seite",intro:"Frage nach einem Wort oder einer Grammaregel oder bitte um Satzkorrektur. Ich berücksichtige deine aktuelle Seite und dein Niveau.",note:"Bitte melde dich an. Deine Frage wird an den KI-Anbieter gesendet; Deutsch Master speichert keine rohen Gesprächsverläufe in seiner Datenbank.",placeholder:"Stelle deine Frage…",send:"Senden",thinking:"Ich denke nach…",close:"Schließen",active:"Aktuelles Lernmodul: "}
+      ar:{launcher:"🤖 AI Teacher",heading:"Deutsch Master AI",sub:"مدرّسك الذكي في كل صفحة",intro:"اسأل عن كلمة أو قاعدة أو اطلب تصحيح جملة. سأراعي موضوع الصفحة الحالية ومستواك.",note:"يلزم تسجيل الدخول لاستخدام AI. يُرسل سؤالك لمزوّد الخدمة، ويظل سياق المحادثة مؤقتًا في ذاكرة الصفحة ولا يُزامن مع تقدمك.",placeholder:"اكتب سؤالك هنا…",send:"إرسال",thinking:"أفكر في سؤالك…",close:"إغلاق",active:"تتعلم الآن في: ",correction:"التصحيح:",explanation:"الشرح:",examples:"أمثلة:",nextQuestion:"سؤالي التالي:"},
+      en:{launcher:"🤖 AI Teacher",heading:"Deutsch Master AI",sub:"Your smart teacher on every page",intro:"Ask about a word or grammar point, or request a sentence correction. I'll consider your current page and level.",note:"Sign in to use AI. Your prompt is sent to the AI provider; conversation context stays temporarily in this page and is not synced to your learning progress.",placeholder:"Ask your question…",send:"Send",thinking:"Thinking…",close:"Close",active:"Learning on: ",correction:"Correction:",explanation:"Explanation:",examples:"Examples:",nextQuestion:"Next question:"},
+      de:{launcher:"🤖 KI-Lehrer",heading:"Deutsch Master AI",sub:"Dein intelligenter Lehrer auf jeder Seite",intro:"Frage nach einem Wort oder einer Grammaregel oder bitte um Satzkorrektur. Ich berücksichtige deine aktuelle Seite und dein Niveau.",note:"Bitte melde dich an. Deine Frage wird an den KI-Anbieter gesendet; der Gesprächskontext bleibt nur vorübergehend im Arbeitsspeicher dieser Seite und wird nicht mit deinem Lernfortschritt synchronisiert.",placeholder:"Stelle deine Frage…",send:"Senden",thinking:"Ich denke nach…",close:"Schließen",active:"Aktuelles Lernmodul: ",correction:"Korrektur:",explanation:"Erklärung:",examples:"Beispiele:",nextQuestion:"Nächste Frage:"}
     };
     function applyLanguage(){
       const L=uiLanguage(),x=COPY[L];
@@ -67,7 +68,8 @@
       note.textContent=noteMode==="active"?x.active+pageName():x.note;
       panel.dir=L==="ar"?"rtl":"ltr";
     }
-    function toggle(open){applyLanguage();panel.setAttribute("data-open",open?"true":"false");launch.setAttribute("aria-expanded",open?"true":"false");if(open)input.focus();}
+    function toggle(open){applyLanguage();panel.setAttribute("data-open",open?"true":"false");launch.setAttribute("aria-expanded",open?"true":"false");if(open)input.focus();else launch.focus();}
+    window.addEventListener("dm-ai-session-reset",()=>{noteMode="idle";applyLanguage();});
     launch.addEventListener("click",()=>toggle(panel.getAttribute("data-open")!=="true"));panel.querySelector(".dm-ai-close").addEventListener("click",()=>toggle(false));
     document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("[data-setlang]"):null;if(b)setTimeout(applyLanguage,0);});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.getAttribute("data-open")==="true")toggle(false);});
@@ -77,7 +79,7 @@
       const pending=document.createElement("div");pending.className="dm-ai-msg assistant";pending.textContent=COPY[uiLanguage()].thinking;log.appendChild(pending);log.scrollTop=log.scrollHeight;
       try{
         const r=await call("tutor",q,{level:(window.S&&S.tutorLevel)||"A1",uiLanguage:uiLanguage(),pageContext:pageName(),history:history});
-        pending.remove();addMessage(log,"assistant",answerHtml(r));history.push({role:"user",content:q},{role:"assistant",content:String(r.answer||"").slice(0,700)});while(history.length>8)history.shift();
+        pending.remove();addMessage(log,"assistant",answerHtml(r,COPY[uiLanguage()]));history.push({role:"user",content:q},{role:"assistant",content:String(r.answer||"").slice(0,700)});while(history.length>8)history.shift();
         noteMode="active";applyLanguage();
       }catch(err){pending.remove();addMessage(log,"assistant",esc(userMessage(err)));}
       finally{send.disabled=false;applyLanguage();input.focus();}
