@@ -272,9 +272,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   rec("MIST-005", "mistake retry navigates to practice", String(retryGoes).includes("quiz") || String(retryGoes).includes("career"), "goes=" + retryGoes + " " + retryDetail);
   await cdp.ev("showPage('quiz')"); await sleep(300);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(600);
-  const resShown = await E("!document.getElementById('quizResult').classList.contains('hidden')");
-  rec("TEST-006", "quiz finish shows results + retry", resShown === "true", "result=" + resShown);
+  const testsBeforeQuit = await E("S.testsTaken||0");
+  const quitOutcome = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()");
+  await sleep(400);
+  const quitState = await E("JSON.stringify({setup:!document.getElementById('quizSetup').classList.contains('hidden'),play:!document.getElementById('quizPlay').classList.contains('hidden'),result:!document.getElementById('quizResult').classList.contains('hidden'),questions:quizQs.length,tests:S.testsTaken||0})");
+  const quitJ = JSON.parse(quitState);
+  rec("TEST-006", "confirming quit abandons the unfinished quiz without recording a completed test",
+      quitOutcome === "confirmed" && quitJ.setup === true && quitJ.play === false && quitJ.result === false && quitJ.questions === 0 && Number(quitJ.tests) === Number(testsBeforeQuit),
+      "quit=" + quitOutcome + " state=" + quitState);
   await cdp.ev("(()=>{const b=document.getElementById('goMistakes');if(b)b.click();})()"); await sleep(500);
 
   /* ---- MIST-006 clear with confirm ---- */
