@@ -38,6 +38,8 @@ check("Learning signal table has RLS and owner filter",sql.includes("enable row 
 check("Quota function is invoker and service-role-only",sql.includes("security invoker")&&sql.includes("usage_row.request_count<p_limit")&&sql.includes("to service_role"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
+check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
+check("Tutor shows readable failures and resets submit state",study.includes(".catch(err=>")&&study.includes("AICore.userMessage")&&study.includes(".finally(()=>"));
 check("Global assistant launches across the site",js.includes("dmAiLauncher")&&js.includes("mountAssistant"));
 check("Service worker precaches versioned AI assets",sw.includes("german-academy-v73")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
 check("AI contract suite is part of npm test",pkg.scripts.test.includes("test-ai-core-contract.js"));
