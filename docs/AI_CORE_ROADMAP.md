@@ -5,10 +5,10 @@ This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed 
 
 ## Architecture
 - Browser code calls the Supabase ai-core Edge Function through the single existing AuthModule client.
-- The Edge Function validates the bearer token against Supabase Auth, validates task/level/input bounds, consumes an atomic per-user daily quota, retrieves recent learning-signal tags, and calls the OpenAI Responses API.
+- The Edge Function validates the user bearer token against Supabase Auth, reads Supabase publishable/secret key dictionaries with legacy-key fallbacks, keeps new `sb_secret_` keys in the `apikey` header only, validates task/level/input bounds, consumes an atomic per-user daily quota, retrieves recent learning-signal tags, and calls the OpenAI Responses API.
 - OpenAI's API key is stored only as a Supabase Edge Function secret (OPENAI_API_KEY). The default model is gpt-6.2-sol; OPENAI_MODEL can override it server-side.
 - Structured Outputs keeps the result contract stable for correction, explanation, translation, examples, and roleplay.
-- Student prompts and conversation text are not stored by this first milestone. The database stores only task, CEFR level, correctness, and compact skill/error tags to personalize later sessions.
+- Raw prompts and the short conversation history are sent to the OpenAI API to generate answers (`store: false` is set on Responses requests). Deutsch Master does not persist raw prompts or transcripts in its database; it stores only task, CEFR level, correctness, and compact skill/error tags. Provider-side processing and any applicable abuse-monitoring retention remain subject to the provider account settings and terms.
 - AI usage is limited to 30 requests per authenticated user per UTC day by default. AI_REQUESTS_PER_DAY can set a value from 1 to 100.
 
 ## Required staging setup before live AI calls
