@@ -17,7 +17,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 ## Implementation delivered in the feature branch
 
 - A shared authenticated AI Edge Function using the OpenAI Responses API and strict structured JSON output.
-- Server-only `OPENAI_API_KEY`; per-user daily request quota; bounded request size/history; explicit web-origin allowlist.
+- Server-only `OPENAI_API_KEY`; atomic per-user quota (default 30/day) plus platform-wide quota (default 500/day); 90-day quota-counter retention; bounded request size/history; explicit web-origin allowlist.
 - Supabase key support for both named publishable/secret-key dictionaries and the legacy anon/service-role variables. New `sb_secret_` keys are sent only in the `apikey` header.
 - Compact learner navigation with a tool hub that keeps specialist tools reachable.
 - A site-wide AI Teacher panel in the learner portal (`index.html`) plus an AI-backed tutor path; local guest tutor behavior remains available. The Academy portal remains isolated on `AcademyAuth` and keeps its local tutor until a separately deployed Academy AI gateway is tested.
@@ -53,7 +53,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - [ ] Set and test account deletion/data export behavior; current in-app cloud-account deletion is not complete.
 - [ ] Replace privacy/terms placeholders with an owner privacy contact, retention periods, applicable jurisdiction, and deletion process.
 - [ ] Complete legal review of external AI processing, OpenAI API account/data controls, age checks, and guardian-consent flow before allowing minors.
-- [ ] Confirm the AI daily limit and model cost budget for expected learner volume; add operational usage monitoring and an alert/disable switch.
+- [ ] Confirm the AI per-user and platform-wide daily limits and model cost budget for expected learner volume; add operational usage monitoring and an alert/disable switch. Defaults are 30 requests per learner/day and 500 platform-wide/day, with `AI_ENABLED=false` unless the owner explicitly enables it.
 - [ ] Confirm rights/licenses for all audio, images, texts, and other third-party learning content before commercial sale.
 
 ## Product scope still outside this milestone
