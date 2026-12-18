@@ -1,0 +1,74 @@
+# Deutsch Master — Release Readiness Gate (2026-12-18)
+
+## Current decision
+
+**Not ready for public release yet.** The learner UX and the first AI Core implementation are prepared on a feature branch, but the required staging deployment, authenticated live-AI smoke tests, and legal/security sign-offs are still outstanding.
+
+This checklist is intentionally conservative: it distinguishes code readiness from a live service that has actually been deployed and tested.
+
+## GitHub change sequence
+
+- PR #2 (learner audit/remediation) must merge into `main` first: https://github.com/mosab1555/deutsch-master2/pull/2
+- PR #3 (AI Core and learner UX) is based on `fix/full-audit-remediation-2026-12-17`, the head branch of PR #2: https://github.com/mosab1555/deutsch-master2/pull/3
+- Do not retarget PR #3 directly to `main`; review the combined base/head relationship after PR #2 merges.
+- PR #3 must have a green required workflow and be moved out of Draft before merge.
+- GitHub Pages publication is a separate release action; do not deploy the feature branch directly to the public site.
+
+## Implementation delivered in the feature branch
+
+- A shared authenticated AI Edge Function using the OpenAI Responses API and strict structured JSON output.
+- Server-only `OPENAI_API_KEY`; per-user daily request quota; bounded request size/history; explicit web-origin allowlist.
+- Supabase key support for both named publishable/secret-key dictionaries and the legacy anon/service-role variables. New `sb_secret_` keys are sent only in the `apikey` header.
+- Compact learner navigation with a tool hub that keeps specialist tools reachable.
+- A site-wide AI Teacher panel plus an AI-backed tutor path; local guest tutor behavior remains available.
+- Removed two superseded fixed-content conversation surfaces while preserving the rest of the learning modules and content banks.
+- Escaped remaining dynamic experience-dashboard values before HTML insertion.
+- Privacy and terms pages now disclose AI provider processing, database learning-signal storage, and AI accuracy limitations.
+- Source and generated `www/` copies are kept in parity and covered by tests.
+
+## Verified infrastructure state (read-only inspection)
+
+- Production Supabase project `deutsch-master` is active and healthy.
+- Production migrations currently list the December 15, 2026 hardening set; the AI Core migration is **not** applied there.
+- Production Edge Functions currently include `translate-de-ar`; `ai-core` is **not** deployed there.
+- Staging Supabase project `deutsch-master-staging` is currently **INACTIVE**. It has not been restored.
+- Supabase's production security checks report the warning `auth_leaked_password_protection`: leaked-password protection is disabled.
+- No production migration, secret update, Edge Function deployment, or public Pages deployment was performed for this feature.
+
+## Required staging gate
+
+- [ ] Owner approves restoring the paused staging project (restoration may incur project usage charges).
+- [ ] Set `OPENAI_API_KEY` only in Supabase Edge Function secrets. Never commit it or place it in browser code.
+- [ ] Apply `supabase/migrations/20261218000000_ai_core.sql` to staging only.
+- [ ] Deploy `supabase/functions/ai-core/index.ts` to staging as `ai-core`, keeping JWT verification enabled for user-session calls.
+- [ ] Verify signed-in request success and guest/unauthenticated rejection.
+- [ ] Verify new Supabase key header handling and legacy-key fallback in the deployed runtime.
+- [ ] Verify request bounds, explicit CORS origin rejection, daily quota exhaustion, upstream timeout/error handling, and no raw prompt/transcript rows in the Deutsch Master database.
+- [ ] Verify tutor guest/local behavior and signed-in AI behavior in a real browser on desktop and mobile.
+- [ ] Review Supabase security/performance/health issues after migration.
+
+## Pre-launch security and legal gate
+
+- [ ] Enable Supabase Auth leaked-password protection and rerun security checks.
+- [ ] Set and test account deletion/data export behavior; current in-app cloud-account deletion is not complete.
+- [ ] Replace privacy/terms placeholders with an owner privacy contact, retention periods, applicable jurisdiction, and deletion process.
+- [ ] Complete legal review of external AI processing, OpenAI API account/data controls, age checks, and guardian-consent flow before allowing minors.
+- [ ] Confirm the AI daily limit and model cost budget for expected learner volume; add operational usage monitoring and an alert/disable switch.
+- [ ] Confirm rights/licenses for all audio, images, texts, and other third-party learning content before commercial sale.
+
+## Product scope still outside this milestone
+
+- Realtime voice conversation and pronunciation assessment.
+- AI feedback embedded in every individual vocabulary, listening, writing, grammar, and exam activity.
+- Adaptive exam generation/grading with reviewed CEFR/Goethe alignment.
+- Academy-specific teacher workflows: assignments, cohort analytics, teacher review, and reporting.
+- A final feature-by-feature duplicate-tool audit beyond the two superseded conversation surfaces removed here.
+- A complete legal/commercial readiness audit for subscriptions, payments, certificates, and multi-academy licensing.
+
+These items must not be represented as shipped merely because the shared AI gateway exists.
+
+## Validation
+
+- The branch CI workflow is the source of truth for the deterministic regression suites.
+- `tools/test-ai-core-contract.js` additionally parses the Edge Function source and exercises new/legacy Supabase key-selection and header rules without secrets or network access.
+- Browser validation of real AI calls cannot pass until staging is active and the OpenAI secret is configured.
