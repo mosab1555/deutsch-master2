@@ -1040,6 +1040,26 @@ try {
     return html + '</div>';
   }
 
+  function academyAiStatusText(code) {
+    if (code === "ACADEMY_CLASS_REQUIRED") return tr("acadAiClassRequired");
+    if (code === "ACADEMY_ACCESS_DENIED" || code === "ACADEMY_UNAUTHORIZED") return tr("acadAiDenied");
+    if (code === "ACADEMY_AI_DISABLED" || code === "ACADEMY_AI_NOT_CONFIGURED") return tr("acadAiDisabled");
+    return tr("acadAiUnavailable");
+  }
+
+  async function academyAiResponseError(response) {
+    var code = response && response.data && typeof response.data.error === "string" ? response.data.error : "";
+    if (!code && response && response.error) {
+      try {
+        var context = response.error.context;
+        var copy = context && typeof context.clone === "function" ? context.clone() : null;
+        var detail = copy ? await copy.json() : null;
+        if (detail && typeof detail.error === "string") code = detail.error;
+      } catch (e) {}
+    }
+    return code;
+  }
+
   function bindAcademyAiPanel() {
     var button = el("acadAiRun"), input = el("acadAiPrompt"), output = el("acadAiOutput");
     if (!button || !input || !output) return;
@@ -1069,19 +1089,17 @@ try {
       output.textContent = tr("acadAiBusy");
       try {
         var response = await client.functions.invoke("academy-ai-core", { body: body });
-        // Discard late responses after an Academy account or tenant switch.
-        if (!S.user || S.user.id !== userId || S.currentAcademy !== academyId) return;
-        if (response && response.error) {
-          output.textContent = tr("acadAiUnavailable"); return;
-        }
+        var code = await academyAiResponseError(response);
+        // Discard late responses after an Academy account, tenant, or class switch.
+        var currentSelect = el("acadTDClass");
+        var currentClassId = currentSelect && currentSelect.value ? currentSelect.value : null;
+        if (!S.user || S.user.id !== userId || S.currentAcademy !== academyId || currentClassId !== classId) return;
         var data = response && response.data;
+        if (response && response.error) {
+          output.textContent = academyAiStatusText(code); return;
+        }
         if (!data || data.ok !== true || !data.result) {
-          var code = data && data.error;
-          output.textContent = code === "ACADEMY_CLASS_REQUIRED" ? tr("acadAiClassRequired") :
-            code === "ACADEMY_ACCESS_DENIED" ? tr("acadAiDenied") :
-            (code === "ACADEMY_AI_DISABLED" || code === "ACADEMY_AI_NOT_CONFIGURED" || code === "ACADEMY_AI_NOT_READY") ?
-              tr("acadAiDisabled") : tr("acadAiUnavailable");
-          return;
+          output.textContent = academyAiStatusText(code); return;
         }
         output.innerHTML = academyAiResultHtml(data.result);
       } catch (e) {
