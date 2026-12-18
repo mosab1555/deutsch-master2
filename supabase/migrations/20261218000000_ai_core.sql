@@ -14,7 +14,7 @@ grant all on public.ai_daily_usage to service_role;
 create table if not exists public.ai_learning_events (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
-  task text not null check (task in ('tutor','correct','translate','explain','examples','practice','roleplay','writing_review')),
+  task text not null check (task in ('tutor','correct','translate','vocab','explain','examples','practice','roleplay','writing_review')),
   learner_level text not null check (learner_level in ('A1','A2','B1','B2')),
   error_tags text[] not null default '{}' check (cardinality(error_tags)<=5 and error_tags <@ array['articles','gender','plural','vocabulary','word_order','verb_conjugation','present_tense','perfect_tense','case_nominative','case_accusative','case_dative','prepositions','adjective_endings','pronunciation','listening','speaking','writing','reading','comprehension','sentence_structure','register','spelling','translation','grammar','fluency','roleplay','other']::text[]),
   skill_tags text[] not null default '{}' check (cardinality(skill_tags)<=5 and skill_tags <@ array['articles','gender','plural','vocabulary','word_order','verb_conjugation','present_tense','perfect_tense','case_nominative','case_accusative','case_dative','prepositions','adjective_endings','pronunciation','listening','speaking','writing','reading','comprehension','sentence_structure','register','spelling','translation','grammar','fluency','roleplay','other']::text[]),
