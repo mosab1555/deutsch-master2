@@ -40,6 +40,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - [ ] Owner approves restoring the paused staging project (restoration may incur project usage charges).
 - [ ] Set `OPENAI_API_KEY` only in Supabase Edge Function secrets. Never commit it or place it in browser code.
 - [ ] Apply `supabase/migrations/20261218000000_ai_core.sql` to staging only.
+- [ ] Run `supabase test db --file supabase/tests/ai_core_rls_test.sql --linked` against Staging only; never point this pgTAP suite at production.
 - [ ] Deploy `supabase/functions/ai-core/index.ts` to staging as `ai-core`, keeping JWT verification enabled for user-session calls.
 - [ ] Verify signed-in request success and guest/unauthenticated rejection.
 - [ ] Verify new Supabase key header handling and legacy-key fallback in the deployed runtime.
