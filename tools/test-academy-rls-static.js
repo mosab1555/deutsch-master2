@@ -52,7 +52,7 @@ const TAP = "supabase/tests/academy_core_rls_test.sql";
 const MIG = "supabase/migrations/20261015000000_academy_core.sql";
 const RB = "supabase/manual/20261015_academy_core_rollback.sql";
 const BASE = "supabase/migration.sql";
-const HARDEN = "supabase/migrations/20261218133000_rls_policy_security_hardening.sql";
+const HARDEN = "supabase/migrations/20261218131636_rls_policy_security_hardening.sql";
 
 // ---------- S1: files exist ----------
 const tap = read(TAP), mig = read(MIG), rb = read(RB), base = read(BASE), harden = read(HARDEN);
