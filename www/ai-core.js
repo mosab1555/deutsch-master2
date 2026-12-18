@@ -13,7 +13,6 @@
     const r=await c.functions.invoke("ai-core",{body:body});if(r.error){let code="";try{const response=r.error.context,copy=response&&typeof response.clone==="function"?response.clone():null,detail=copy?await copy.json():null;if(detail&&typeof detail.error==="string")code=detail.error;}catch(e){}if(code)throw new Error(code==="UNAUTHORIZED"?"AI_AUTH_REQUIRED":code);}if(!r.data||r.data.ok!==true||!r.data.result)throw new Error(r.data&&r.data.error||"AI_REQUEST_FAILED");return r.data.result;
   }
   async function askTutor(mode,message,context){
-    if(mode==="vocab")return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
     const c=authClient();if(!(await hasSession(c)))return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
     const result=await call(TASKS[mode]||"tutor",message,context);return {aiResult:result};
   }
