@@ -4,7 +4,7 @@
 --   Local:   supabase test db --file supabase/tests/ai_core_rls_test.sql
 --   Staging: supabase test db --file supabase/tests/ai_core_rls_test.sql --linked
 --
--- Requires migration 20261218000000_ai_core.sql to be applied first.
+-- Requires migration 20261218125520_ai_core.sql to be applied first.
 -- Uses fake auth.users fixtures and rolls the entire transaction back.
 -- Proves table grants, RLS, invoker RPC permissions, per-user/platform quota,
 -- bounded learning history, cascade behavior, and absence of transcript fields.
