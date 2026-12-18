@@ -394,11 +394,12 @@ function renderStudyDash(){
 const TutorAPI={
   backend:"local",
   remote:null,
-  ask(mode,text){
-    if(this.backend==="remote"&&this.remote&&this.remote.ask)return this.remote.ask(mode,text);
+  ask(mode,text,context){
+    if(this.backend==="remote"&&this.remote&&this.remote.ask)return this.remote.ask(mode,text,context||{});
     return Promise.resolve(TutorLocal.ask(mode,text));
   }
 };
+try{if(typeof window!=="undefined")window.TutorAPI=TutorAPI;}catch(e){}
 const TutorLocal={
   findNoun(tok){
     const clean=tok.replace(/^[.,!?;:"]+|[.,!?;:"]+$/g,"");
@@ -471,6 +472,7 @@ const TutorLocal={
     return [{de:w.ex||w.de+".",ar:w.exAr||w.ar}];
   }
 };
+try{if(typeof window!=="undefined")window.TutorLocal=TutorLocal;}catch(e){}
 const TUTOR_CONV=[
 {bot:"Hallo! Wie heißt du?",ar:"أهلًا! ما اسمك؟",hint:"أجب: Ich heiße ...",keys:["heiße","heisse","bin"],ok:"ممتاز! تعريف بالنفس واضح. 🎉",no:"حاول: Ich heiße + اسمك."},
 {bot:"Woher kommst du?",ar:"من أين أنت؟",hint:"أجب: Ich komme aus ...",keys:["komme","aus"],ok:"رائع! استخدمت aus بشكل صحيح.",no:"حاول: Ich komme aus + بلدك."},
@@ -481,9 +483,9 @@ const TUTOR_CONV=[
 function tutorStats(){try{if(!S.tutorStats)S.tutorStats={turns:0,ok:0,scen:{}};return S.tutorStats;}catch(e){return {turns:0,ok:0,scen:{}};}}
 function renderTutor(){
   ensureStudy();
-  $("tutorBox").innerHTML='<div class="panel glass"><h3>🤖 AI German Tutor (محلي)</h3><div class="muted">مساعد يعمل داخل جهازك. للأوضاع المتقدمة يمكن ربط API لاحقًا بدون مفاتيح في الواجهة.</div>'
+  $("tutorBox").innerHTML='<div class="panel glass"><h3>🤖 AI Teacher — المدرس الشخصي</h3><div class="muted">مدرس ألماني يتكيف مع مستواك ويشرح أخطاءك. يعمل محليًا للضيف، وبالذكاء الاصطناعي للحساب المسجل.</div>'
   +'<div class="row-flex" id="tutorModes">'+[["correct","تصحيح"],["translate","ترجمة"],["vocab","كلمة"],["conv","محادثة"],["explain","اشرح"],["examples","أمثلة"]].map(m=>'<button class="btn btn-ghost sm" data-tm="'+m[0]+'">'+m[1]+'</button>').join("")
-  +'<select id="tutorLevel" title="مستوى المحادثة"><option value="A1">A1 🟢</option><option value="A2">A2 🟡</option></select></div>'
+  +'<select id="tutorLevel" title="مستوى المحادثة"><option value="A1">A1 🟢</option><option value="A2">A2 🟡</option><option value="B1">B1 🔵</option><option value="B2">B2 🟣</option></select></div>'
   +'<div class="quiz-write"><input type="text" id="tutorIn" placeholder="اكتب بالألمانية..."><button class="btn btn-primary sm" id="tutorGo">إرسال ➤</button></div>'
   +'<div id="tutorOut"></div><h4>📜 آخر المحادثات</h4><div id="tutorHist"></div></div>';
   let mode="correct";
@@ -506,9 +508,14 @@ function renderTutor(){
   hist();
   const run=()=>{
     const q=$("tutorIn").value.trim();if(!q)return;
-    TutorAPI.ask(mode,q).then(r=>{
+    TutorAPI.ask(mode,q,{level:S.tutorLevel||"A1",uiLanguage:S.uiLang||"ar",history:(S.tutor.hist||[]).slice(-6)}).then(r=>{
       let a="";
-      if(mode==="correct"){
+      if(r&&r.aiResult){
+        const z=r.aiResult;
+        const ex=Array.isArray(z.examples)?z.examples.slice(0,3).map(e=>"🇩🇪 "+escapeHtml(e.german||"")+"<br>🇪🇬 "+escapeHtml(e.arabic||"")).join("<br>"):"";
+        a=(z.answer?escapeHtml(z.answer):"")+(z.answer_ar?"<br><span class=muted>"+escapeHtml(z.answer_ar)+"</span>":"")+(z.corrected_text?"<br><b>التصحيح:</b> "+escapeHtml(z.corrected_text):"")+(z.explanation?"<br><b>الشرح:</b> "+escapeHtml(z.explanation):"")+(ex?"<hr>"+ex:"")+(z.next_question?"<br><b>سؤال متابعة:</b> "+escapeHtml(z.next_question):"");
+        if(mode==="correct"&&z.is_correct===false)addXP(2,"tutor");
+      }else if(mode==="correct"){
         a=(r.ok?"✅ صحيح! ممتاز.":"❌ يحتاج تصحيح.")+"<br>✅ "+escapeHtml(r.corrected)
           +(r.issues.length?"<br>لماذا؟<br>• "+r.issues.map(escapeHtml).join("<br>• "):"")
           +(r.fixes.length?"<br>💡 "+r.fixes.map(escapeHtml).join("<br>💡 "):"");
