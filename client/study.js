@@ -193,9 +193,9 @@ function refreshLangViews(){
 function tv(k){try{const L=S.uiLang||"ar";const d=I18N[L]||{};if(d[k]!==undefined&&d[k]!==null&&d[k]!=="")return d[k];const a=(I18N.ar||{})[k];if(a!==undefined&&a!==null&&a!=="")return a;return null;}catch(e){return null;}}
 function t(k){const v=tv(k);return v===null?k:v;}
 /* Dedicated AI Center navigation and page labels. */
-Object.assign(I18N.ar,{"ai-center":"مركز الذكاء الاصطناعي",nav_ai_center:"مركز الذكاء الاصطناعي",ai_center_title:"🧠 مركز الذكاء الاصطناعي"});
-Object.assign(I18N.en,{"ai-center":"AI Learning Center",nav_ai_center:"AI Learning Center",ai_center_title:"🧠 AI Learning Center"});
-Object.assign(I18N.de,{"ai-center":"KI-Lernzentrum",nav_ai_center:"KI-Lernzentrum",ai_center_title:"🧠 KI-Lernzentrum"});
+Object.assign(I18N.ar,{"ai-center":"مركز الذكاء الاصطناعي",nav_ai_center:"مركز الذكاء الاصطناعي",ai_center_title:"🧠 مركز الذكاء الاصطناعي",toolkit_ai_help:"افتح مركز الذكاء الاصطناعي لشرح القواعد وتصحيح الجمل والتدريب المتكيف حسب مستواك."});
+Object.assign(I18N.en,{"ai-center":"AI Learning Center",nav_ai_center:"AI Learning Center",ai_center_title:"🧠 AI Learning Center",toolkit_ai_help:"Open the AI Learning Center for grammar coaching, sentence correction and adaptive practice."});
+Object.assign(I18N.de,{"ai-center":"KI-Lernzentrum",nav_ai_center:"KI-Lernzentrum",ai_center_title:"🧠 KI-Lernzentrum",toolkit_ai_help:"Öffne das KI-Lernzentrum für Grammatik, Satzkorrektur und adaptives Üben."});
 
 function applyLang(){
   try{
