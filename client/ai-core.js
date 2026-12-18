@@ -92,5 +92,106 @@
       finally{send.disabled=false;applyLanguage();input.focus();}
     });
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountAssistant,{once:true});else mountAssistant();
+  /* Dedicated AI Center: task-specific, adaptive, account-scoped, ephemeral chat. */
+  function mountCenter(){
+    const root=document.getElementById("aiCenterRoot");
+    if(!root||root.dataset.mounted==="true")return;
+    root.dataset.mounted="true";
+    const MODES=[
+      {id:"practice",icon:"🎯",ar:"تدريب متكيف",en:"Adaptive practice",de:"Adaptives Üben"},
+      {id:"roleplay",icon:"🗣️",ar:"محادثة واقعية",en:"Roleplay",de:"Rollenspiel"},
+      {id:"correct",icon:"✍️",ar:"تصحيح الجمل",en:"Sentence correction",de:"Satzkorrektur"},
+      {id:"explain",icon:"📘",ar:"شرح القواعد",en:"Grammar coach",de:"Grammatik erklären"},
+      {id:"vocab",icon:"🧠",ar:"مدرّس المفردات",en:"Vocabulary coach",de:"Wortschatztrainer"},
+      {id:"translate",icon:"🌍",ar:"ترجمة دقيقة",en:"Translation",de:"Übersetzung"},
+      {id:"examples",icon:"🧩",ar:"أمثلة طبيعية",en:"Natural examples",de:"Natürliche Beispiele"},
+      {id:"writing_review",icon:"📝",ar:"مراجعة الكتابة",en:"Writing review",de:"Schreibkorrektur"}
+    ];
+    const COPY={
+      ar:{eyebrow:"DEUTSCH MASTER • AI LAB",title:"مدرّسك الألماني الشخصي",sub:"تدريب ذكي يتكيّف مع مستواك، يشرح سبب الخطأ، ويختبرك خطوة بخطوة بدل إعطائك الإجابة وخلاص.",ready:"جاهز للحساب المسجّل",login:"سجّل الدخول لتفعيل المدرّس السحابي",level:"مستواك الألماني",mode:"اختر طريقة التعلّم",context:"سياق التعلّم",contextHint:"سأراعي آخر صفحة كنت تذاكرها ومستواك المحدد.",selection:"اشرح النص المحدد",clear:"محادثة جديدة",intro:"أهلًا! اختار وضع التعلّم، واكتب سؤالك أو ابدأ تمرينًا. في التدريب والمحادثة هسألك سؤالًا واحدًا كل مرة، وأقيّم إجابتك قبل ما نكمل.",privacy:"المحادثة مؤقتة داخل الصفحة ولا تُحفظ كنص في سجل تقدمك. بعد تقييم الإجابة قد تُحفظ إشارات مهارية محدودة فقط لتحسين التدريب التالي.",adaptive:"تعلّم متكيف",adaptiveDesc:"يستخدم أنماط المهارات والأخطاء السابقة — دون حفظ نصوص إجاباتك — لاختيار شرح وتمرين أنسب.",placeholder:"اكتب بالألمانية أو العربية… أو اطلب تمرينًا",send:"إرسال",thinking:"المدرّس يفكر…",loginNeeded:"سجّل الدخول من زر الحساب لاستخدام الذكاء الاصطناعي السحابي.",selectFirst:"حدد كلمة أو جملة ألمانية من الصفحة أولًا.",selectedPrefix:"اشرح النص الألماني المحدد لمستوى",next:"السؤال التالي:",correction:"التصحيح:",explanation:"الشرح:",examples:"أمثلة:",correct:"إجابة صحيحة",review:"نراجعها معًا",modePractice:"ابدأ تمرينًا واحدًا مناسبًا لمستواي، ولا تكشف الإجابة حتى أحاول.",modeRoleplay:"ابدأ موقف محادثة واقعيًا في ألمانيا. اسألني سؤالًا واحدًا بالألمانية وانتظر إجابتي.",suggestions:["اختبرني في Akkusativ وDativ","اشرح الفرق بين sein و haben في Perfekt","صحح: Ich gehe gestern zur Schule","ابدأ محادثة في السوبر ماركت"]},
+      en:{eyebrow:"DEUTSCH MASTER • AI LAB",title:"Your personal German teacher",sub:"Adaptive practice that meets your level, explains why an answer is wrong, and teaches one step at a time.",ready:"Ready for signed-in learner",login:"Sign in to activate cloud AI",level:"German level",mode:"Choose a learning mode",context:"Learning context",contextHint:"I'll consider the last learning page you visited and your selected level.",selection:"Explain selected text",clear:"New conversation",intro:"Welcome! Choose a learning mode and ask a question or start a practice. In practice and roleplay, I'll ask one question at a time and assess your answer before moving on.",privacy:"Conversation text stays temporarily in this page and is not saved as learning history. After an evaluated answer, only limited skill signals may be stored to improve future practice.",adaptive:"Adaptive learning",adaptiveDesc:"Uses recent skill and error patterns — not your answer text — to choose more relevant explanations and exercises.",placeholder:"Write in German or English… or request an exercise",send:"Send",thinking:"Your teacher is thinking…",loginNeeded:"Sign in using the account button to use cloud AI.",selectFirst:"Select a German word or sentence on the page first.",selectedPrefix:"Explain the selected German text for level",next:"Next question:",correction:"Correction:",explanation:"Explanation:",examples:"Examples:",correct:"Correct answer",review:"Let's review it",modePractice:"Give me one exercise for my level. Do not reveal the answer until I try.",modeRoleplay:"Start a realistic conversation in Germany. Ask one German question at a time and wait for my reply.",suggestions:["Quiz me on Akkusativ and Dativ","Explain sein vs haben in the Perfekt","Correct: Ich gehe gestern zur Schule","Start a supermarket conversation"]},
+      de:{eyebrow:"DEUTSCH MASTER • AI LAB",title:"Dein persönlicher Deutschlehrer",sub:"Adaptives Training auf deinem Niveau: Fehler verstehen, Schritt für Schritt üben und Antworten gezielt verbessern.",ready:"Bereit für angemeldete Lernende",login:"Anmelden, um Cloud-KI zu aktivieren",level:"Dein Deutschniveau",mode:"Lernmodus wählen",context:"Lernkontext",contextHint:"Ich berücksichtige dein zuletzt besuchtes Lernmodul und dein Niveau.",selection:"Markierten Text erklären",clear:"Neues Gespräch",intro:"Willkommen! Wähle einen Lernmodus und stelle eine Frage oder starte eine Übung. Beim Üben und Rollenspiel stelle ich jeweils eine Frage und bewerte deine Antwort, bevor wir fortfahren.",privacy:"Der Gesprächstext bleibt nur vorübergehend auf dieser Seite und wird nicht als Lernverlauf gespeichert. Nach einer bewerteten Antwort können nur begrenzte Kompetenzsignale gespeichert werden.",adaptive:"Adaptives Lernen",adaptiveDesc:"Nutzt aktuelle Kompetenz- und Fehlermuster — nicht deinen Antworttext — für passendere Erklärungen und Übungen.",placeholder:"Schreibe auf Deutsch oder Englisch…",send:"Senden",thinking:"Der Lehrer denkt nach…",loginNeeded:"Melde dich über die Konto-Schaltfläche an, um Cloud-KI zu nutzen.",selectFirst:"Wähle zuerst ein deutsches Wort oder einen Satz aus.",selectedPrefix:"Erkläre den markierten deutschen Text für Niveau",next:"Nächste Frage:",correction:"Korrektur:",explanation:"Erklärung:",examples:"Beispiele:",correct:"Richtige Antwort",review:"Lass uns das wiederholen",modePractice:"Gib mir eine Übung für mein Niveau. Zeige die Lösung erst nach meinem Versuch.",modeRoleplay:"Starte ein realistisches Gespräch in Deutschland. Stelle eine deutsche Frage und warte auf meine Antwort.",suggestions:["Teste mich zu Akkusativ und Dativ","Erkläre sein und haben im Perfekt","Korrigiere: Ich gehe gestern zur Schule","Starte ein Gespräch im Supermarkt"]}
+    };
+    let mode="practice",busy=false,centerHistory=[];
+    root.innerHTML='<div class="dm-ai-center"><section class="dm-ai-center-hero"><div class="dm-ai-center-eyebrow" id="dmAiCEyebrow"></div><div class="dm-ai-center-hero-main"><div><h3 id="dmAiCTitle"></h3><p id="dmAiCSub"></p></div><div class="dm-ai-center-orb" aria-hidden="true">🧠</div></div><div class="dm-ai-center-status" id="dmAiCStatus" role="status"></div></section><div class="dm-ai-center-grid"><aside class="dm-ai-center-tools"><div class="dm-ai-center-section-title" id="dmAiCModeTitle"></div><div class="dm-ai-mode-grid" id="dmAiCModes"></div><label class="dm-ai-center-level"><span id="dmAiCLevelLabel"></span><select id="dmAiCLevel"><option value="A1">A1 · Anfänger</option><option value="A2">A2 · Grundstufe</option><option value="B1">B1 · Mittelstufe</option><option value="B2">B2 · Fortgeschritten</option></select></label><div class="dm-ai-adaptive-card"><strong id="dmAiCAdaptive"></strong><p id="dmAiCAdaptiveDesc"></p></div><div class="dm-ai-privacy" id="dmAiCPrivacy"></div></aside><section class="dm-ai-center-workspace"><div class="dm-ai-center-toolbar"><div><strong id="dmAiCContext"></strong><small id="dmAiCContextHint"></small></div><div class="dm-ai-center-toolbar-actions"><button type="button" class="dm-ai-center-quiet" id="dmAiCSelection"></button><button type="button" class="dm-ai-center-quiet" id="dmAiCClear"></button></div></div><div class="dm-ai-center-log" id="dmAiCLog" role="log" aria-live="polite" aria-relevant="additions text"><div class="dm-ai-center-message assistant dm-ai-center-intro" id="dmAiCIntro"></div></div><div class="dm-ai-center-suggestions" id="dmAiCSuggestions"></div><form class="dm-ai-center-composer" id="dmAiCForm"><textarea id="dmAiCInput" maxlength="1600" rows="3"></textarea><div class="dm-ai-center-composer-actions"><span id="dmAiCCount">0 / 1600</span><button class="dm-ai-center-send" id="dmAiCSend" type="submit"></button></div></form></section></div></div>';
+    const $=id=>root.querySelector("#"+id),log=$("dmAiCLog"),input=$("dmAiCInput"),send=$("dmAiCSend"),level=$("dmAiCLevel");
+    function lang(){return COPY[uiLanguage()]?uiLanguage():"ar";}
+    function activePage(){return String(window.DM_AI_LAST_PAGE||"dashboard").slice(0,80);}
+    function renderModeButtons(){$("dmAiCModes").innerHTML=MODES.map(m=>'<button type="button" class="dm-ai-mode'+(m.id===mode?' active':'')+'" data-ai-mode="'+m.id+'" aria-pressed="'+(m.id===mode?'true':'false')+'"><span>'+m.icon+'</span><b>'+esc(m[lang()])+'</b></button>').join("");}
+    function applyLanguage(){
+      const c=COPY[lang()];
+      $("dmAiCEyebrow").textContent=c.eyebrow;$("dmAiCTitle").textContent=c.title;$("dmAiCSub").textContent=c.sub;
+      $("dmAiCModeTitle").textContent=c.mode;$("dmAiCLevelLabel").textContent=c.level;
+      $("dmAiCAdaptive").textContent=c.adaptive;$("dmAiCAdaptiveDesc").textContent=c.adaptiveDesc;
+      $("dmAiCPrivacy").textContent=c.privacy;$("dmAiCContext").textContent=c.context;
+      $("dmAiCContextHint").textContent=c.contextHint+" ("+activePage()+")";
+      $("dmAiCSelection").textContent=c.selection;$("dmAiCClear").textContent=c.clear;
+      $("dmAiCIntro").textContent=c.intro;$("dmAiCInput").placeholder=c.placeholder;
+      $("dmAiCSend").textContent=c.send;$("dmAiCStatus").textContent=c.login;
+      renderModeButtons();
+      $("dmAiCSuggestions").innerHTML=c.suggestions.map((x,i)=>'<button type="button" class="dm-ai-center-suggestion" data-ai-prompt="'+i+'">'+esc(x)+'</button>').join("");
+    }
+    function addMessage(role,content,html){
+      const node=document.createElement("div");node.className="dm-ai-center-message "+role;
+      if(html)node.innerHTML=content;else node.textContent=content;
+      log.appendChild(node);log.scrollTop=log.scrollHeight;return node;
+    }
+    function renderResult(result){
+      const c=COPY[lang()],parts=[];
+      if(result.evaluated_attempt)parts.push('<div class="dm-ai-evaluation '+(result.is_correct?'correct':'review')+'">'+(result.is_correct?c.correct:c.review)+'</div>');
+      parts.push(answerHtml(result,{correction:c.correction,explanation:c.explanation,examples:c.examples,nextQuestion:c.next}));
+      const tags=[].concat(result.error_tags||[],result.skill_tags||[]).filter(Boolean).slice(0,8);
+      if(tags.length)parts.push('<div class="dm-ai-center-tags">'+tags.map(tg=>'<span>'+esc(tg)+'</span>').join("")+'</div>');
+      return parts.join("");
+    }
+    async function refreshStatus(){
+      const uid=await sessionUserId(authClient());
+      $("dmAiCStatus").textContent=uid?COPY[lang()].ready:COPY[lang()].login;
+      $("dmAiCStatus").classList.toggle("is-ready",!!uid);
+    }
+    function setMode(next){
+      if(!MODES.some(m=>m.id===next))return;mode=next;renderModeButtons();
+      const c=COPY[lang()];
+      input.placeholder=mode==="practice"?c.modePractice:mode==="roleplay"?c.modeRoleplay:c.placeholder;
+    }
+    $("dmAiCModes").addEventListener("click",e=>{const b=e.target.closest("[data-ai-mode]");if(b)setMode(b.getAttribute("data-ai-mode"));});
+    $("dmAiCSuggestions").addEventListener("click",e=>{const b=e.target.closest("[data-ai-prompt]");if(!b)return;input.value=COPY[lang()].suggestions[Number(b.getAttribute("data-ai-prompt"))]||"";$("dmAiCCount").textContent=input.value.length+" / 1600";input.focus();});
+    input.addEventListener("input",()=>{$("dmAiCCount").textContent=input.value.length+" / 1600";});
+    level.value=(window.S&&["A1","A2","B1","B2"].includes(S.tutorLevel)?S.tutorLevel:"A1");
+    level.addEventListener("change",()=>{try{if(window.S){S.tutorLevel=level.value;if(window.Store&&Store.save)Store.save();}}catch(e){}});
+    $("dmAiCClear").addEventListener("click",()=>{centerHistory=[];log.querySelectorAll(".dm-ai-center-message:not(.dm-ai-center-intro)").forEach(n=>n.remove());});
+    $("dmAiCSelection").addEventListener("click",()=>{
+      let selected="";try{selected=String(window.getSelection?window.getSelection():"").trim().slice(0,900);}catch(e){}
+      if(!selected){addMessage("assistant",COPY[lang()].selectFirst);return;}
+      input.value=(COPY[lang()].selectedPrefix+" "+level.value+":\n"+selected).slice(0,1600);$("dmAiCCount").textContent=input.value.length+" / 1600";input.focus();
+    });
+    root.addEventListener("click",e=>{const b=e.target.closest("[data-setlang]");if(b)setTimeout(applyLanguage,0);});
+    document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest(".nav-item[data-page]"):null;if(b&&b.dataset.page!=="ai-center")window.DM_AI_LAST_PAGE=b.dataset.page;});
+    window.addEventListener("dm-ai-session-reset",()=>{centerHistory=[];log.querySelectorAll(".dm-ai-center-message:not(.dm-ai-center-intro)").forEach(n=>n.remove());refreshStatus();});
+    $("dmAiCForm").addEventListener("submit",async e=>{
+      e.preventDefault();if(busy)return;
+      let q=input.value.trim();
+      if(!q&&mode==="practice")q=COPY[lang()].modePractice;
+      if(!q&&mode==="roleplay")q=COPY[lang()].modeRoleplay;
+      if(!q)return;
+      busy=true;send.disabled=true;send.textContent=COPY[lang()].thinking;
+      input.value="";$("dmAiCCount").textContent="0 / 1600";addMessage("user",q);
+      const pending=addMessage("assistant",COPY[lang()].thinking);
+      try{
+        const uid=await sessionUserId(authClient());if(!uid)throw new Error("AI_AUTH_REQUIRED");
+        const context={level:level.value,uiLanguage:lang(),pageContext:activePage(),history:centerHistory};
+        const result=await call(mode,q,context);
+        pending.remove();addMessage("assistant",renderResult(result),true);
+        const summary=[result.answer,result.answer_ar,result.corrected_text,result.explanation].filter(Boolean).join("\n").slice(0,700);
+        centerHistory.push({role:"user",content:q},{role:"assistant",content:summary,task:mode});
+        centerHistory=centerHistory.slice(-8);
+        refreshStatus();
+      }catch(err){pending.remove();addMessage("assistant",userMessage(err));}
+      finally{busy=false;send.disabled=false;send.textContent=COPY[lang()].send;input.focus();}
+    });
+    applyLanguage();refreshStatus();
+    try{if(window.DM_AI_LAST_PAGE==null)window.DM_AI_LAST_PAGE="dashboard";}catch(e){}
+  }
+
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",mountAssistant,{once:true});document.addEventListener("DOMContentLoaded",mountCenter,{once:true});}else{mountAssistant();mountCenter();}
 })();
