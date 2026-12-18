@@ -38,6 +38,12 @@ check("Learning signal table has RLS and owner filter",sql.includes("enable row 
 check("Quota function is invoker and service-role-only",sql.includes("security invoker")&&sql.includes("usage_row.request_count<p_limit")&&sql.includes("to service_role"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
 check("Tutor history preserves both user and assistant turns",js.includes('rows.push({role:"user",content:q})')&&js.includes('rows.push({role:"assistant",content:a})')&&js.includes("rows.slice(-8)"));
+const aiTestContext={window:{},document:{readyState:"loading",addEventListener:()=>{}}};
+vm.createContext(aiTestContext);
+try{vm.runInContext(js,aiTestContext,{timeout:1000});}catch(e){}
+const normalized=aiTestContext.window.AICore&&aiTestContext.window.AICore.normalizeHistory([{q:"Wie heißt du?",a:"Ich heiße Mosab."},{q:"Wo wohnst du?",a:"Ich wohne in Alexandria."}]);
+check("legacy tutor history converts to alternating user and assistant messages",JSON.stringify(normalized)==='[{"role":"user","content":"Wie heißt du?"},{"role":"assistant","content":"Ich heiße Mosab."},{"role":"user","content":"Wo wohnst du?"},{"role":"assistant","content":"Ich wohne in Alexandria."}]');
+check("normalized AI history is bounded to eight messages",Array.isArray(normalized)&&aiTestContext.window.AICore.normalizeHistory(Array.from({length:6},(_,i)=>({q:"q"+i,a:"a"+i}))).length===8);
 check("AI refusals are handled explicitly",edge.includes("function hasRefusal(data)")&&edge.includes('fail("AI_REFUSED",422,origin)')&&js.includes("AI_REFUSED"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
