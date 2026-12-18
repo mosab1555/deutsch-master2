@@ -70,6 +70,7 @@ check("Quota enforces atomic per-user and platform-wide daily budgets",sql.inclu
 check("Quota counters have indexes and 90-day retention",sql.includes("ai_global_daily_usage")&&sql.includes("ai_daily_usage_date_idx")&&sql.includes("usage_date < p_day - 90"));
 check("Learning event writes use a server-only invoker RPC with per-user retention",sql.includes("record_ai_learning_event")&&sql.includes("pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0))")&&sql.includes("limit 300")&&sql.includes("from public,anon,authenticated")&&sql.includes("to service_role")&&edge.includes("/rest/v1/rpc/record_ai_learning_event"));
 check("Learning event retention function has valid dollar-quoted SQL body",sql.includes("as $function$")&&sql.includes("$function$;"));
+check("Global quota SQL function has a valid tagged dollar-quoted body",sql.includes("as $quota$")&&sql.includes("$quota$;")&&!sql.includes("as $\\n")&&!sql.includes("\\n$;"));
 check("Correct answers do not accumulate false error tags",edge.includes("p_error_tags:result.is_correct?[]:result.error_tags.slice(0,5)"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
 check("Tutor history preserves user and assistant turns plus task metadata only for AI replies",js.includes('rows.push({role:"user",content:q})')&&js.includes('assistant.task=task;rows.push(assistant)')&&js.includes("rows.slice(-8)")&&study.includes('if(r&&r.aiResult){usingAIHistory=true;remoteTutorHistory.push(tutorEntry);'));
