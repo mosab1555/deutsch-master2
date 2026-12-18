@@ -16,3 +16,7 @@
 .dm-ai-send:disabled{opacity:.55;cursor:wait}.dm-ai-note{font-size:11px;opacity:.68;padding:0 14px 10px}
 .dm-ai-answer{line-height:1.9}.dm-ai-history-item{padding:8px 0;border-bottom:1px solid rgba(130,145,175,.18);line-height:1.7}
 @media(max-width:600px){.dm-ai-launcher{inset-inline-start:12px;bottom:12px;padding:12px 14px}.dm-ai-panel{inset-inline-start:8px;bottom:70px;width:calc(100vw - 16px);height:min(560px,calc(100dvh - 88px));border-radius:16px}}
+.dm-ai-tools{display:flex;justify-content:flex-start;padding:0 12px 8px}
+.dm-ai-context{border:1px solid rgba(22,140,141,.5);border-radius:10px;padding:7px 10px;background:rgba(22,140,141,.1);color:inherit;font:600 12px system-ui,sans-serif;cursor:pointer}
+.dm-ai-context:hover{background:rgba(22,140,141,.2)}
+.dm-ai-context:focus-visible,.dm-ai-close:focus-visible,.dm-ai-launcher:focus-visible,.dm-ai-send:focus-visible{outline:2px solid #49c8c8;outline-offset:2px}
