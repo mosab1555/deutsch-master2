@@ -44,6 +44,7 @@ const boundedRows=edgeContext.historyRows([{role:"user",content:"u0"},...Array.f
 check("server-side history is bounded by message count and size",boundedRows.length===8&&boundedRows.every(x=>x.content.length<=700));
 const validShape={answer:"",answer_ar:"",corrected_text:"",is_correct:false,evaluated_attempt:true,explanation:"",examples:[{german:"Guten Tag.",arabic:"مرحبًا."}],next_question:"",error_tags:["articles"],skill_tags:["grammar"]};
 check("AI result validator requires an explicit assessment flag",edgeContext.validResult(validShape)&&!edgeContext.validResult((()=>{const x=Object.assign({},validShape);delete x.evaluated_attempt;return x;})()));
+check("Non-assessment task modes are explicitly forbidden from recording attempts",edge.includes("for tutor, translation, vocabulary lookup, explanation, examples")&&edge.includes("Never infer that an attempt occurred from conversation history alone"));
 const invalidShape=Object.assign({},validShape,{examples:[{german:"Hallo"}]});
 check("AI result validator rejects malformed examples and oversized tags",!edgeContext.validResult(invalidShape)&&!edgeContext.validResult(Object.assign({},validShape,{skill_tags:["x".repeat(81)]})));
 check("persisted AI learning tags use a fixed taxonomy",edge.includes("const LEARNING_TAGS=[")&&edge.includes("enum:LEARNING_TAGS")&&edgeContext.validResult(Object.assign({},validShape,{error_tags:["articles"]}))&&!edgeContext.validResult(Object.assign({},validShape,{error_tags:["learner-private-text"]})));
