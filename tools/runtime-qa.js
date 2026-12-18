@@ -408,7 +408,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---- SPEAK-003 actual speaking page (the old Talk page was removed) ---- */
   await cdp.ev("showPage('speak')"); await sleep(700);
-  const speakScenario = await cdp.ev("(()=>JSON.stringify({active:!!document.querySelector('#page-speak.active'),input:!!document.getElementById('spIn'),mic:!!document.getElementById('spMic'),text:(document.getElementById('speakBox')||{}).textContent||''}))()");
+  const speakScenario = await cdp.ev("(()=>JSON.stringify({active:!!document.querySelector('#page-speak.active'),input:!!document.getElementById('spIn'),mic:!!document.getElementById('spMic'),text:(document.getElementById('spBox')||{}).textContent||''}))()");
   let speakEvidence={};try{speakEvidence=JSON.parse(speakScenario);}catch(e){}
   rec("SPEAK-003", "speaking page exposes a real prompt and response controls", speakEvidence.active===true && speakEvidence.input===true && speakEvidence.mic===true && String(speakEvidence.text).trim().length>10, JSON.stringify({active:speakEvidence.active,input:speakEvidence.input,mic:speakEvidence.mic,text:String(speakEvidence.text||'').slice(0,80)}));
 
