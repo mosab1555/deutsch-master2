@@ -1,0 +1,267 @@
+/* Deutsch Master — Premium UI refresh v1
+   Additive visual layer. Keeps existing page IDs, navigation hooks, and component behavior intact.
+   Palette: deep navy shell, crisp porcelain surfaces, royal blue actions, warm gold accents.
+*/
+:root{
+  --dm-ui-ink:#14213d;--dm-ui-muted:#64748b;--dm-ui-paper:#f5f7fc;
+  --dm-ui-card:#fff;--dm-ui-line:#e4eaf4;--dm-ui-blue:#315de8;
+  --dm-ui-blue2:#2448bd;--dm-ui-navy:#101a36;--dm-ui-gold:#e7b94f;
+  --dm-ui-radius:20px;--dm-ui-shadow:0 12px 34px rgba(25,42,78,.08);
+}
+html[data-theme="light"]{
+  --dm-ui-paper:#f5f7fc;--dm-ui-card:#fff;--dm-ui-line:#e4eaf4;
+  --dm-ui-ink:#14213d;--dm-ui-muted:#64748b;
+}
+html[data-theme="dark"]{
+  --dm-ui-paper:#0d1428;--dm-ui-card:#151f38;--dm-ui-line:rgba(160,180,220,.14);
+  --dm-ui-ink:#edf3ff;--dm-ui-muted:#a8b5ce;
+}
+body{background:var(--dm-ui-paper);color:var(--dm-ui-ink)}
+.bg-animated{opacity:.22}
+.app{background:transparent}
+.sidebar{
+  background:linear-gradient(180deg,#111d3b 0%,#0c1530 100%)!important;
+  border:0!important;border-inline-end:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:12px 0 38px rgba(7,15,36,.18)!important;
+  padding:22px 15px 18px!important;gap:12px!important;
+}
+.logo{padding:8px 10px 20px!important;border-bottom:1px solid rgba(255,255,255,.10)}
+.logo-mark{border-radius:15px!important;background:linear-gradient(145deg,#4d78ff,#20b9d5)!important;box-shadow:0 8px 22px rgba(49,93,232,.3)!important}
+.logo-title{color:#fff!important;font-size:16px!important;font-weight:900!important}
+.logo-sub{color:#aab8d5!important}
+.nav{gap:5px!important}
+.nav-group{color:#8294b8!important;font-size:10px!important;letter-spacing:1.2px!important;padding:16px 12px 7px!important}
+.nav-group::after{background:rgba(255,255,255,.10)!important}
+.nav-item{
+  color:#dbe5fb!important;border:1px solid transparent!important;border-radius:12px!important;
+  min-height:43px;padding:7px 10px!important;font-weight:650!important;
+}
+.nav-item .nav-ico{background:rgba(255,255,255,.07)!important;border:0!important;border-radius:10px!important}
+.nav-item:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.08)!important;transform:translateX(-2px)!important}
+.nav-item.active{
+  color:#fff!important;background:linear-gradient(100deg,rgba(65,108,242,.42),rgba(37,185,214,.16))!important;
+  border-color:rgba(112,151,255,.34)!important;box-shadow:inset 3px 0 #6c91ff,0 7px 20px rgba(0,0,0,.12)!important;
+}
+.nav-item.active .nav-ico{background:#315de8!important;box-shadow:none!important}
+.side-footer{border-top:1px solid rgba(255,255,255,.1);padding-top:14px}
+.level-chip{color:#c6d2e9!important}
+.topbar{
+  background:color-mix(in srgb,var(--dm-ui-card) 92%,transparent)!important;
+  border:1px solid var(--dm-ui-line)!important;border-radius:0 0 18px 18px!important;
+  box-shadow:0 5px 24px rgba(20,33,61,.05)!important;backdrop-filter:blur(18px)!important;
+}
+.search-wrap input{background:var(--dm-ui-paper)!important;border:1px solid var(--dm-ui-line)!important;border-radius:13px!important;color:var(--dm-ui-ink)!important}
+.icon-btn{border:1px solid var(--dm-ui-line)!important;border-radius:12px!important;background:var(--dm-ui-card)!important}
+.main{background:transparent!important}
+.content{max-width:1500px!important;padding:28px clamp(16px,3vw,42px) 60px!important}
+.page{min-width:0}
+.page-head,.panel,.glass{
+  border-color:var(--dm-ui-line)!important;border-radius:var(--dm-ui-radius)!important;
+  box-shadow:var(--dm-ui-shadow)!important;
+}
+html[data-theme="light"] .panel,html[data-theme="light"] .glass{background:var(--dm-ui-card)!important;color:var(--dm-ui-ink)}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .glass{background:var(--dm-ui-card);color:var(--dm-ui-ink)}
+.page-head{padding:20px 24px!important}
+.page-head h2{color:var(--dm-ui-ink)}
+.btn{border-radius:12px!important;font-weight:800!important;transition:transform .18s ease,box-shadow .18s ease!important}
+.btn-primary{background:linear-gradient(135deg,var(--dm-ui-blue),#4778ff)!important;box-shadow:0 7px 18px rgba(49,93,232,.22)!important}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(49,93,232,.28)!important}
+.cmd-hero{
+  border:1px solid var(--dm-ui-line)!important;border-radius:26px!important;
+  background:linear-gradient(118deg,#fff 0%,#f0f4ff 56%,#e8f7fb 100%)!important;
+  box-shadow:0 20px 55px rgba(25,42,78,.10)!important;color:#14213d!important;
+  overflow:hidden;
+}
+html[data-theme="dark"] .cmd-hero{background:linear-gradient(118deg,#182644 0%,#1b2d52 56%,#173b50 100%)!important;color:#edf3ff!important}
+.cmd-hero::before{background:radial-gradient(circle at 8% 8%,rgba(49,93,232,.13),transparent 36%),radial-gradient(circle at 92% 85%,rgba(32,185,213,.13),transparent 34%)!important}
+.cmd-brand b,.cmd-hero h1{color:inherit}
+.cmd-brand small,.cmd-sub,.cmd-trust{color:var(--dm-ui-muted)}
+html[data-theme="dark"] .cmd-brand small,html[data-theme="dark"] .cmd-sub,html[data-theme="dark"] .cmd-trust{color:#b9c8e2}
+.cmd-logo{background:linear-gradient(145deg,#315de8,#20b9d5)!important;box-shadow:0 10px 24px rgba(49,93,232,.22)!important}
+.hm-eyebrow{background:rgba(49,93,232,.08)!important;border-color:rgba(49,93,232,.18)!important;color:#315de8!important}
+html[data-theme="dark"] .hm-eyebrow{color:#b8cbff!important;background:rgba(90,130,255,.13)!important}
+.cmd-hero h1 .grad-text{background:linear-gradient(90deg,#315de8,#159bb8 68%,#c18b22)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.hm-visual{background:rgba(17,31,61,.045)!important;border-color:rgba(49,93,232,.12)!important;border-radius:22px!important}
+html[data-theme="dark"] .hm-visual{background:rgba(5,12,29,.22)!important}
+.orbit-core{box-shadow:0 0 36px rgba(49,93,232,.22)!important}
+.orbit-node{box-shadow:0 7px 18px rgba(20,33,61,.10)!important}
+.cmd-sec{margin-block:24px!important}
+.cmd-sec-head h2{color:var(--dm-ui-ink)!important;font-size:clamp(20px,2.4vw,26px)!important}
+.cmd-eyebrow{color:var(--dm-ui-blue)!important;background:rgba(49,93,232,.07)!important;border-color:rgba(49,93,232,.16)!important}
+.cmd-next,.cmd-mission,.cmd-spot,.cmd-mini,.cmd-group{border:1px solid var(--dm-ui-line)!important;border-radius:20px!important;box-shadow:var(--dm-ui-shadow)!important}
+.cmd-group{background:var(--dm-ui-card)!important}
+.cmd-feat,.cmd-stepbtn{border-radius:13px!important;transition:background .18s ease,transform .18s ease!important}
+.cmd-feat:hover,.cmd-stepbtn:hover{transform:translateY(-2px)!important}
+.stat-card,.stat,.card,.feature-card{border-radius:18px!important}
+input,select,textarea{border-radius:11px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(49,93,232,.55)!important;outline-offset:2px!important}
+@media(max-width:1100px){
+  .content{padding:22px 20px 48px!important}
+  .cmd-hero{gap:16px!important}
+}
+@media(max-width:820px){
+  .content{padding:16px 13px 42px!important}
+  .cmd-hero{grid-template-columns:1fr!important;padding:20px!important;border-radius:20px!important}
+  .hm-visual{max-width:560px;width:100%;margin-inline:auto}
+  .cmd-steps{grid-template-columns:1fr!important}
+  .topbar{border-radius:0 0 14px 14px!important}
+  .page-head{padding:16px!important}
+}
+@media(max-width:480px){
+  .content{padding:12px 10px 36px!important}
+  .cmd-hero h1{font-size:clamp(27px,8vw,36px)!important}
+  .cmd-cta{display:grid!important;grid-template-columns:1fr}
+  .cmd-cta .btn{width:100%;justify-content:center}
+  .cmd-trust{gap:9px 13px!important;font-size:12px!important}
+  .cmd-orbit{width:min(330px,100%)!important}
+  .cmd-next{grid-template-columns:1fr!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .cmd-ambient i,.orbit-ring.r1{animation:none!important}
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   PREMIUM EXPERIENCE PASS — all learning and academy surfaces
+   Motion is intentionally transform/opacity/shadow only.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --dm-motion-ease:cubic-bezier(.22,.8,.22,1);
+  --dm-motion-fast:180ms;
+  --dm-motion-mid:320ms;
+  --dm-motion-slow:520ms;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{transition:background-color .35s ease,color .35s ease}
+.page{transform-origin:50% 12%}
+.page.active{animation:dmPremiumPageIn .42s var(--dm-motion-ease) both}
+@keyframes dmPremiumPageIn{
+  from{opacity:0;transform:translate3d(0,12px,0);filter:blur(2px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@keyframes dmPremiumCardIn{
+  from{opacity:0;transform:translate3d(0,13px,0) scale(.99)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes dmPremiumShine{
+  0%{transform:translateX(120%)}
+  100%{transform:translateX(-120%)}
+}
+@keyframes dmPremiumPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(49,93,232,0)}
+  50%{box-shadow:0 0 0 5px rgba(49,93,232,.08)}
+}
+@keyframes dmPremiumFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+/* Shared surfaces across lessons, vocabulary, grammar, tests, AI and academy. */
+.panel,.glass,.card,.stat-card,.wcard,.vcard,.ref-card,.ref-topic,
+.quiz-card,.flash-card,.lesson-card,.word-card,.grammar-card,
+.level-card,.course-card,.academy-card,.teacher-card,.student-card,
+.report-card,.tbl-wrap,.table-wrap,.dm-ai-center-hero,.dm-ai-panel,
+.cmd-next,.cmd-mission,.cmd-spot,.cmd-mini,.cmd-group,.orbit-detail{
+  transition:transform var(--dm-motion-mid) var(--dm-motion-ease),
+    box-shadow var(--dm-motion-mid) var(--dm-motion-ease),
+    border-color var(--dm-motion-mid) ease,
+    background-color var(--dm-motion-mid) ease;
+}
+.panel,.glass,.card,.stat-card,.wcard,.vcard,.ref-card,.quiz-card,
+.flash-card,.lesson-card,.word-card,.grammar-card,.level-card,
+.course-card,.academy-card,.teacher-card,.student-card,.report-card{
+  border:1px solid var(--dm-ui-line);
+  border-radius:18px;
+}
+@media(hover:hover) and (pointer:fine){
+  .panel:hover,.glass:hover,.card:hover,.stat-card:hover,
+  .wcard:hover,.vcard:hover,.ref-card:hover,.quiz-card:hover,
+  .lesson-card:hover,.word-card:hover,.grammar-card:hover,
+  .level-card:hover,.course-card:hover,.academy-card:hover,
+  .teacher-card:hover,.student-card:hover,.report-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 18px 42px rgba(17,32,68,.13);
+    border-color:rgba(72,112,232,.28);
+  }
+  .btn:not(:disabled):hover,.icon-btn:not(:disabled):hover,
+  .mini-btn:not(:disabled):hover,.nav-item:hover{
+    transform:translateY(-2px);
+  }
+  .btn-primary:not(:disabled):hover{filter:saturate(1.12) brightness(1.04)}
+  .cmd-feat:hover,.cmd-stepbtn:hover{box-shadow:0 12px 28px rgba(49,93,232,.12)}
+}
+/* Every page heading gets a consistent editorial accent. */
+.page-head{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(115deg,rgba(49,93,232,.10),rgba(32,185,213,.055) 58%,rgba(231,185,79,.055))!important;
+}
+.page-head::after{
+  content:"";position:absolute;inset-inline-start:0;top:16%;bottom:16%;width:4px;
+  border-radius:0 6px 6px 0;background:linear-gradient(180deg,#315de8,#20b9d5,#e7b94f);
+  opacity:.9;z-index:-1;
+}
+.page-head h2{letter-spacing:-.025em}
+.page-head p,.page-head .muted{color:var(--dm-ui-muted)}
+/* Consistent controls and feedback states. */
+input,select,textarea{
+  transition:border-color var(--dm-motion-fast) ease,
+    box-shadow var(--dm-motion-fast) ease,
+    background-color var(--dm-motion-fast) ease;
+}
+input:hover,select:hover,textarea:hover{border-color:rgba(49,93,232,.42)}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--dm-ui-blue)!important;
+  box-shadow:0 0 0 4px rgba(49,93,232,.11)!important;
+}
+button:disabled,.btn:disabled{transform:none!important;filter:none!important;opacity:.55;cursor:not-allowed}
+button,.btn,[role="button"],a{ -webkit-tap-highlight-color:transparent }
+.btn:active,.icon-btn:active,.mini-btn:active,.nav-item:active{transform:scale(.975)!important}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(49,93,232,.62)!important;outline-offset:3px!important;
+}
+/* Tables, vocabulary and exercise blocks: readable and calm. */
+.tbl-wrap,.table-wrap{overflow:auto;border:1px solid var(--dm-ui-line);border-radius:16px}
+table{border-collapse:separate;border-spacing:0}
+th{font-weight:850;letter-spacing:.01em}
+td,th{border-color:var(--dm-ui-line)!important}
+tbody tr{transition:background-color var(--dm-motion-fast) ease}
+tbody tr:hover{background:rgba(49,93,232,.055)}
+.flash-face,.flash-card{border-radius:22px!important}
+.flash-face{transition:transform .42s var(--dm-motion-ease),box-shadow .32s ease}
+.quiz-opt,.quiz-option,.answer-option,.mini-btn{
+  transition:transform var(--dm-motion-fast) var(--dm-motion-ease),
+    background-color var(--dm-motion-fast) ease,
+    border-color var(--dm-motion-fast) ease,
+    box-shadow var(--dm-motion-fast) ease;
+  border-radius:12px;
+}
+.quiz-opt:hover,.quiz-option:hover,.answer-option:hover{transform:translateX(-2px);border-color:rgba(49,93,232,.4)}
+/* Dedicated AI center: premium glass panel without changing its operation. */
+.dm-ai-launcher{background:linear-gradient(130deg,#315de8,#168fae)!important;box-shadow:0 12px 30px rgba(49,93,232,.28)!important;transition:transform .25s var(--dm-motion-ease),box-shadow .25s ease,filter .25s ease!important}
+.dm-ai-launcher:hover{transform:translateY(-4px) scale(1.025)!important;box-shadow:0 18px 38px rgba(49,93,232,.34)!important}
+.dm-ai-panel{border-color:rgba(100,130,210,.32)!important;box-shadow:0 28px 80px rgba(4,12,32,.38)!important}
+.dm-ai-head{background:linear-gradient(110deg,rgba(49,93,232,.14),rgba(32,185,213,.08))}
+.dm-ai-send{background:linear-gradient(130deg,#315de8,#168fae)!important;transition:transform .2s ease,filter .2s ease}
+.dm-ai-send:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
+/* Small decorative gold signal for premium learning milestones. */
+.level-chip,.badge,.tag,.pill{transition:background-color .2s ease,border-color .2s ease,transform .2s ease}
+.progress-fill,.progress-bar>span{transition:width .7s var(--dm-motion-ease),background-color .3s ease}
+@media(max-width:820px){
+  .page.active{animation-duration:.32s}
+  .panel,.glass,.card,.stat-card,.wcard,.vcard,.ref-card,.quiz-card,
+  .flash-card,.lesson-card,.word-card,.grammar-card,.level-card,
+  .course-card,.academy-card,.teacher-card,.student-card,.report-card{
+    border-radius:16px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page.active{animation:none!important}
+  .panel,.glass,.card,.stat-card,.wcard,.vcard,.ref-card,.quiz-card,
+  .flash-card,.lesson-card,.word-card,.grammar-card,.level-card,
+  .course-card,.academy-card,.teacher-card,.student-card,.report-card,
+  .btn,.icon-btn,.mini-btn,input,select,textarea,.dm-ai-launcher{
+    transition:none!important;animation:none!important;
+  }
+}
