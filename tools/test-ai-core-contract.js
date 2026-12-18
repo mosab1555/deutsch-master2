@@ -37,6 +37,8 @@ check("Learning telemetry avoids raw prompts",sql.includes("ai_learning_events")
 check("Learning signal table has RLS and owner filter",sql.includes("enable row level security")&&sql.includes("auth.uid())=user_id"));
 check("Quota function is invoker and service-role-only",sql.includes("security invoker")&&sql.includes("usage_row.request_count<p_limit")&&sql.includes("to service_role"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
+check("Tutor history preserves both user and assistant turns",js.includes('rows.push({role:"user",content:q})')&&js.includes('rows.push({role:"assistant",content:a})')&&js.includes("rows.slice(-8)"));
+check("AI refusals are handled explicitly",edge.includes("function hasRefusal(data)")&&edge.includes('fail("AI_REFUSED",422,origin)')&&js.includes("AI_REFUSED"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
 check("Tutor shows readable failures and resets submit state",study.includes(".catch(err=>")&&study.includes("AICore.userMessage")&&study.includes(".finally(()=>"));
