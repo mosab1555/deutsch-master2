@@ -67,7 +67,7 @@ ok("storage:import-validated", /typeof clean\[k\]/.test(script) || /Array\.isArr
 ok("storage:addword-dupe-check", /الكلمة موجودة بالفعل/.test(script));
 ok("nav:showPage-stops-timer", /stopQTimer/.test(script) && /DM_PAGE_TOKEN/.test(script));
 ok("security:escape-single-quote", /&#39;/.test(script));
-ok("security:dlife-missing-escaped", /missTxt/.test(C("dlife.js")) || /escapeHtml\(x\)/.test(C("dlife.js")));
+ok("security:dlife-dynamic-output-escaped", /function expEscape\\(v\\)/.test(C("dlife.js")) && /expEscape\\(m\\.day\\)/.test(C("dlife.js")) && /expEscape\\(euro\\(m\\.balance\\)\\)/.test(C("dlife.js")) && /expEscape\\(mygSkillAvg\\(\\)\\)/.test(C("dlife.js")));
 ok("i18n:renderShadow-clash-fixed", /renderFeatShadow/.test(C("feats.js")) && !/function shRun\(/.test(C("feats.js")));
 // ---- 8. Phase-2: advanced systems (additive, no duplicates) ----
 ok("adv:module-exists", fs.existsSync(path.join(__dirname, "..", "client", "adv.js")));
