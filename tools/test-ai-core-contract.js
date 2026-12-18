@@ -59,7 +59,10 @@ check("Learning event writes use a server-only invoker RPC with per-user retenti
 check("Learning event retention function has valid dollar-quoted SQL body",sql.includes("as $function$")&&sql.includes("$function$;"));
 check("Correct answers do not accumulate false error tags",edge.includes("p_error_tags:result.is_correct?[]:result.error_tags.slice(0,5)"));
 check("Browser adapter uses the shared authenticated Supabase client",js.includes("AuthModule.getClient")&&js.includes('functions.invoke("ai-core"'));
-check("Tutor history preserves user and assistant turns plus task metadata only for AI replies",js.includes('rows.push({role:"user",content:q})')&&js.includes('assistant.task=task;rows.push(assistant)')&&js.includes("rows.slice(-8)")&&study.includes('if(r&&r.aiResult)tutorEntry.task=mode==="conv"?"roleplay":mode'));
+check("Tutor history preserves user and assistant turns plus task metadata only for AI replies",js.includes('rows.push({role:"user",content:q})')&&js.includes('assistant.task=task;rows.push(assistant)')&&js.includes("rows.slice(-8)")&&study.includes('if(r&&r.aiResult){usingAIHistory=true;remoteTutorHistory.push(tutorEntry);'));
+check("AI tutor prompts and replies never enter cloud-synced learner progress",js.includes("const tutorAiHistory=[]")&&js.includes("history:tutorAiHistory")&&js.includes("resetSessionChats")&&!study.includes('history:(S.tutor.hist||[])')&&study.includes('if(r&&r.aiResult){usingAIHistory=true;remoteTutorHistory.push(tutorEntry);')&&!study.includes('if(r&&r.aiResult)tutorEntry.task='));
+check("AI conversation display and request memory are cleared on account changes",js.includes('window.dispatchEvent(new Event("dm-ai-session-reset"))')&&js.includes('auth.addAuthStateListener')&&study.includes('window.addEventListener("dm-ai-session-reset",tutorSessionResetListener)')&&js.includes('if(liveUid!==uid)'));
+check("AI adapter no longer reads chat context from cloud-synced tutor state",!study.includes('history:(S.tutor.hist||[]).slice(-6)')&&study.includes('TutorAPI.ask(mode,q,{level:S.tutorLevel||"A1",uiLanguage:S.uiLang||"ar"})'));
 const aiTestContext={window:{},document:{readyState:"loading",addEventListener:()=>{}}};
 vm.createContext(aiTestContext);
 try{vm.runInContext(js,aiTestContext,{timeout:1000});}catch(e){}
@@ -73,7 +76,7 @@ check("OpenAI and privileged Supabase keys are never shipped in browser code",ed
 const learnerHtml=read("client/index.html");
 check("AI bridge loads after the learner tutor and authenticated client",learnerHtml.indexOf('<script src="study.js"></script>')>=0&&learnerHtml.indexOf('<script src="study.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>')&&learnerHtml.indexOf('<script src="auth.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>'));
 const privacy=read("client/privacy.html"),terms=read("client/terms.html");
-check("Privacy policy discloses AI provider processing",privacy.includes("OpenAI API")&&privacy.includes("آخر 8 رسائل")&&privacy.includes("لا تخزّن Deutsch Master") );
+check("Privacy policy discloses AI provider processing and session-only chat memory",privacy.includes("OpenAI API")&&privacy.includes("آخر 8 رسائل")&&privacy.includes("ذاكرة الصفحة النشطة فقط")&&privacy.includes("user_progress.state")&&privacy.includes("آخر 300 إشارة") );
 check("Terms disclose limits of AI-generated learning guidance",terms.includes("مساعد الذكاء الاصطناعي")&&terms.includes("قد تحتوي على أخطاء"));
 check("privacy and terms are mirrored to www",privacy===read("www/privacy.html")&&terms===read("www/terms.html"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
