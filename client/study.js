@@ -484,9 +484,9 @@ function tutorStats(){try{if(!S.tutorStats)S.tutorStats={turns:0,ok:0,scen:{}};r
 function renderTutor(){
   ensureStudy();
   $("tutorBox").innerHTML='<div class="panel glass"><h3>🤖 AI Teacher — المدرس الشخصي</h3><div class="muted">مدرس ألماني يتكيف مع مستواك ويشرح أخطاءك. يعمل محليًا للضيف، وبالذكاء الاصطناعي للحساب المسجل.</div>'
-  +'<div class="row-flex" id="tutorModes">'+[["correct","تصحيح"],["translate","ترجمة"],["vocab","كلمة"],["conv","محادثة"],["explain","اشرح"],["examples","أمثلة"]].map(m=>'<button class="btn btn-ghost sm" data-tm="'+m[0]+'">'+m[1]+'</button>').join("")
+  +'<div class="row-flex" id="tutorModes">'+[["correct","تصحيح"],["translate","ترجمة"],["vocab","كلمة"],["conv","محادثة"],["explain","اشرح"],["examples","أمثلة"],["writing_review","مراجعة كتابة"],["practice","تدريب ذكي"]].map(m=>'<button class="btn btn-ghost sm" data-tm="'+m[0]+'">'+m[1]+'</button>').join("")
   +'<select id="tutorLevel" title="مستوى المحادثة"><option value="A1">A1 🟢</option><option value="A2">A2 🟡</option><option value="B1">B1 🔵</option><option value="B2">B2 🟣</option></select></div>'
-  +'<div class="quiz-write"><input type="text" id="tutorIn" placeholder="اكتب بالألمانية..."><button class="btn btn-primary sm" id="tutorGo">إرسال ➤</button></div>'
+  +'<div class="quiz-write"><textarea id="tutorIn" maxlength="1600" rows="3" placeholder="اكتب بالألمانية أو الصق نصًا للمراجعة..."></textarea><button class="btn btn-primary sm" id="tutorGo">إرسال ➤</button></div>'
   +'<div id="tutorOut"></div><h4>📜 آخر المحادثات</h4><div id="tutorHist"></div></div>';
   let mode="correct";
   try{if(!S.tutorLevel)S.tutorLevel="A1";}catch(e){}
@@ -517,7 +517,7 @@ function renderTutor(){
         const ex=Array.isArray(z.examples)?z.examples.slice(0,3).map(e=>"🇩🇪 "+escapeHtml(e.german||"")+"<br>🇪🇬 "+escapeHtml(e.arabic||"")).join("<br>"):"";
         a=(z.answer?escapeHtml(z.answer):"")+(z.answer_ar?"<br><span class=muted>"+escapeHtml(z.answer_ar)+"</span>":"")+(z.corrected_text?"<br><b>التصحيح:</b> "+escapeHtml(z.corrected_text):"")+(z.explanation?"<br><b>الشرح:</b> "+escapeHtml(z.explanation):"")+(ex?"<hr>"+ex:"")+(z.next_question?"<br><b>سؤال متابعة:</b> "+escapeHtml(z.next_question):"");
         if(mode==="correct"&&z.is_correct===false)addXP(2,"tutor");
-      }else if(mode==="correct"){
+      }else if(mode==="correct"||mode==="writing_review"){
         a=(r.ok?"✅ صحيح! ممتاز.":"❌ يحتاج تصحيح.")+"<br>✅ "+escapeHtml(r.corrected)
           +(r.issues.length?"<br>لماذا؟<br>• "+r.issues.map(escapeHtml).join("<br>• "):"")
           +(r.fixes.length?"<br>💡 "+r.fixes.map(escapeHtml).join("<br>💡 "):"");
@@ -527,6 +527,7 @@ function renderTutor(){
         const w=r;
         a=w?("📚 "+escapeHtml(fullDe(w))+" = "+escapeHtml(w.ar)+"<br>الجمع: "+escapeHtml(w.plural||"—")+"<br>مثال: "+escapeHtml(w.ex||"—")):"لم أجد الكلمة. جرّب كلمة من القاموس.";
       }
+      else if(mode==="practice"){a='<span class="muted">التدريب الذكي المخصص يحتاج تسجيل الدخول. تقدر تستخدم الاختبارات والتدريبات المحلية المتاحة كضيف.</span>';}
       else if(mode==="conv"){
         const pool=(S.tutorLevel==="A2"?TUTOR_CONV.slice(2):TUTOR_CONV.slice(0,3));
         const list=pool.length?pool:TUTOR_CONV;
@@ -564,7 +565,7 @@ function renderTutor(){
     });
   };
   $("tutorGo").addEventListener("click",run);
-  $("tutorIn").addEventListener("keydown",e=>{if(e.key==="Enter")run();});
+  $("tutorIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}});
 }
 /* ---------- roadmap ---------- */
 const ROADMAP=[
