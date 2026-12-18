@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),root=path.join(__dirname,"..");
 function read(p){return fs.readFileSync(path.join(root,p),"utf8");}
 let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
-const edge=read("supabase/functions/academy-ai-core/index.ts"),portal=read("client/academy-portal.js"),www=read("www/academy-portal.js"),auth=read("client/academy-auth.js"),config=read("supabase/config.toml"),migration=read("supabase/migrations/20261218000000_ai_core.sql"),academyQuotaMigration=read("supabase/migrations/20261218000001_academy_ai_quota.sql"),privacy=read("client/privacy.html"),terms=read("client/terms.html"),docs=read("docs/AI_CORE_ROADMAP.md"),pkg=JSON.parse(read("package.json"));
+const edge=read("supabase/functions/academy-ai-core/index.ts"),portal=read("client/academy-portal.js"),www=read("www/academy-portal.js"),auth=read("client/academy-auth.js"),config=read("supabase/config.toml"),migration=read("supabase/migrations/20261218125520_ai_core.sql"),academyQuotaMigration=read("supabase/migrations/20261218000001_academy_ai_quota.sql"),privacy=read("client/privacy.html"),terms=read("client/terms.html"),docs=read("docs/AI_CORE_ROADMAP.md"),pkg=JSON.parse(read("package.json"));
 const runtime=read("tools/test-academy-ai-core-runtime.js");
 check("Academy AI is a distinct JWT-protected Edge Function",config.includes("[functions.academy-ai-core]")&&config.includes("verify_jwt = true")&&edge.includes("Deno.serve"));
 check("Academy AI is off by default and uses a separate OpenAI secret",edge.includes('ACADEMY_AI_ENABLED","false"')&&edge.includes("ACADEMY_OPENAI_API_KEY")&&!edge.includes('env("OPENAI_API_KEY")'));
