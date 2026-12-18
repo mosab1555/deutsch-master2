@@ -377,9 +377,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("AI-006", "tutor listen button safe", !String(tSay).startsWith("EX"), tSay);
   /* ---- AI Center: dedicated workspace and task-aware history contract ---- */
   await cdp.ev("showPage('ai-center')"); await sleep(450);
-  const aiCenterState = await E("(()=>{const r=document.getElementById('aiCenterRoot');return {active:!!document.querySelector('#page-ai-center.active'),mounted:!!r&&r.dataset.mounted==='true',modes:document.querySelectorAll('#dmAiCModes [data-ai-mode]').length,form:!!document.getElementById('dmAiCForm'),input:!!document.getElementById('dmAiCInput'),privacy:!!document.getElementById('dmAiCPrivacy'),localTutor:!!document.getElementById('dmAiCLocal'),api:!!window.AICore&&typeof window.AICore.call==='function'}})()");
+  const aiCenterState = await E("(()=>{const r=document.getElementById('aiCenterRoot');return {active:!!document.querySelector('#page-ai-center.active'),mounted:!!r&&r.dataset.mounted==='true',modes:document.querySelectorAll('#dmAiCModes [data-ai-mode]').length,form:!!document.getElementById('dmAiCForm'),input:!!document.getElementById('dmAiCInput'),privacy:!!document.getElementById('dmAiCPrivacy'),localTutor:!!document.getElementById('dmAiCLocal'),voice:!!document.getElementById('dmAiCVoice'),api:!!window.AICore&&typeof window.AICore.call==='function'}})()");
   let aiState={};try{aiState=JSON.parse(aiCenterState);}catch(e){}
-  rec("AI-CENTER-001", "dedicated AI center mounts all learning modes", aiState.active===true&&aiState.mounted===true&&aiState.modes===8&&aiState.form===true&&aiState.input===true&&aiState.privacy===true&&aiState.localTutor===true&&aiState.api===true, JSON.stringify(aiState));
+  rec("AI-CENTER-001", "dedicated AI center mounts all learning modes", aiState.active===true&&aiState.mounted===true&&aiState.modes===8&&aiState.form===true&&aiState.input===true&&aiState.privacy===true&&aiState.localTutor===true&&aiState.voice===true&&aiState.api===true, JSON.stringify(aiState));
   const aiModeState = await E("(()=>{const b=document.querySelector('#dmAiCModes [data-ai-mode=practice]');if(!b)return 'missing';b.click();return b.classList.contains('active')&&b.getAttribute('aria-pressed')==='true'?'practice-active':'not-active'})()");
   rec("AI-CENTER-002", "AI Center mode selection is interactive", aiModeState==="practice-active", aiModeState);
   const aiHistoryState = await E("(()=>{const h=window.AICore&&window.AICore.normalizeHistory?window.AICore.normalizeHistory([{role:'assistant',content:'Try one exercise',task:'practice'}]):[];return h.length===1&&h[0].task==='practice'?'task-preserved':JSON.stringify(h)})()");
@@ -390,6 +390,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await cdp.ev("setHeaderLang('ar')"); await sleep(250);
   const aiLoginVisible = await E("(()=>{const b=document.getElementById('dmAiCLogin');return !!b&&!b.hidden})()");
   rec("AI-CENTER-005", "guest AI Center offers sign-in action", aiLoginVisible===true, String(aiLoginVisible));
+  const aiVoiceResult = await E("(()=>{const oldS=window.SpeechRecognition,oldW=window.webkitSpeechRecognition;function Mock(){this.start=()=>{if(this.onstart)this.onstart();if(this.onresult)this.onresult({results:[[{transcript:'Ich möchte einen Termin.'}]]});if(this.onend)this.onend();};this.stop=()=>{if(this.onend)this.onend();};}window.SpeechRecognition=Mock;window.webkitSpeechRecognition=Mock;const b=document.getElementById('dmAiCVoice');b.click();const out={text:document.getElementById('dmAiCInput').value,sendEnabled:!document.getElementById('dmAiCSend').disabled};if(oldS===undefined)delete window.SpeechRecognition;else window.SpeechRecognition=oldS;if(oldW===undefined)delete window.webkitSpeechRecognition;else window.webkitSpeechRecognition=oldW;return JSON.stringify(out)})()");
+  let aiVoice={};try{aiVoice=JSON.parse(aiVoiceResult);}catch(e){}
+  rec("AI-CENTER-006", "German voice input fills the composer without auto-sending", String(aiVoice.text).includes("Ich möchte einen Termin")&&aiVoice.sendEnabled===true, JSON.stringify(aiVoice));
 
 
   /* ---- SPEAK-001 fallback (no SR in headless) + text path ---- */
