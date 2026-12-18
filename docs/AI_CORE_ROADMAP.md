@@ -1,0 +1,28 @@
+# Deutsch Master AI Core — implementation notes
+
+## Current branch milestone
+This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed tutor, compact primary navigation, and a dedicated tool hub. Existing learning modules remain reachable from the hub while their deeper overlap is audited and consolidated in later passes.
+
+## Architecture
+- Browser code calls the Supabase ai-core Edge Function through the single existing AuthModule client.
+- The Edge Function validates the bearer token against Supabase Auth, validates task/level/input bounds, consumes an atomic per-user daily quota, retrieves recent learning-signal tags, and calls the OpenAI Responses API.
+- OpenAI's API key is stored only as a Supabase Edge Function secret (OPENAI_API_KEY). The default model is gpt-6.2-sol; OPENAI_MODEL can override it server-side.
+- Structured Outputs keeps the result contract stable for correction, explanation, translation, examples, and roleplay.
+- Student prompts and conversation text are not stored by this first milestone. The database stores only task, CEFR level, correctness, and compact skill/error tags to personalize later sessions.
+- AI usage is limited to 30 requests per authenticated user per UTC day by default. AI_REQUESTS_PER_DAY can set a value from 1 to 100.
+
+## Required staging setup before live AI calls
+1. Apply supabase/migrations/20261218000000_ai_core.sql to the staging project.
+2. Set Supabase Edge Function secrets OPENAI_API_KEY; optionally set OPENAI_MODEL, AI_REQUESTS_PER_DAY, and AI_ALLOWED_ORIGINS.
+3. Deploy supabase/functions/ai-core/index.ts as ai-core with JWT verification enabled.
+4. Verify authenticated tutor requests, unauthenticated rejection, quota exhaustion, invalid input, and upstream failure mapping.
+5. Only after staging verification, schedule a separate production migration/deployment review. This branch does not deploy to production.
+
+## Not yet in this milestone
+- Realtime voice conversation and pronunciation scoring.
+- AI feedback inside every individual exam/writing/listening activity.
+- Teacher/academy cohort analytics and AI-generated assignments.
+- A full delete/merge pass for duplicate legacy tools. The current UI consolidation groups existing tools and preserves them until each dependency path is verified.
+
+## Validation
+npm test includes tools/test-ai-core-contract.js. npm run www remains the source-of-truth mirror generation step. CI must pass before this branch is ready for review.
