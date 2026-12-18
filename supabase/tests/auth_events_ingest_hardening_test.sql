@@ -6,7 +6,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(12);
+SELECT plan(16);
 
 SELECT ok(
   (SELECT c.relrowsecurity
@@ -61,6 +61,51 @@ SELECT ok(
    WHERE schemaname='public' AND tablename='auth_events' AND policyname='auth_events_insert_own'),
   'INSERT policy is constrained to caller own user id'
 );
+
+-- Use throwaway Auth identities to prove that own-event ingestion still
+-- works under an authenticated JWT, while cross-user and anonymous inserts fail.
+INSERT INTO auth.users
+  (id,email,encrypted_password,email_confirmed_at,created_at,updated_at,
+   raw_app_meta_data,raw_user_meta_data,is_super_admin,role)
+VALUES
+  ('f0000000-0000-4000-8000-0000000000c1','auth-event-own@fixture.invalid','x',
+   now(),now(),now(),'{}','{}',false,'authenticated'),
+  ('f0000000-0000-4000-8000-0000000000c2','auth-event-other@fixture.invalid','x',
+   now(),now(),now(),'{}','{}',false,'authenticated')
+ON CONFLICT (id) DO NOTHING;
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','f0000000-0000-4000-8000-0000000000c1',true);
+SELECT set_config('request.jwt.claims','{"role":"authenticated","sub":"f0000000-0000-4000-8000-0000000000c1"}',true);
+
+SELECT lives_ok(
+  $INSERT INTO public.auth_events(user_id,event_type,provider,success,user_agent)
+    VALUES ('f0000000-0000-4000-8000-0000000000c1','fixture_login','email',true,'pgTAP fixture')$,
+  'authenticated user can insert an own auth event'
+);
+SELECT is(
+  (SELECT count(*)::int FROM public.auth_events
+   WHERE user_id='f0000000-0000-4000-8000-0000000000c1' AND event_type='fixture_login'),
+  1,
+  'authenticated user can read the own auth event'
+);
+SELECT throws_like(
+  $INSERT INTO public.auth_events(user_id,event_type,success)
+    VALUES ('f0000000-0000-4000-8000-0000000000c2','cross_user_fixture',false)$,
+  '%new row violates row-level security policy%',
+  'authenticated user cannot insert an auth event for another user'
+);
+
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT throws_like(
+  $INSERT INTO public.auth_events(user_id,event_type,success)
+    VALUES (NULL,'anonymous_fixture',false)$,
+  '%permission denied for table auth_events%',
+  'anon is denied direct auth-event ingestion'
+);
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;
