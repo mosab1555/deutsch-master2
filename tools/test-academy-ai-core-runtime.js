@@ -48,6 +48,9 @@ async function main(){
  const noAuth=harness({memberRole:"teacher",assigned:true});
  const noAuthRes=await noAuth.send({academyId:ACADEMY,classId:CLASS,task:"lesson_plan",text:"Prepare a lesson."},{auth:false});
  assert(noAuthRes.status===401&&noAuth.calls.length===0,"Unauthenticated Academy request reached DB/provider");
+ const learnerToken=harness({memberRole:"academy_admin"});
+ const learnerTokenRes=await learnerToken.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."},{auth:"Bearer learner-portal-token"});
+ assert(learnerTokenRes.status===401&&learnerToken.calls.length===1&&!learnerToken.calls.some(x=>x.includes("/rest/v1/")||x.includes("/v1/responses")),"Learner portal token was accepted by the isolated Academy gateway");
  const student=harness({memberRole:"student"});
  const studentRes=await student.send({academyId:ACADEMY,task:"lesson_plan",text:"Prepare a lesson."});
  assert(studentRes.status===403&&student.quotaWrites.length===0&&!student.calls.some(x=>x.includes("/v1/responses")),"Student role entered the teacher AI gateway");
