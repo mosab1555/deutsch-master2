@@ -24,9 +24,8 @@ the cloud when signed in.
 All items below were verified by code inspection against `client/` plus the automated
 suites in `tools/` (see `docs/TECHNICAL_READINESS_REPORT.md`).
 
-- **Vocabulary** (~104k library entries): search with German umlaut folding
-  (ä/a, ö/o, ü/u, ß/ss), chapter/level/type filters, word detail, favorites, custom words.
-- **Sentences** (~150k entries): searchable bank, paginated rendering, per-sentence TTS.
+- **Vocabulary**: the current image-sourced A1 flashcard deck contains 1,589 K1–K10 entries; level-specific curriculum overlays add vocabulary as they load. The older generated 104,640-row vocabulary archive is quarantined by default and is not part of the normal learner path. Search supports German umlaut folding (ä/a, ö/o, ü/u, ß/ss), chapter/level/type filters, word detail, favorites, and custom words.
+- **Sentences**: curated curriculum sentence banks support paginated rendering and per-sentence TTS. The separate generated 150,000-row sentence archive is quarantined by default and must not be described as the normal searchable bank before teacher review.
 - **Grammar**: chapter-ordered rules with examples, Grammar Lab drills, reference bank
   (124 topics, 161 tables, 337 examples, 275 questions — `tools/check-reference.js` PASS).
 - **Four skills (A1-oriented, real workflows, not placeholders):**

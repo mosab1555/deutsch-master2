@@ -77,7 +77,7 @@ function bootAuth(impl) {
   vm.runInContext(RD("client/auth.js"), sandbox, { filename: "auth.js" });
   const Auth = vm.runInContext("window.AuthModule", sandbox);
   Auth.init(sandbox.window.SUPABASE_CONFIG);
-  return { Auth, calls };
+  return { Auth, calls, sandbox };
 }
 
 (async () => {
@@ -145,7 +145,7 @@ function bootAuth(impl) {
 
   /* ---------- 5-8: error translations ---------- */
   {
-    const { Auth } = bootAuth();
+    const { Auth, sandbox } = bootAuth();
     const T = (e) => Auth.translateError(e, "phone");
     check("PH5: invalid OTP -> precise Arabic", T({ message: "Invalid OTP token" }) === "رمز التحقق غير صحيح.", T({ message: "Invalid OTP token" }));
     check("PH7: expired OTP -> expired Arabic", T({ message: "Token has expired or is invalid: otp_expired" }) === "انتهت صلاحية رمز التحقق. اطلب رمزًا جديدًا.", T({ message: "otp_expired" }));
@@ -156,6 +156,36 @@ function bootAuth(impl) {
       T({ message: "SMS provider not configured" }) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة." &&
       T({ code: 400, error_code: "validation_failed", msg: "Unsupported provider: provider is not enabled" }) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.",
       T({ message: "SMS provider not configured" }));
+    const productionDisabled = { code: 400, error_code: "phone_provider_disabled", msg: "Unsupported phone provider" };
+    check("PH9c: exact Production phone_provider_disabled response is explicit",
+      T(productionDisabled) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.",
+      T(productionDisabled));
+    check("PH9d: exact Production phone_provider_disabled response works without a hint",
+      Auth.translateError(productionDisabled) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.",
+      Auth.translateError(productionDisabled));
+    sandbox.S = { uiLang: "en" };
+    check("PH9e: exact Production response in English UI",
+      T(productionDisabled) === "Phone sign-in is currently unavailable because SMS is not enabled.",
+      T(productionDisabled));
+    sandbox.S = { uiLang: "de" };
+    check("PH9f: exact Production response in German UI",
+      Auth.translateError(productionDisabled) === "Die Anmeldung per Telefon ist derzeit nicht verfügbar, weil SMS nicht aktiviert ist.",
+      Auth.translateError(productionDisabled));
+    sandbox.S = { uiLang: "ar" };
+    check("PH9g: exact Production response back in Arabic UI",
+      T(productionDisabled) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.",
+      T(productionDisabled));
+    check("PH9h: msg-only shape (no error_code) is explicit",
+      T({ message: "Unsupported phone provider" }) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.",
+      T({ message: "Unsupported phone provider" }));
+    check("PH9i: error_code-only shape is explicit",
+      T({ code: 400, error_code: "phone_provider_disabled", message: "provider unavailable" }) === "تسجيل الدخول برقم الهاتف غير متاح حاليًا لأن خدمة SMS غير مفعلة.",
+      T({ code: 400, error_code: "phone_provider_disabled", message: "provider unavailable" }));
+    sandbox.S = { uiLang: "en" };
+    check("PH9j: exact Production response in English UI without a hint",
+      Auth.translateError(productionDisabled) === "Phone sign-in is currently unavailable because SMS is not enabled.",
+      Auth.translateError(productionDisabled));
+    delete sandbox.S;
     check("PH9b: network -> connectivity Arabic", /الإنترنت/.test(T({ message: "fetch failed" })), T({ message: "fetch failed" }));
   }
 

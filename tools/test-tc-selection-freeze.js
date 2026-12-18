@@ -24,7 +24,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const CLIENT = path.join(ROOT, "client");
-const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME = process.env.CHROME || process.env.CHROME_PATH || (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
 const CDP_PORT = 19351;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
@@ -163,15 +163,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const cv = JSON.parse(conv);
   rec("S3", "counts converge to exact sync-built values", cv.pend === 0 && cv.bad.length === 0, "pend=" + cv.pend + " cards=" + cv.cards + " vocab=" + cv.vocab + (cv.bad.length ? " MISMATCH:" + cv.bad.slice(0, 3).join(";") : " all-exact"));
 
+  // K0 remains the sparse fixture for the click-performance contract.
+  // Use content-backed K1 for the real assessment session; the app must not
+  // fabricate a session from a chapter with fewer than the required questions.
+  await cdp.ev("Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='kap:K1').click()");
+  const k1ready = await cdp.ev("(async()=>{for(let i=0;i<120;i++){if(DMTestCenter.probePending()===0)return JSON.stringify({kap:DMTestCenter.sel.kap,avail:DMTestCenter.probeCount('K1','words',null)});await new Promise(r=>setTimeout(r,100));}return JSON.stringify({kap:DMTestCenter.sel.kap,avail:-1,pending:DMTestCenter.probePending()});})()", true, 60000);
+  const k1j = JSON.parse(k1ready);
+  rec("S3b", "session fixture is a content-backed chapter with at least six real questions", k1j.kap === "K1" && k1j.avail >= 6, k1ready);
+
   // category -> workspace -> start -> answer -> navigate (real session)
-  await cdp.ev(`var c=document.querySelector('[data-tc="cat:words"]')||document.querySelector('#tcCats [data-tc^="cat:"]');if(c)c.click()`);
+  await cdp.ev("var c=Array.from(document.querySelectorAll('[data-tc]')).find(b=>b.getAttribute('data-tc')==='cat:words');if(c)c.click()");
   await sleep(1500);
-  const ws = await E("({ws:!!document.getElementById('tcWorkspace'),start:!!document.querySelector('[data-tc=\"start\"]')})");
+  const ws = await E("({ws:!!document.getElementById('tcWorkspace'),start:Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='start')})");
   const wsj = JSON.parse(ws);
   rec("S4a", "workspace + start render from category", wsj.ws === true && wsj.start === true, ws);
-  const tStart = await cdp.ev(`(function(){var t0=performance.now();document.querySelector('[data-tc="start"]').click();return JSON.stringify({ms:Math.round((performance.now()-t0)*10)/10,run:!!document.getElementById('assessRunner'),nq:(DMAssess.app.getSess()?DMAssess.app.getSess().qs.length:-1)});})()`, true, 120000);
+  const tStart = await cdp.ev("(function(){var t0=performance.now();var b=Array.from(document.querySelectorAll('[data-tc]')).find(x=>x.getAttribute('data-tc')==='start');if(b)b.click();return JSON.stringify({ms:Math.round((performance.now()-t0)*10)/10,run:!!document.getElementById('assessRunner'),nq:(DMAssess.app.getSess()?DMAssess.app.getSess().qs.length:-1)});})()", true, 120000);
   const ts = JSON.parse(tStart);
-  rec("S4b", "start generates a real session", ts.run === true && ts.nq >= 5, tStart);
+  rec("S4b", "start generates a real session", ts.run === true && ts.nq >= 6, tStart);
   await cdp.ev(`(()=>{const inp=document.getElementById('asrIn');if(inp&&!inp.disabled&&!inp.value){inp.value='der';}
     const opts=[...document.querySelectorAll('#asrBody .quiz-opt:not(:disabled)')];if(opts.length)opts[0].click();
     const s=document.querySelector('#assessRunner [data-as=submit]');if(s)s.click();})()`);

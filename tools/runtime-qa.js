@@ -18,7 +18,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const CLIENT = path.join(ROOT, "client");
-const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME = process.env.CHROME || process.env.CHROME_PATH || (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
 const CDP_PORT = 19341;
 const VP = {
   mobS: { w: 360, h: 800, m: true, label: "360x800" },
@@ -144,6 +144,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("RT-BOOT-4", "academy boots clean", e2.length === 0, "errs=" + e2.join("|").slice(0, 120));
   await goto("/index.html");
 
+  /* Headless Chrome has no physical audio device. Keep real Web Speech output
+     out of UI-flow tests so an autoplayed listening question cannot stall the
+     renderer; later TTS assertions still verify that the app safely invokes
+     the browser speech API. Real voice playback remains a device-only gate. */
+  const speechMock = await cdp.ev("(()=>{try{const s=window.speechSynthesis;if(!s)return 'unavailable';window.__dmSpeechProbe={calls:0,cancels:0};Object.defineProperty(s,'speak',{configurable:true,value:function(){window.__dmSpeechProbe.calls++;}});Object.defineProperty(s,'cancel',{configurable:true,value:function(){window.__dmSpeechProbe.cancels++;}});Object.defineProperty(s,'getVoices',{configurable:true,value:function(){return [{name:'Deutsch Master Test Voice',lang:'de-DE',voiceURI:'dm-test-de'}];}});return 'mocked';}catch(e){return 'mock-error:'+e.message;}})()");
+  rec("RT-TTS-MOCK", "headless voice output isolated (real device speech remains manual)", speechMock === "mocked" || speechMock === "unavailable", speechMock);
+
   /* ---- NAV-003 mobile sidebar ---- */
   await viewport(VP.mobS);
   const hamVis = await E("(()=>{const b=document.getElementById('menuBtn');if(!b)return 'missing';const r=b.getBoundingClientRect();return r.width>0&&r.height>0})()");
@@ -259,7 +266,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let retryGoes = "none", retryDetail = "";
   const retryCount = await cdp.ev("(()=>{return document.querySelectorAll('.mist-card [data-a=test]').length})()");
   for (let ri = Number(retryCount) - 1; ri >= 0 && retryGoes === "none"; ri--) {
-    const clicked = await cdp.ev("(()=>{const bs=[...document.querySelectorAll('.mist-card [data-a=test]')];const b=bs[" + ri + "];if(!b)return 'no-btn';b.click();return 'clicked:'+bs.length;})()");
+    const clicked = await cdp.ev("(()=>{const bs=[...document.querySelectorAll('.mist-card [data-a=test]')];const b=bs[" + ri + "];if(!b)return 'no-btn';b.click();const q=(typeof quizQs!=='undefined'&&quizQs[0])||null;return JSON.stringify({clicked:bs.length,quizType:typeof quizType!=='undefined'?quizType:'?',kind:q?q.kind:'none'});})()");
     await sleep(300);
     const toastTxt = await cdp.ev("(()=>{const box=document.getElementById('toasts');const t=box&&box.lastElementChild;return t?t.textContent.slice(0,60):'no-toast';})()");
     for (let rpi = 0; rpi < 12; rpi++) {
@@ -270,10 +277,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (retryGoes === "none") retryDetail += "[card" + ri + ":" + clicked + " toast=" + toastTxt + "]";
   }
   rec("MIST-005", "mistake retry navigates to practice", String(retryGoes).includes("quiz") || String(retryGoes).includes("career"), "goes=" + retryGoes + " " + retryDetail);
-  await cdp.ev("showPage('quiz')"); await sleep(300);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(600);
-  const resShown = await E("!document.getElementById('quizResult').classList.contains('hidden')");
-  rec("TEST-006", "quiz finish shows results + retry", resShown === "true", "result=" + resShown);
+  // Retry navigation already opens the quiz page. Do not call showPage('quiz')
+  // again when it is active: that would throw away the live retry session and
+  // rebuild a large question pool a second time in the same browser flow.
+  const quizAlreadyActive = await E("document.querySelector('#page-quiz.active') ? 'yes' : 'no'");
+  if (quizAlreadyActive !== "yes") await cdp.ev("showPage('quiz')");
+  await sleep(300);
+  const testsBeforeQuit = await E("S.testsTaken||0");
+  const quitOutcome = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()");
+  await sleep(400);
+  const quitState = await E("({setup:!document.getElementById('quizSetup').classList.contains('hidden'),play:!document.getElementById('quizPlay').classList.contains('hidden'),result:!document.getElementById('quizResult').classList.contains('hidden'),questions:quizQs.length,tests:S.testsTaken||0})");
+  const quitJ = JSON.parse(quitState);
+  const quitChecks = {
+    confirmed: String(quitOutcome) === "confirmed",
+    setupVisible: quitJ.setup === true,
+    playHidden: quitJ.play === false,
+    resultHidden: quitJ.result === false,
+    sessionCleared: quitJ.questions === 0,
+    testsUnchanged: Number(quitJ.tests) === Number(testsBeforeQuit)
+  };
+  rec("TEST-006", "confirming quit abandons the unfinished quiz without recording a completed test",
+      Object.values(quitChecks).every(Boolean),
+      JSON.stringify({checks:quitChecks,before:testsBeforeQuit,state:quitJ}));
   await cdp.ev("(()=>{const b=document.getElementById('goMistakes');if(b)b.click();})()"); await sleep(500);
 
   /* ---- MIST-006 clear with confirm ---- */
@@ -420,7 +445,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ? await cdp.ev("(()=>{const a0=S.totalAnswered;const b=[...document.querySelectorAll('#quizOrder button')].find(x=>x.textContent.includes('تحقق'));if(b){try{b.click()}catch(e){}}return S.totalAnswered-a0})()")
     : "not-applicable";
   rec("RT-ORDER-GUARD", "post-expiry order submit scores nothing", ordGuard === "not-applicable" || Number(ordGuard) === 0, "kind=" + qKind + " extra=" + ordGuard);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(500);
+  const timerQuizQuit = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()"); await sleep(400);
 
   /* ---- UI-001 themes persist ---- */
   await cdp.ev("setColor('crimsonfire')");
@@ -454,7 +479,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---- UI-004 modal + toast lifecycle ---- */
   await cdp.ev("showPage('vocab')"); await sleep(800);
-  const modalLife = await cdp.ev("(()=>{const d=document.querySelector('.word-card .de-line');if(!d)return 'no-card';d.click();return new Promise(res=>{setTimeout(()=>{const open=!document.getElementById('detailModal').classList.contains('hidden');document.getElementById('closeDetail').click();setTimeout(()=>res('open='+open+' closed='+document.getElementById('detailModal').classList.contains('hidden')),300)},400)})})()", true);
+  const modalLife = await cdp.ev("(()=>{const d=[...document.querySelectorAll('#page-vocab.active .word-card .de-line')].find(line=>{const card=line.closest('.word-card');const id=card&&card.getAttribute('data-wid');const w=VOCAB.find(x=>x&&x.id===id);return !!(w&&(w.type==='اسم'||w.art!=='-'));});if(!d)return 'no-noun-card';d.click();return new Promise(res=>{setTimeout(()=>{const open=!document.getElementById('detailModal').classList.contains('hidden');const close=document.getElementById('closeDetail');if(close)close.click();setTimeout(()=>res('open='+open+' closed='+document.getElementById('detailModal').classList.contains('hidden')),300)},400)})})()", true);
   rec("UI-004", "detail modal opens and closes", String(modalLife).includes("open=true") && String(modalLife).includes("closed=true"), modalLife);
 
   /* ---- A11Y-002 naming audit (static DOM properties, real values) ---- */
@@ -490,7 +515,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rmFb = await E("!document.getElementById('quizFeedback').classList.contains('hidden')");
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   rec("A11Y-004", "app functions under reduced-motion emulation", rm === "true" && rmFb === "true" && String(a11yAns) !== "no-q", "matches=" + rm + " fb=" + rmFb + " ans=" + a11yAns);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(400);
+  const reducedMotionQuit = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()"); await sleep(400);
 
   /* ---- PERF-002 boot + big-list timing ---- */
   const perf = await cdp.send("Page.reload");

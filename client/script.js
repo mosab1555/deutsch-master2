@@ -5383,7 +5383,10 @@ function abandonQuiz(){
   quizQs=[];quizIdx=0;quizScore=0;quizCombo=0;quizXpEarned=0;quizResults=[];
   $("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizSetup").classList.remove("hidden");
   toast(quizAbandonMsg("done").replace("{a}",answered).replace("{t}",total),"ok");
-  try{renderAll();}catch(e){}
+  /* Abandoning a session does not change the learner summary. Avoid a full-app repaint here:
+     renderAll() walks every dashboard/statistics view and can block the main thread. */
+  /* The mistakes view is independent and usually hidden during a quiz. */
+  try{if(document.querySelector("#page-mistakes.active"))renderMistakes();}catch(e){}
 }
 $("quizQuit").addEventListener("click",()=>{abandonQuiz();});
 function quizTypeName(x){try{var m={mixed:"qt_mixed",article:"qt_article","de-ar":"qt_dear","ar-de":"qt_arde",plural:"qt_plural",write:"qt_write",listening:"qt_listen",listenArticle:"qt_listenart",sentence:"qt_sentence",order:"qt_order",quick:"qt_quick",mistakes:"sc_qt_mist"};if(m[x]&&typeof window.t==="function"){var v=window.t(m[x]);if(v&&v!==m[x])return v;}}catch(e){}var f={mixed:"🎲 شامل",article:"🎯 الأدوات","de-ar":"📖 الكلمة → المعنى","ar-de":"🔄 عربي → ألماني",plural:"👥 الجمع",write:"✍️ كتابة الأداة",listening:"🎧 استماع",listenArticle:"🎧+🎯 استماع وأداة",sentence:"🧩 إكمال الجملة",order:"🔀 ترتيب الجملة",quick:"⚡ اختبار سريع",mistakes:"❌ أخطائي"};return f[x]||x;}
@@ -5421,11 +5424,17 @@ function finishQuiz(){
   $("retryQuiz").addEventListener("click",()=>{r.classList.add("hidden");if(quizType==="mistakes")startMistakesQuiz();else $("startQuiz").click();});
   $("goMistakes").addEventListener("click",()=>{r.classList.add("hidden");showPage("mistakes");});
   $("goHome").addEventListener("click",()=>{r.classList.add("hidden");showPage("dashboard");});
-  markStudyDay();renderAll();
+  markStudyDay();
+  /* Refresh only views touched by the quiz. Dashboard and statistics refresh on page visit. */
+  try{renderStreak();}catch(e){}
+  try{renderMistakes();}catch(e){}
+  try{renderQuizHistory();}catch(e){}
   r.scrollIntoView({behavior:"smooth"});
 }
 function quickArticleQuiz(w){
-  showPage("quiz");
+  /* Build the question before navigation. The old flow called showPage("quiz")
+     both before and after buildQuestions(), triggering duplicate page-state,
+     scroll and reveal work for a single click. */
   document.querySelectorAll(".quiz-type").forEach(x=>x.classList.toggle("active",x.getAttribute("data-type")==="article"));
   quizType="article";
   if(w.art==="-"){toast(window.t("sc_no_art_mixed"),"ok");quizType="mixed";}
@@ -5568,8 +5577,17 @@ function startMistakesQuiz(){
   showPage("quiz");
   startQuizRun("mistakes",buildQuestions("mixed",Math.min(15,words.length),words));
 }
-$("startMistakes").addEventListener("click",startMistakesQuiz);
-$("clearMistakes").addEventListener("click",()=>{if(!confirm(window.t("sc_clear_mist_q")))return;S.mistakes={};save();renderMistakes();toast(window.t("sc_cleared"),"ok");});
+const dmStartMistakesButton=$("startMistakes");
+if(dmStartMistakesButton)dmStartMistakesButton.addEventListener("click",startMistakesQuiz);
+const dmClearMistakesButton=$("clearMistakes");
+if(dmClearMistakesButton)dmClearMistakesButton.addEventListener("click",()=>{
+  const tr=typeof window.t==="function"?window.t:(typeof t==="function"?t:null);
+  const promptText=tr?tr("sc_clear_mist_q"):"هل تريد مسح الأخطاء؟";
+  if(!confirm(promptText))return;
+  S.mistakes={};save();
+  try{if(document.querySelector("#page-mistakes.active"))renderMistakes();}catch(e){console.error("mistakes-render",e);}
+  toast(tr?tr("sc_cleared"):"تم مسح الأخطاء","ok");
+});
 function renderStats(){
   /* Perf 104k bank: cached view (same elements/order). */
   const words=dmWords();

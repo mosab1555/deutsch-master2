@@ -2,13 +2,13 @@
  * Never deletes or rewrites references. Emits JSON report + human summary.
  * Distinguishes structural errors (missing/invalid IDs) from possible
  * semantic mismatches (valid ID, no token evidence).
- * Run: node tools/validate-sent-refs.js [--sample N] [--out path]
+ * Run: node tools/validate-sent-refs.js [--sample N] [--out path] [--src-dir path]
  */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const ROOT = path.join(__dirname, "..");
-const SRC = path.join(ROOT, "client", "content", "src");
+const DEFAULT_SRC = path.join(ROOT, "client", "content", "src");
 
 const STOP = new Set([
   "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem",
@@ -71,7 +71,8 @@ function variantsFor(w) {
   return { strong: out, head: h };
 }
 
-function loadAll() {
+function loadAll(srcDir) {
+  const SRC = srcDir || DEFAULT_SRC;
   const vocab = new Map();
   const files = fs.readdirSync(SRC).filter((f) => /^vocab-.*\.json$/.test(f)).sort();
   files.forEach((f) => {
@@ -84,7 +85,7 @@ function loadAll() {
     const o = JSON.parse(fs.readFileSync(path.join(SRC, f), "utf8"));
     o.rows.forEach((r) => sents.push(r));
   });
-  return { vocab, sents };
+  return { vocab, sents, vocabFiles: files.length, sentFiles: sfiles.length };
 }
 
 function evidence(sentDe, w) {
@@ -116,12 +117,63 @@ function evidence(sentDe, w) {
 
 function main() {
   const args = process.argv.slice(2);
-  let sampleN = 0, outPath = path.join(__dirname, "sent-ref-report.json");
+  let sampleN = 0, outPath = path.join(__dirname, "sent-ref-report.json"), srcDir = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--sample") sampleN = parseInt(args[++i], 10) || 0;
     if (args[i] === "--out") outPath = args[++i];
+    if (args[i] === "--src-dir") srcDir = args[++i]; // test-only override; default path unchanged
   }
-  const { vocab, sents } = loadAll();
+  const { vocab, sents, vocabFiles } = loadAll(srcDir);
+  const refsUnverified = sents.reduce((acc, s) => acc + (Array.isArray(s.vocab) ? s.vocab.length : 0), 0);
+
+  if (!vocab.size && vocabFiles > 0) {
+    // Source files exist but yield zero rows: a real data-pipeline error,
+    // never a skip. (Malformed/unreadable JSON already throws above.)
+    const empty = {
+      generated: new Date().toISOString(),
+      status: "VOCAB_SOURCE_EMPTY",
+      reason: vocabFiles + " client/content/src/vocab-*.json file(s) are present but contain 0 vocabulary rows. This is a broken source, not a missing source; refusing to skip.",
+      vocabFiles: vocabFiles,
+      vocabTotal: 0,
+      sentencesScanned: 0,
+      sentencesTotal: sents.length,
+      refsUnverified: refsUnverified,
+      structuralErrors: [],
+      mismatches: [],
+      weakCompounds: 0,
+      strong: 0,
+      sentencesWithAnyMismatch: 0
+    };
+    fs.writeFileSync(outPath, JSON.stringify(empty, null, 1));
+    console.log("sentence refs: ERROR (vocabulary source present but empty; " + vocabFiles + " file(s), 0 rows)");
+    console.log("sentences available in source: " + sents.length);
+    console.log("report: " + outPath);
+    process.exitCode = 2;
+    return;
+  }
+
+  if (!vocab.size) {
+    const skipped = {
+      generated: new Date().toISOString(),
+      status: "SKIPPED_NO_VOCAB_SOURCE",
+      reason: "No client/content/src/vocab-*.json files are present. The generated vocabulary/sentence archive is quarantined by default; legacy archive IDs cannot be judged against the active image/curriculum word banks by this validator.",
+      vocabFiles: 0,
+      vocabTotal: 0,
+      sentencesScanned: 0,
+      sentencesTotal: sents.length,
+      refsUnverified: refsUnverified,
+      structuralErrors: [],
+      mismatches: [],
+      weakCompounds: 0,
+      strong: 0,
+      sentencesWithAnyMismatch: 0
+    };
+    fs.writeFileSync(outPath, JSON.stringify(skipped, null, 1));
+    console.log("sentence refs: SKIPPED (no source vocabulary JSON; archive references are not a live-path verdict)");
+    console.log("sentences available in source: " + sents.length);
+    console.log("report: " + outPath);
+    return;
+  }
   let list = sents;
   if (sampleN > 0) {
     // deterministic sample: every k-th sentence

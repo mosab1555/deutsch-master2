@@ -13,7 +13,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const CLIENT = path.join(ROOT, "client");
-const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME = process.env.CHROME || process.env.CHROME_PATH || (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
 const CDP_PORT = 19355;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
@@ -220,7 +220,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(500);
   const legFb = await E("!document.getElementById('quizFeedback').classList.contains('hidden')");
   rec("AS-LEGACY", "legacy quiz engine untouched", Number(legQ) > 0 && legFb === "true", "opts=" + legQ + " fb=" + legFb);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(500);
+  const quitAfterLegacy = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()"); await sleep(400);
 
   /* overflow sweep */
   let overFails = [];

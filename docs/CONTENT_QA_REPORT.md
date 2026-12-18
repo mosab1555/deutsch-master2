@@ -9,7 +9,7 @@
 
 | Suite | Coverage | Result |
 |-------|----------|--------|
-| `tools/content-quality-gate.js` | vocab 104,640 · sentences 150,000 · grammar 3,069 · exercises 697,330 · dialogues 10,000 · reading 5,000 · listening 10,000 · exams 10,000 | **0 errors**, 1,913 warnings |
+| `tools/content-quality-gate.js` | vocab 104,640 · sentences 150,000 · grammar 3,069 · exercises 697,330 · dialogues 10,000 · reading 5,000 · listening 10,000 · exams 10,000 | **0 errors**, 1,913 warnings (historical archive totals at this revision — not the default learner bank; see EDUCATIONAL_READINESS_REPORT §7) |
 | `tools/check-reference.js` | 124 topics · 161 tables · 337 examples · 275 questions | PASS, 0 pending, 0 missing translations |
 | `tools/check-ref-dups.js` | 337 examples | 0 duplicates |
 | `tools/check-ref-dom.js` | alias search, DOM wiring | PASS |

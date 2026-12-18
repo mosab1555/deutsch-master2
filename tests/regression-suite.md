@@ -46,6 +46,13 @@ node tools/e2e.js
 node tools/inject-version.js   # PWA-004 (rewrites ?v= in place; idempotent)
 ```
 
+
+## Real-browser CI gate (GitHub Actions)
+
+The `browser-qa` job runs the headless-Chrome/CDP suites on pull requests using Node 24 and an isolated local copy of `client/`. It includes runtime/navigation/PWA flows, auth-screen and account-identity DOM seams, the simulator, flashcard UI, assessment center, language switching, and test-center performance.
+
+These browser suites do **not** submit real OAuth credentials, SMS OTPs, or password-reset messages. Viewports are emulated; a physical Android/iOS device and real provider delivery still require separate owner testing. A green browser job is required alongside the deterministic `phase0` job before merge review.
+
 ## Post-suite gates
 
 1. `git diff --check` clean (whitespace).
