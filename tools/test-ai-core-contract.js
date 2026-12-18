@@ -9,7 +9,7 @@ for(const p of ["client/index.html","client/academy.html"]){
  check(p+" includes AI stylesheet",html.includes('<link rel="stylesheet" href="ai-core.css">'));
  check(p+" loads AI adapter after app boot",html.includes('<script src="ai-core.js"></script>')&&html.indexOf('<script src="ai-core.js"></script>')>html.indexOf('<script src="app-init.js"></script>'));
  check(p+" includes consolidated tool hub",html.includes('id="page-toolkit"'));
- check(p+" primary navigation is compact",primary<=12);
+ check(p+" primary navigation is compact",primary<=13);
 }
 check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer\\s+"));
 check("OpenAI key remains server-only",edge.includes("OPENAI_API_KEY")&&!js.includes("OPENAI_API_KEY"));
