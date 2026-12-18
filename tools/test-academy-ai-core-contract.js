@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),root=path.join(__dirname,"..");
 function read(p){return fs.readFileSync(path.join(root,p),"utf8");}
 let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
-const edge=read("supabase/functions/academy-ai-core/index.ts"),portal=read("client/academy-portal.js"),www=read("www/academy-portal.js"),auth=read("client/academy-auth.js"),config=read("supabase/config.toml"),migration=read("supabase/migrations/20261218000000_ai_core.sql"),privacy=read("client/privacy.html"),terms=read("client/terms.html"),docs=read("docs/AI_CORE_ROADMAP.md"),pkg=JSON.parse(read("package.json"));
+const edge=read("supabase/functions/academy-ai-core/index.ts"),portal=read("client/academy-portal.js"),www=read("www/academy-portal.js"),auth=read("client/academy-auth.js"),config=read("supabase/config.toml"),migration=read("supabase/migrations/20261218000000_ai_core.sql"),academyQuotaMigration=read("supabase/migrations/20261218000001_academy_ai_quota.sql"),privacy=read("client/privacy.html"),terms=read("client/terms.html"),docs=read("docs/AI_CORE_ROADMAP.md"),pkg=JSON.parse(read("package.json"));
 const runtime=read("tools/test-academy-ai-core-runtime.js");
 check("Academy AI is a distinct JWT-protected Edge Function",config.includes("[functions.academy-ai-core]")&&config.includes("verify_jwt = true")&&edge.includes("Deno.serve"));
 check("Academy AI is off by default and uses a separate OpenAI secret",edge.includes('ACADEMY_AI_ENABLED","false"')&&edge.includes("ACADEMY_OPENAI_API_KEY")&&!edge.includes('env("OPENAI_API_KEY")'));
@@ -17,7 +17,8 @@ check("Teacher portal calls only academy-ai-core with Academy session",portal.in
 check("Teacher UI maps server errors and discards stale class responses",portal.includes("function academyAiStatusText(code)")&&portal.includes("academyAiResponseError(response)")&&portal.includes("currentClassId !== classId")&&portal.includes("ACADEMY_CLASS_REQUIRED")&&portal.includes("ACADEMY_ACCESS_DENIED"));
 check("Client and www Academy portal files match byte-for-byte",portal===www);
 check("Academy Edge does not query learner progress/profile/enrollment tables",!(/user_progress|class_enrollments|profiles|student_id|student_name/.test(edge)));
-check("AI quota migration exists for independently deployed Academy project",migration.includes("consume_ai_daily_quota")&&migration.includes("ai_global_daily_usage")&&migration.includes("limit 300"));
+check("Academy has a separate quota-only migration without learner AI memory",academyQuotaMigration.includes("consume_academy_ai_daily_quota")&&academyQuotaMigration.includes("academy_ai_daily_usage")&&academyQuotaMigration.includes("academy_ai_global_daily_usage")&&!academyQuotaMigration.includes("ai_learning_events")&&!academyQuotaMigration.includes("user_progress"));
+check("Academy Edge calls only the isolated Academy quota RPC",edge.includes("/rpc/consume_academy_ai_daily_quota")&&!edge.includes("/rpc/consume_ai_daily_quota"));
 check("Academy prompt never sends tenant or class identifiers to OpenAI",edge.includes("JSON.stringify({task:task,level:effectiveLevel,message:text})"));
 check("Privacy and terms disclose staff-only non-deployed Academy AI",privacy.includes("مساعد منفصل للمدرسين")&&terms.includes("لم تُنشر أو تُفعّل")&&docs.includes("ACADEMY_AI_ENABLED=true"));
 check("Academy runtime and static contract tests are in npm test",pkg.scripts.test.includes("test-academy-ai-core-runtime.js")&&pkg.scripts.test.includes("test-academy-ai-core-contract.js"));
