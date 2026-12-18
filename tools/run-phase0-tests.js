@@ -9,9 +9,9 @@
  * Content-quality gate runs in DEFAULT mode: errors fail the run, the 1,913
  * documented warnings are preserved and never suppressed (no --strict).
  *
- * test-smart has one documented flaky tail (adaptive targeting, ~1/6 runs)
- * and e2e has a statistical shuffle-uniformity assertion that flakes rarely:
- * on FAIL either is rerun exactly once and the rerun is logged.
+ * e2e has a statistical shuffle-uniformity assertion that flakes rarely:
+ * on FAIL it is rerun exactly once and the rerun is logged. test-smart is
+ * deterministic (its adaptive-targeting regression uses a fixed local PRNG).
  *
  * Chrome-gated suites are intentionally NOT run here (they need a real
  * browser): test-auth-identity.js --cdp, test-auth-dom.js, runtime-qa.js,
@@ -63,7 +63,7 @@ const SUITES = [
   },
   { id: "check-www-parity", args: ["tools/check-www-parity.js"] },
   { id: "qa-audit", args: ["tools/qa-audit.js"] },
-  { id: "test-smart", args: ["tools/test-smart.js"], rerunOnce: true },
+  { id: "test-smart", args: ["tools/test-smart.js"] },
   { id: "test-search", args: ["tools/test-search.js"] },
   { id: "test-quiz-shuffle", args: ["tools/test-quiz-shuffle.js"] },
   { id: "test-adv", args: ["tools/test-adv.js"] },
