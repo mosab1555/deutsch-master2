@@ -313,7 +313,7 @@ async function partB() {
   const { spawn } = require("child_process");
   const http = require("http");
   const os = require("os");
-  const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  const CHROME = process.env.CHROME || process.env.CHROME_PATH || (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
   const PORT = 19351;
   const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
