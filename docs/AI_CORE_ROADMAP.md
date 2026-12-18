@@ -1,7 +1,7 @@
 # Deutsch Master AI Core — implementation notes
 
-## Current branch milestone
-This branch introduces a shared AI gateway, a site-wide quick assistant, a dedicated AI Learning Center, an AI-backed tutor, compact primary navigation, and a dedicated tool hub. Existing learning modules remain reachable from the hub while their deeper overlap is audited and consolidated in later passes.
+## Current published milestone (18 December 2026)
+The shared AI gateway, site-wide quick assistant, dedicated AI Learning Center, AI-backed tutor UI, compact primary navigation, and dedicated tool hub are merged into `main` at `4b1a775ae45e72e46ba38326ae339f8820b5e1cd` and published to GitHub Pages. Phase 0 and Browser QA both pass on this commit (GitHub Actions run #255). The interface is published; real provider-backed AI remains disabled pending secrets and authenticated live smoke tests. Existing learning modules remain reachable from the hub while their deeper overlap is audited and consolidated in later passes.
 
 ## Architecture
 - The learner portal calls the Supabase ai-core Edge Function through its existing AuthModule client; the floating AI Teacher is loaded in the learner app only.
@@ -33,7 +33,7 @@ This branch introduces a shared AI gateway, a site-wide quick assistant, a dedic
 - After hardening, Supabase Staging reports only one warning: `auth_leaked_password_protection` is disabled. The 25 RLS init-plan warnings, 9 exposed SECURITY DEFINER function warnings, and 12 duplicate permissive-policy warnings are cleared.
 
 - `ai-core` is deployed to Staging as Edge Function version 2 with `verify_jwt=true`; Production still has no AI function. It remains disabled by default (`AI_ENABLED=false`) and no OpenAI secret was added.
-- AI remains off (`AI_ENABLED=false` by default). `OPENAI_API_KEY` has not yet been provisioned through the available secrets manager, so no real OpenAI request has been made.
+- AI remains off (`AI_ENABLED=false` by default). `OPENAI_API_KEY` has not yet been provisioned through the available secrets manager, so no real OpenAI request has been made. The connected Supabase organization is still on Free; a separate Academy project is not yet provisioned.
 - `20261026000000_translation_quota.sql` was restored to source control from the already-applied Staging catalog. It is already present in Staging and must not be re-applied there.
 - Production schema, secrets, Edge Functions, and the public Pages site were not changed.
 
