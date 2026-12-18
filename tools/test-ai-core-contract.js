@@ -11,8 +11,8 @@ for(const p of ["client/index.html","client/academy.html"]){
  check(p+" includes consolidated tool hub",html.includes('id="page-toolkit"'));
  check(p+" primary navigation is compact",primary<=13);
  const pageIds=new Set([...html.matchAll(/id="page-([^"]+)"/g)].map(m=>m[1]));
- const targets=[...html.matchAll(/data-goto="([^"]+)"/g)].map(m=>m[1]);
- check(p+" every shortcut points to an existing page",targets.every(t=>pageIds.has(t)));
+ const targets=[...html.matchAll(/(?:data-goto|data-page)="([^"]+)"/g)].map(m=>m[1]);
+ check(p+" every navigation and shortcut target resolves",targets.every(t=>pageIds.has(t)));
 }
 check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer"+String.fromCharCode(92)+"s+"+String.fromCharCode(92)+"S+"));
 check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){return false;}})());
