@@ -9,6 +9,7 @@ check("Academy AI is off by default and uses a separate OpenAI secret",edge.incl
 check("Academy gateway validates the isolated Academy Supabase session",edge.includes("/auth/v1/user")&&edge.includes("SUPABASE_PUBLISHABLE_KEYS")&&auth.includes("dm-academy-auth-v1"));
 check("Academy AI UI never uses learner AuthModule or client",!portal.includes("AuthModule")&&!portal.includes("supabaseClient")&&portal.includes("AcademyAuth.getClient()"));
 check("Active academy membership and staff role are verified on the server",edge.includes("academy_members")&&edge.includes('["platform_owner","academy_owner","academy_admin","teacher"]')&&edge.includes("status=eq.active"));
+check("Provider configuration is checked only after Academy role and tenant verification",edge.indexOf("verifyAcademyScope(base,service,user.id,academyId,classId)")<edge.indexOf("ACADEMY_OPENAI_API_KEY"));
 check("Teacher scope requires matching academy class and an active assignment",edge.includes("ACADEMY_CLASS_REQUIRED")&&edge.includes("class_teachers")&&edge.includes("teacher_id")&&edge.includes("academy_id=eq."));
 check("Student, removed member, unassigned, and wrong-tenant cases are tested",runtime.includes('memberRole:"student"')&&runtime.includes("active:false")&&runtime.includes("assigned:false")&&runtime.includes("classExists:false"));
 check("Teacher portal calls only academy-ai-core with Academy session",portal.includes('functions.invoke("academy-ai-core"')&&!portal.includes("AICore.call"));
