@@ -11,7 +11,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const CLIENT = path.join(ROOT, "client");
-const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const CHROME = process.env.CHROME || process.env.CHROME_PATH || (process.platform === "win32" ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" : "google-chrome");
 const CDP_PORT = 19357;
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
@@ -219,7 +219,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(500);
   }
   rec("TC-MISC-SMART", "smart practice card present in K1 hub", smartCard === "true", "smart=" + smartCard);
-  /* Clear through the visible learner page rather than a hidden button. */
+  /* Clear through the real visible learner page rather than programmatically
+     clicking a hidden button from another page. */
   const showMistakes = await cdp.ev("try{showPage('mistakes');'shown'}catch(e){'show-error:'+String(e&&e.message||e)}"); await sleep(700);
   const clearReady = await E("({button:!!document.getElementById('clearMistakes'),translate:typeof window.t,open:Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length})");
   const clearAction = await cdp.ev("(()=>{const real=window.confirm;try{const b=document.getElementById('clearMistakes');if(!b)return 'missing-button';window.confirm=()=>true;b.click();return 'clicked'}catch(e){return 'handler-error:'+String(e&&e.message||e)}finally{window.confirm=real}})()");
@@ -234,9 +235,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       String(showMistakes) === "shown" && clearAction === "clicked" && clearInfo.button === true && clearInfo.translate !== "undefined" && open0 === "0" && k1AfterClear === "selected" && mistGone === "true",
       "show=" + showMistakes + " action=" + clearAction + " t=" + clearInfo.translate + " open=" + open0 + " select=" + k1AfterClear + " hidden=" + mistGone);
 
-  /* Runtime QA separately proves that a wrong answer calls recordMistake.
-     Here, exercise that production recording path deterministically and
-     verify Test Center invalidates its mistake-count cache. */
+  /* The Runtime QA suite separately proves that a wrong answer calls
+     recordMistake. Here, exercise the same production recording path
+     deterministically and verify Test Center invalidates its mistake-count cache. */
   const mistForce = await cdp.ev("(()=>{try{const w=VOCAB.find(x=>x&&x.kap==='K1'&&x.art&&x.art!=='-')||VOCAB.find(x=>x&&x.kap==='K1');if(!w)return 'no-K1-word';recordMistake(w,'__ci_wrong__','article',{q:'Test Center runtime fixture',ok:w.art||'article',chapterId:'K1',qid:'ci-test-center-mistake'});return 'recorded:'+w.id}catch(e){return 'record-error:'+String(e&&e.message||e)}})()");
   await sleep(500);
   const open1 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
