@@ -41,6 +41,7 @@ vm.createContext(sandbox);
 try {
   vm.runInContext(src, sandbox, { filename: "howto.js" });
   check("howto.js loads without errors", true);
+  check("AI how-to links fall back to the Academy local tutor when no AI center page exists", src.includes('page === "ai-center" && !document.getElementById("page-ai-center")') && src.includes('page = "tutor"'));
 } catch (e) { check("howto.js loads without errors", false, e.message); }
 function js(expr) { return vm.runInContext(expr, sandbox); }
 const MODS = js("DM_HOWTO") || [];
