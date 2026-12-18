@@ -389,11 +389,11 @@ function buildPng() {
   ok("persistfail-no-phantom", persistFail.err === "persist-failed" && persistFail.clean === true, JSON.stringify(persistFail));
   ok("persistfail-retry", persistFail.retry === true, JSON.stringify(persistFail));
 
-  // 11. flashcards untouched: 3-state only
+  // 11. learner flashcards use four-grade SRS, separate from AnkiDroid grading
   await cdp.ev(`document.querySelector('[data-page="flashcards"]').click()`);
   await sleep(600);
   const frates = await cdp.ev(`[...document.querySelectorAll('#page-flashcards [data-flash-rate]')].map(b => b.getAttribute("data-flash-rate")).join(",")`);
-  ok("flash-3state", frates === "known,review,hard", frates);
+  ok("flash-4grade", frates === "again,hard,good,easy", frates);
 
   // 12. MEDIA: back to AnkiDroid, fresh deck, clean media store
   await cdp.ev(`document.querySelector('[data-page="ankidroid"]').click()`);
