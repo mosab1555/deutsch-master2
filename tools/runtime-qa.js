@@ -288,9 +288,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(400);
   const quitState = await E("JSON.stringify({setup:!document.getElementById('quizSetup').classList.contains('hidden'),play:!document.getElementById('quizPlay').classList.contains('hidden'),result:!document.getElementById('quizResult').classList.contains('hidden'),questions:quizQs.length,tests:S.testsTaken||0})");
   const quitJ = JSON.parse(quitState);
+  const quitChecks = {
+    confirmed: String(quitOutcome) === "confirmed",
+    setupVisible: quitJ.setup === true,
+    playHidden: quitJ.play === false,
+    resultHidden: quitJ.result === false,
+    sessionCleared: quitJ.questions === 0,
+    testsUnchanged: Number(quitJ.tests) === Number(testsBeforeQuit)
+  };
   rec("TEST-006", "confirming quit abandons the unfinished quiz without recording a completed test",
-      quitOutcome === "confirmed" && quitJ.setup === true && quitJ.play === false && quitJ.result === false && quitJ.questions === 0 && Number(quitJ.tests) === Number(testsBeforeQuit),
-      "quit=" + quitOutcome + " state=" + quitState);
+      Object.values(quitChecks).every(Boolean),
+      JSON.stringify({checks:quitChecks,before:testsBeforeQuit,state:quitJ}));
   await cdp.ev("(()=>{const b=document.getElementById('goMistakes');if(b)b.click();})()"); await sleep(500);
 
   /* ---- MIST-006 clear with confirm ---- */
