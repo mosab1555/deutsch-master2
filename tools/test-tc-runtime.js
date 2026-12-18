@@ -50,7 +50,8 @@ class CDP {
         } else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
           this.consoleErrs.push("console:" + JSON.stringify(m.params.args).slice(0, 200));
         } else if (m.method === "Runtime.exceptionThrown") {
-          this.consoleErrs.push("exc:" + JSON.stringify(m.params.exceptionDetails).slice(0, 200));
+          const d = m.params.exceptionDetails || {};
+          this.consoleErrs.push("exc:" + JSON.stringify({ text:d.text, description:d.exception && d.exception.description, lineNumber:d.lineNumber, columnNumber:d.columnNumber, url:d.url, frames:d.stackTrace && d.stackTrace.callFrames ? d.stackTrace.callFrames.slice(0,4) : [] }).slice(0, 900));
         } else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") {
           this.consoleErrs.push("log:" + (m.params.entry.text || "").slice(0, 200));
         }
@@ -218,37 +219,38 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(500);
   }
   rec("TC-MISC-SMART", "smart practice card present in K1 hub", smartCard === "true", "smart=" + smartCard);
-  /* Mistakes-card rule (documented in testcenter.js: hidden entirely with zero open
-     mistakes). Clear through the real confirm-accept path, assert hidden ... */
-  await cdp.ev("(()=>{const real=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('clearMistakes');if(b)b.click();}catch(e){}window.confirm=real;})()");
-  await sleep(500);
-  /* clearMistakes re-renders the mistakes page, not the hub: re-select kap to force
-     a fresh hub render (same as real navigation does via renderCenter). */
-  await cdp.ev("document.querySelector('[data-tc=\"kap:K1\"]').click()");
-  await sleep(800);
+  /* Clear through the real visible learner page rather than programmatically
+     clicking a hidden button from another page. */
+  await cdp.ev("showPage('mistakes')"); await sleep(700);
+  const clearReady = await E("({button:!!document.getElementById('clearMistakes'),translate:typeof window.t,open:Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length})");
+  const clearAction = await cdp.ev("(()=>{const b=document.getElementById('clearMistakes');if(!b)return 'missing-button';const real=window.confirm;window.confirm=()=>true;try{b.click();return 'clicked';}finally{window.confirm=real;}})()");
+  await sleep(600);
   const open0 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
-  const mistGone = await E("!document.querySelector('[data-tc=\"cat:mistakes\"]')");
-  rec("TC-MISC-MIST0", "mistakes card hidden with zero open mistakes", open0 === "0" && mistGone === "true", "open=" + open0 + " hidden=" + mistGone);
-  /* ... then record ONE real mistake (classic article quiz, wrong option derived
-     from live state — the proven MIST-001 pattern) and assert the card appears. */
-  await cdp.ev("(()=>{const b=document.querySelector('.quiz-type[data-type=article]');if(b)b.click();})()");
-  await sleep(300);
-  await cdp.ev("showPage('quiz')"); await sleep(300);
-  await cdp.ev("document.getElementById('startQuiz').click()");
-  await sleep(1200);
-  const mistForce = await cdp.ev("(()=>{const q=quizQs[quizIdx];if(!q||!q.opts)return 'no-q';const right=(q.kind==='article'?q.opts[q.correct]:q.correctText);const b=[...document.querySelectorAll('#quizOpts .quiz-opt')].find(x=>x.textContent!==String(right));if(!b)return 'no-wrong-opt';b.click();return 'clicked:'+b.textContent.slice(0,20)})()");
-  await sleep(600);
+  await cdp.ev("showPage('quiz')"); await sleep(700);
+  await cdp.ev("document.querySelector('[data-tc=kap\\:K1]').click()");
+  await sleep(800);
+  const mistGone = await E("!Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
+  const clearInfo = JSON.parse(clearReady);
+  rec("TC-MISC-MIST0", "visible clear action removes every open mistake and hides its card",
+      clearAction === "clicked" && clearInfo.button === true && clearInfo.translate === "function" && open0 === "0" && mistGone === "true",
+      "action=" + clearAction + " t=" + clearInfo.translate + " open=" + open0 + " hidden=" + mistGone);
+
+  /* The Runtime QA suite separately proves that a wrong answer calls
+     recordMistake. Here, exercise the same production recording path
+     deterministically and verify Test Center invalidates its mistake-count cache. */
+  const mistForce = await cdp.ev("(()=>{const w=VOCAB.find(x=>x&&x.kap==='K1'&&x.art&&x.art!=='-')||VOCAB.find(x=>x&&x.kap==='K1');if(!w)return 'no-K1-word';recordMistake(w,'__ci_wrong__','article',{q:'Test Center runtime fixture',ok:w.art||'article',chapterId:'K1',qid:'ci-test-center-mistake'});return 'recorded:'+w.id;})()");
+  await sleep(500);
   const open1 = await E("Object.keys(S.mistakes||{}).filter(id=>!S.mistakes[id].done).length");
-  await cdp.ev("var q=document.querySelector('#quizQuit');if(q)q.click()");
-  await sleep(600);
-  await cdp.ev("document.querySelector('[data-tc=\"kap:K1\"]').click()");
+  await cdp.ev("document.querySelector('[data-tc=kap\\:K1]').click()");
   let mistCard = "false";
   for (let mi = 0; mi < 10; mi++) {
-    mistCard = await E("!!document.querySelector('[data-tc=\"cat:mistakes\"]')");
+    mistCard = await E("Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
     if (mistCard === "true") break;
     await sleep(500);
   }
-  rec("TC-MISC-MIST1", "mistakes card appears after one real mistake", String(mistForce).startsWith("clicked") && Number(open1) >= 1 && mistCard === "true", mistForce + " open=" + open1 + " card=" + mistCard);
+  rec("TC-MISC-MIST1", "mistakes card appears after a persisted mistake record",
+      String(mistForce).startsWith("recorded:") && Number(open1) >= 1 && mistCard === "true",
+      mistForce + " open=" + open1 + " card=" + mistCard);
   const misc = await E("({bossLock:document.querySelector('.tc-flow').textContent.includes('🔒 اختبار الزعيم')||document.querySelector('.tc-flow').textContent.includes('👑 اختبار الزعيم'),records:document.body.textContent.includes('سجلاتك الشخصية'),trainLinks:document.querySelectorAll('[data-tcgo]').length})");
   const miscJ = JSON.parse(misc);
   rec("TC-MISC-HUB", "boss/records/train-links present", miscJ.bossLock === true && miscJ.records === true && miscJ.trainLinks >= 5, misc);
@@ -265,7 +267,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("TC-OVERFLOW", "no horizontal overflow with picker", overFails.length === 0, overFails.length ? overFails.join(";") : "clean");
 
   const totalErrs = cdp.consoleErrs.length;
-  rec("TC-ERRS", "zero console/page errors across run", totalErrs === 0, totalErrs ? cdp.consoleErrs.slice(0, 4).join(" || ").slice(0, 260) : "clean");
+  rec("TC-ERRS", "zero console/page errors across run", totalErrs === 0, totalErrs ? cdp.consoleErrs.slice(0, 4).join(" || ").slice(0, 700) : "clean");
 
   console.log("----");
   console.log("TOTAL pass=" + pass + " fail=" + fail + " RESULT: " + (fail === 0 ? "PASS" : "FAIL"));
