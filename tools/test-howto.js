@@ -12,7 +12,10 @@ function check(n, c, x) { if (c) { pass++; console.log("PASS " + n); } else { fa
 
 /* ---------- 1. sidebar + shells ---------- */
 /* Compact primary navigation; specialist tools live in the consolidated hub. */
-const EXPECT_HEAD = ["dashboard", "vocab", "grammar", "listen", "speak", "simulator", "quiz", "review", "tutor", "toolkit"];
+const EXPECT_HEAD = {
+  "client/index.html": ["dashboard", "vocab", "flashcards", "grammar", "listen", "speak", "simulator", "quiz", "review", "ai-center"],
+  "client/academy.html": ["dashboard", "vocab", "grammar", "listen", "speak", "simulator", "quiz", "review", "tutor", "toolkit"]
+};
 for (const f of ["client/index.html", "client/academy.html"]) {
   const h = RD(f);
   const toolkitStart = h.indexOf('id="page-toolkit"');
@@ -22,7 +25,7 @@ for (const f of ["client/index.html", "client/academy.html"]) {
   check(f + " howto is in the tool hub exactly once", hubCount === 1 && toolkitStart >= 0);
   const navs = [...h.matchAll(/<button class="nav-item[^"]*" data-page="([^"]+)"/g)].map(m => m[1]);
   const head = navs.slice(0, 10);
-  check(f + " sidebar starts with required head order", head.join(",") === EXPECT_HEAD.join(","), head.join(","));
+  check(f + " sidebar starts with required head order", head.join(",") === EXPECT_HEAD[f].join(","), head.join(","));
   check(f + " section page-howto", h.indexOf('id="page-howto"') >= 0);
   check(f + " container howtoBox", h.indexOf('id="howtoBox"') >= 0);
   check(f + " loads howto.js", /<script src="howto\.js(\?[^"]*)?"><\/script>/.test(h));
