@@ -85,7 +85,7 @@ SELECT throws_like(
 RESET ROLE; SET ROLE anon;
 SELECT throws_like('SELECT 1 FROM public.ai_learning_events', '%permission denied%', 'anonymous users cannot read AI learning signals');
 RESET ROLE;
-SELECT ok(pg_get_functiondef(to_regprocedure('public.consume_ai_daily_quota(uuid,date,integer,integer)')) LIKE '%p_day - 90%' AND pg_get_functiondef(to_regprocedure('public.record_ai_learning_event(uuid,text,text,text[],boolean)')) LIKE '%limit 300%', 'quota counters have 90-day cleanup and learner memory is capped at 300');
+SELECT ok(pg_get_functiondef(to_regprocedure('public.consume_ai_daily_quota(uuid,date,integer,integer)')) LIKE '%p_day - 90%' AND pg_get_functiondef(to_regprocedure('public.record_ai_learning_event(uuid,text,text,text[],text[],boolean)')) LIKE '%limit 300%', 'quota counters have 90-day cleanup and learner memory is capped at 300');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public' AND t.relname='ai_learning_events' AND c.contype='c' AND pg_get_constraintdef(c.oid) LIKE '%error_tags%'), 'learning error tags are constrained in PostgreSQL');
 
 SELECT * FROM finish();
