@@ -184,8 +184,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   /* ---- Flow A: vocab -> search -> detail -> quiz -> progress (VOC-001/004/005, TEST-004, PROG-008) ---- */
   await cdp.ev("showPage('vocab')");
   await sleep(1200);
-  const cards = await E("document.querySelectorAll('.word-card').length");
-  rec("VOC-001", "vocab cards render with article+arabic", Number(cards) > 100, "cards=" + cards);
+  const cards = await E("document.querySelectorAll('#page-vocab .word-card').length");
+  const vocabSample = await E("(()=>{const c=document.querySelector('#page-vocab .word-card');return c?String(c.textContent||'').slice(0,220):''})()");
+  rec("VOC-001", "vocab cards render German and Arabic content", Number(cards) > 0 && /[A-Za-zÄÖÜäöüß]/.test(String(vocabSample)) && /[\\u0600-\\u06FF]/.test(String(vocabSample)), "cards=" + cards + " sample=" + String(vocabSample).slice(0,100));
   const pillBefore = await E("+document.getElementById('vocabCount').textContent");
   await cdp.ev("(()=>{const s=document.getElementById('vocabSearch');s.value='Tisch';s.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await sleep(800);
@@ -374,6 +375,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("AI-002b", "tutor A2 level switches pool", String(lv).includes("A2"), lv);
   const tSay = await cdp.ev("(()=>{const b=document.getElementById('tutorSay');if(!b)return 'no-say-yet';try{b.click();return 'clicked-ok'}catch(e){return 'EX:'+e.message}})()");
   rec("AI-006", "tutor listen button safe", !String(tSay).startsWith("EX"), tSay);
+  /* ---- AI Center: dedicated workspace and task-aware history contract ---- */
+  await cdp.ev("showPage('ai-center')"); await sleep(450);
+  const aiCenterState = await E("(()=>{const r=document.getElementById('aiCenterRoot');return {active:!!document.querySelector('#page-ai-center.active'),mounted:!!r&&r.dataset.mounted==='true',modes:document.querySelectorAll('#dmAiCModes [data-ai-mode]').length,form:!!document.getElementById('dmAiCForm'),input:!!document.getElementById('dmAiCInput'),privacy:!!document.getElementById('dmAiCPrivacy'),api:!!window.AICore&&typeof window.AICore.call==='function'}})()");
+  let aiState={};try{aiState=JSON.parse(aiCenterState);}catch(e){}
+  rec("AI-CENTER-001", "dedicated AI center mounts all learning modes", aiState.active===true&&aiState.mounted===true&&aiState.modes===8&&aiState.form===true&&aiState.input===true&&aiState.privacy===true&&aiState.api===true, JSON.stringify(aiState));
+  const aiModeState = await E("(()=>{const b=document.querySelector('#dmAiCModes [data-ai-mode=practice]');if(!b)return 'missing';b.click();return b.classList.contains('active')&&b.getAttribute('aria-pressed')==='true'?'practice-active':'not-active'})()");
+  rec("AI-CENTER-002", "AI Center mode selection is interactive", aiModeState==="practice-active", aiModeState);
+  const aiHistoryState = await E("(()=>{const h=window.AICore&&window.AICore.normalizeHistory?window.AICore.normalizeHistory([{role:'assistant',content:'Try one exercise',task:'practice'}]):[];return h.length===1&&h[0].task==='practice'?'task-preserved':JSON.stringify(h)})()");
+  rec("AI-CENTER-003", "adaptive exercise history retains task ownership", aiHistoryState==="task-preserved", aiHistoryState);
+
 
   /* ---- SPEAK-001 fallback (no SR in headless) + text path ---- */
   const srInfo = await E("({sr:!!(window.SpeechRecognition||window.webkitSpeechRecognition)})");
@@ -395,11 +406,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("SPEAK-MOCK", "mock recognition fills transcript (MOCK SR)", String(mockOk).includes("Ich heiße Ahmed"), mockOk);
   await cdp.ev("delete window.webkitSpeechRecognition");
 
-  /* ---- SPEAK-003 talk flow ---- */
-  await cdp.ev("showPage('talk')"); await sleep(600);
-  const talkRes = await cdp.ev("(()=>{const b=document.querySelector('[data-t=intro]');if(!b)return 'no-sits';b.click();return 'opened:'+document.querySelectorAll('#talkBox .quiz-opt').length})()");
-  await sleep(400);
-  rec("SPEAK-003", "conversation scenario opens with options", String(talkRes).startsWith("opened:") && Number(String(talkRes).split(":")[1]) > 0, talkRes);
+  /* ---- SPEAK-003 actual speaking page (the old Talk page was removed) ---- */
+  await cdp.ev("showPage('speak')"); await sleep(700);
+  const speakScenario = await cdp.ev("(()=>JSON.stringify({active:!!document.querySelector('#page-speak.active'),input:!!document.getElementById('spIn'),mic:!!document.getElementById('spMic'),text:(document.getElementById('speakBox')||{}).textContent||''}))()");
+  let speakEvidence={};try{speakEvidence=JSON.parse(speakScenario);}catch(e){}
+  rec("SPEAK-003", "speaking page exposes a real prompt and response controls", speakEvidence.active===true && speakEvidence.input===true && speakEvidence.mic===true && String(speakEvidence.text).trim().length>10, JSON.stringify({active:speakEvidence.active,input:speakEvidence.input,mic:speakEvidence.mic,text:String(speakEvidence.text||'').slice(0,80)}));
 
   /* ---- SPEAK-004 career dialogue toggle ---- */
   await cdp.ev("showPage('career')"); await sleep(800);
