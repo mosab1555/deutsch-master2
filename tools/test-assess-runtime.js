@@ -220,7 +220,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(500);
   const legFb = await E("!document.getElementById('quizFeedback').classList.contains('hidden')");
   rec("AS-LEGACY", "legacy quiz engine untouched", Number(legQ) > 0 && legFb === "true", "opts=" + legQ + " fb=" + legFb);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(500);
+  const quitAfterLegacy = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()"); await sleep(400);
 
   /* overflow sweep */
   let overFails = [];
