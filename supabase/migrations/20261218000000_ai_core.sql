@@ -30,6 +30,53 @@ grant select on public.ai_learning_events to authenticated;
 grant all on public.ai_learning_events to service_role;
 
 -- SECURITY INVOKER: only the server-only service_role may execute this RPC.
+-- Keep at most the newest 300 compact learning events per learner.
+create or replace function public.record_ai_learning_event(
+  p_user_id uuid,
+  p_task text,
+  p_learner_level text,
+  p_error_tags text[],
+  p_skill_tags text[],
+  p_was_correct boolean
+)
+returns void language plpgsql security invoker set search_path=public
+as $
+begin
+  if p_user_id is null
+     or p_task not in ('correct','vocab','explain','translate','examples','practice','roleplay','writing_review','tutor')
+     or p_learner_level not in ('A1','A2','B1','B2')
+     or p_was_correct is null then
+    raise exception 'Invalid AI learning event';
+  end if;
+
+  -- Serialize writes for one learner so concurrent requests cannot exceed
+  -- the retention bound by racing their cleanup statements.
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+
+  insert into public.ai_learning_events(
+    user_id,task,learner_level,error_tags,skill_tags,was_correct
+  )
+  values(
+    p_user_id,p_task,p_learner_level,
+    coalesce(p_error_tags,'{}'::text[]),
+    coalesce(p_skill_tags,'{}'::text[]),
+    p_was_correct
+  );
+
+  delete from public.ai_learning_events
+  where user_id=p_user_id
+    and id not in (
+      select id from public.ai_learning_events
+      where user_id=p_user_id
+      order by created_at desc,id desc
+      limit 300
+    );
+end;
+$;
+revoke all on function public.record_ai_learning_event(uuid,text,text,text[],text[],boolean) from public,anon,authenticated;
+grant execute on function public.record_ai_learning_event(uuid,text,text,text[],text[],boolean) to service_role;
+
+-- SECURITY INVOKER: only the server-only service_role may execute this RPC.
 create or replace function public.consume_ai_daily_quota(p_user_id uuid,p_day date,p_limit integer)
 returns boolean language plpgsql security invoker set search_path=public
 as $$
