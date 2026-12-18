@@ -48,6 +48,16 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - [ ] Verify tutor guest/local behavior and signed-in AI behavior in a real browser on desktop and mobile.
 - [ ] Review Supabase security/performance/health issues after migration.
 
+## Separate Academy AI gate (not deployed)
+
+- [ ] Identify and approve the distinct Academy Supabase project; never point the Academy function at learner Production or learner Staging.
+- [ ] Apply `20261218000000_ai_core.sql` to the approved Academy project to provide independent quotas and bounded usage counters.
+- [ ] Set `ACADEMY_OPENAI_API_KEY` only as a secret in that Academy project; keep `ACADEMY_AI_ENABLED=false` until role-scope smoke tests pass.
+- [ ] Deploy `academy-ai-core` with JWT verification enabled and separate Academy allowed origins.
+- [ ] Verify active `academy_owner` / `academy_admin` access, platform-owner access, assigned-teacher class access, and denial for students, removed members, unassigned teachers, unknown classes, and cross-academy IDs.
+- [ ] Verify no student profile, enrollment, or progress records are queried or sent to OpenAI; do not include student names or identifiers in teacher prompts.
+- [ ] Review teacher-facing privacy/terms wording and the Academy operator/legal process before enabling staff usage.
+
 ## Pre-launch security and legal gate
 
 - [ ] Enable Supabase Auth leaked-password protection and rerun security checks.
