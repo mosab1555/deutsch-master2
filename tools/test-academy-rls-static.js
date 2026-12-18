@@ -258,13 +258,13 @@ ok("S11 repair prerequisites cite staging, never prod, postgres owner",
   && /AS\s+postgres\s+owner/i.test(rep));
 ok("S11 follow-up RLS hardening migration exists", !!harden, HARDEN);
 ok("S11 hardening pgTAP suite exists", !!hardenTap, HARDEN_TAP);
-const hardenPlanMatch = hardenTap && hardenTap.match(/SELECT\\s+plan\\((\\d+)\\)\\s*;/i);
-const hardenPlanCount = hardenTap ? (hardenTap.match(/^\\s*SELECT\\s+(?:is|ok|lives_ok|throws_like)\\s*\\(/gmi) || []).length : -1;
+const hardenPlanMatch = hardenTap && hardenTap.match(/SELECT\s+plan\((\d+)\)\s*;/i);
+const hardenPlanCount = hardenTap ? (hardenTap.match(/^\s*SELECT\s+(?:is|ok|lives_ok|throws_like)\s*\(/gmi) || []).length : -1;
 ok("S11 hardening pgTAP plan matches assertions and rolls back",
   !!hardenTap && !!hardenPlanMatch && Number(hardenPlanMatch[1]) === hardenPlanCount
-  && /SELECT\\s+\\*\\s+FROM\\s+finish\\(\\)\\s*;/i.test(hardenTap)
-  && /ROLLBACK\\s*;\\s*$/.test(hardenTap.trim())
-  && !/(^|\\n)\\s*COMMIT\\s*;/i.test(hardenTap));
+  && /SELECT\s+\*\s+FROM\s+finish\(\)\s*;/i.test(hardenTap)
+  && /ROLLBACK\s*;\s*$/.test(hardenTap.trim())
+  && !/(^|\n)\s*COMMIT\s*;/i.test(hardenTap));
 
 ok("S11 follow-up moves all 9 privileged implementations to private with empty search_path",
   !!harden && (harden.match(/CREATE OR REPLACE FUNCTION private\./g) || []).length === 9
