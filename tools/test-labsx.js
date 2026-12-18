@@ -230,7 +230,7 @@ eval(extractFn("wrAnalyze"));
   ["index.html", "academy.html"].forEach(f => {
     const h = fs.readFileSync(path.join(root, "client", f), "utf8");
     ["shadowing", "writing", "dictation", "situations", "erreplay"].forEach(p => {
-      check(f + " nav " + p, h.indexOf('data-page="' + p + '"') >= 0, "");
+      check(f + " nav " + p, h.indexOf('data-goto="' + p + '"') >= 0, "");
       check(f + " section page-" + p, h.indexOf('id="page-' + p + '"') >= 0, "");
     });
     ["shadowBox", "writeBox", "dictBox", "gsitBox", "erBox"].forEach(id => {
