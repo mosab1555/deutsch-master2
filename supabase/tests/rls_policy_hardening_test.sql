@@ -8,7 +8,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(20);
+SELECT plan(19);
 
 -- 1. Public API wrappers are invoker functions; privileged bodies are private.
 SELECT is(
