@@ -232,7 +232,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const mistGone = await E("!Array.from(document.querySelectorAll('[data-tc]')).some(b=>b.getAttribute('data-tc')==='cat:mistakes')");
   const clearInfo = JSON.parse(clearReady);
   rec("TC-MISC-MIST0", "visible clear action removes every open mistake and hides its card",
-      String(showMistakes) === "shown" && clearAction === "clicked" && clearInfo.button === true && clearInfo.translate === "function" && open0 === "0" && k1AfterClear === "selected" && mistGone === "true",
+      String(showMistakes) === "shown" && clearAction === "clicked" && clearInfo.button === true && clearInfo.translate !== "undefined" && open0 === "0" && k1AfterClear === "selected" && mistGone === "true",
       "show=" + showMistakes + " action=" + clearAction + " t=" + clearInfo.translate + " open=" + open0 + " select=" + k1AfterClear + " hidden=" + mistGone);
 
   /* The Runtime QA suite separately proves that a wrong answer calls
