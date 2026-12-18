@@ -45,6 +45,10 @@ const normalized=aiTestContext.window.AICore&&aiTestContext.window.AICore.normal
 check("legacy tutor history converts to alternating user and assistant messages",JSON.stringify(normalized)==='[{"role":"user","content":"Wie heißt du?"},{"role":"assistant","content":"Ich heiße Mosab."},{"role":"user","content":"Wo wohnst du?"},{"role":"assistant","content":"Ich wohne in Alexandria."}]');
 check("normalized AI history is bounded to eight messages",Array.isArray(normalized)&&aiTestContext.window.AICore.normalizeHistory(Array.from({length:6},(_,i)=>({q:"q"+i,a:"a"+i}))).length===8);
 check("AI refusals are handled explicitly",edge.includes("function hasRefusal(data)")&&edge.includes('fail("AI_REFUSED",422,origin)')&&js.includes("AI_REFUSED"));
+const privacy=read("client/privacy.html"),terms=read("client/terms.html");
+check("Privacy policy discloses AI provider processing",privacy.includes("OpenAI API")&&privacy.includes("آخر 8 رسائل")&&privacy.includes("لا نخزّن") );
+check("Terms disclose limits of AI-generated learning guidance",terms.includes("مساعد الذكاء الاصطناعي")&&terms.includes("قد تحتوي على أخطاء"));
+check("privacy and terms are mirrored to www",privacy===read("www/privacy.html")&&terms===read("www/terms.html"));
 check("Guest fallback remains available",js.includes("localFallback:true")&&study.includes("window.TutorLocal=TutorLocal"));
 check("Tutor unwraps local guest result before rendering",study.includes("if(r&&r.localFallback)r=r.legacy;"));
 check("Tutor shows readable failures and resets submit state",study.includes(".catch(err=>")&&study.includes("AICore.userMessage")&&study.includes(".finally(()=>"));
