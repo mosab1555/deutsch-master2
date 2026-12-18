@@ -31,7 +31,7 @@ async function main() {
   };
   function makeResult(text) {
     return {
-      answer: text, answer_ar: "", corrected_text: "", is_correct: true,
+      answer: text, answer_ar: "", corrected_text: "", is_correct: true, evaluated_attempt: false,
       explanation: "", examples: [], next_question: "", error_tags: [], skill_tags: []
     };
   }
