@@ -1,5 +1,5 @@
 /* Deutsch Master Academy - offline support (PWA) */
-var DM_CACHE = "german-academy-v73";
+var DM_CACHE = "german-academy-v74";
 var DM_FILES = [
   "./", "./index.html", "./academy.html", "./privacy.html", "./terms.html",
   "./style.css", "./ai-core.css", "./ai-core.js", "./reference.css", "./home.css", "./premium.css", "./radical.css", "./lux.css", "./sovereign.css", "./obsidian.css", "./dm-ultimate.css", "./lux.js", "./sovereign.js", "./dm-ultimate.js", "./back-handler.js", "./dm-chrome-i18n.js", "./script.js", "./explain.js", "./learn.js", "./play.js", "./sentex.js", "./sentx-a2.js", "./sentx-b1.js", "./sentx-b2.js", "./world.js", "./study.js",
