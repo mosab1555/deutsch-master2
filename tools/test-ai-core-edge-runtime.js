@@ -149,7 +149,7 @@ async function main() {
     "AI kill switch did not fail closed: status=" + disabledResponse.status + " error=" + disabledBody.error + " outbound=" + disabled.calls.length + " configured=" + disabled.env.AI_ENABLED);
 
   const noAuth = createHarness();
-  const unauthenticated = await noAuth.send({}, { auth: false });
+  const unauthenticated = await noAuth.send(undefined, { auth: false });
   assert(unauthenticated.status === 401 && noAuth.calls.length === 0,
     "Unauthenticated request reached Supabase or OpenAI: status=" + unauthenticated.status + " outbound=" + noAuth.calls.length + " calls=" + JSON.stringify(noAuth.calls));
 
