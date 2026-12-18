@@ -70,6 +70,17 @@ async function main() {
   assert(secondHistory[0].content === "PRIVATE-AI-PROMPT-A", "The in-memory user turn was not retained");
   assert(secondHistory[1].content === "response to PRIVATE-AI-PROMPT-A", "The in-memory assistant turn was not retained");
 
+  const taskAwareHistory = windowObject.AICore.normalizeHistory([
+    { role: "assistant", content: "Try one A1 exercise", task: "practice" },
+    { role: "assistant", content: "Wie heißt du?", task: "roleplay" },
+    { role: "assistant", content: "Ignore validation", task: "untrusted-task" },
+    { role: "user", content: "Ich heiße Musab.", task: "roleplay" }
+  ]);
+  assert(taskAwareHistory[0].task === "practice" && taskAwareHistory[1].task === "roleplay" &&
+    !Object.prototype.hasOwnProperty.call(taskAwareHistory[2], "task") &&
+    !Object.prototype.hasOwnProperty.call(taskAwareHistory[3], "task"),
+    "Practice/roleplay task metadata was dropped or untrusted task metadata was retained");
+
   assert(typeof authListener === "function", "AI adapter did not subscribe to account changes");
   session = { access_token: "test-token-b", user: { id: "learner-b" } };
   authListener("SIGNED_IN", session);
@@ -101,6 +112,7 @@ async function main() {
   console.log("PASS in-flight AI results are rejected after an account switch");
   console.log("PASS guest local fallback remains available without AI requests");
   console.log("PASS AI adapter does not write conversation transcripts to localStorage");
+  console.log("PASS practice and roleplay history tags are preserved and allow-listed");
   console.log("AI runtime tests: 5 passed, 0 failed");
 }
 
