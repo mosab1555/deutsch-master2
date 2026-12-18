@@ -308,6 +308,7 @@ html[data-theme="light"] .stat-bar-row .bar{background:rgba(0,0,0,.08)}
 /* Quiz: write + combo + timer */
 .quiz-write{display:flex;gap:10px;margin:14px 0}
 .quiz-write input{flex:1;font-size:18px;padding:14px;text-align:center;direction:ltr}
+.quiz-write textarea{flex:1;min-width:0;min-height:90px;max-height:260px;box-sizing:border-box;font-size:16px;padding:14px;text-align:left;direction:ltr;resize:vertical;line-height:1.6}
 #quizCombo{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-weight:800;padding:4px 12px;border-radius:14px;font-size:13px;white-space:nowrap}
 #quizTimerWrap{height:8px}
 .quiz-opt{min-height:54px;font-size:17px}

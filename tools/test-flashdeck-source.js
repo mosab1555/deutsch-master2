@@ -70,7 +70,7 @@ check("A7 academy.html does not load the candidate bank",
 const swListMatch = /var DM_FILES = \[([\s\S]*?)\];/.exec(SW);
 const swFiles = swListMatch ? eval("[" + swListMatch[1] + "]") : [];
 check("A8 sw.js uses the post-replacement cache version",
-  /var DM_CACHE = "german-academy-v72";/.test(SW));
+  /var DM_CACHE = "german-academy-v74";/.test(SW));
 check("A9 sw.js precaches the active script", swFiles.indexOf("./script.js") >= 0);
 check("A10 sw.js never precaches the candidate bank",
   swFiles.indexOf("./flash-book-vocab.js") < 0);
