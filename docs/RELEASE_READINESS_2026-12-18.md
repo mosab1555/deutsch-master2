@@ -8,10 +8,9 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 ## GitHub change sequence
 
-- PR #2 (learner audit/remediation) must merge into `main` first: https://github.com/mosab1555/deutsch-master2/pull/2
-- PR #3 (AI Core and learner UX) is based on `fix/full-audit-remediation-2026-12-17`, the head branch of PR #2: https://github.com/mosab1555/deutsch-master2/pull/3
-- Do not retarget PR #3 directly to `main`; review the combined base/head relationship after PR #2 merges.
-- PR #3 must have a green required workflow and be moved out of Draft before merge.
+- PR #2 (learner audit/remediation) was merged into `main`; PR #4 is the current rebased AI Core and learner UX review: https://github.com/mosab1555/deutsch-master2/pull/4
+- PR #4 targets `main` from `feature/ai-core-rebased-2026-12-18` and remains Draft pending owner review and any remaining external-service gates.
+- Do not publish the feature branch directly to GitHub Pages; public publication remains a separate release action.
 - GitHub Pages publication is a separate release action; do not deploy the feature branch directly to the public site.
 
 ## Implementation delivered in the feature branch
@@ -47,7 +46,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 - [ ] Set `OPENAI_API_KEY` only in Staging → Edge Functions → Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done. The current connected tools have no Edge Function secret-write action; owner dashboard action is required.
 - [ ] Verify signed-in request success and guest/unauthenticated rejection with real authenticated sessions.
-- [ ] Run the new pull-request `browser-qa` GitHub Actions job to completion. Its Chrome/CDP coverage is added to the PR #2 base branch; it does not perform real OAuth/SMS/password-reset delivery or physical-device checks.
+- [x] Run the pull-request `browser-qa` GitHub Actions job to completion on head `0beca4ffacea1e4b3966760d81c0b7b7be4a75ee` in run #252; Phase 0 and Browser QA both completed successfully, including language switch, Test Center, and freeze/performance regression. This is browser automation, not a real OAuth/SMS/password-reset delivery or physical-device test.
 - [ ] Verify request bounds, CORS rejection, daily quota exhaustion, provider timeout/errors, and the absence of raw prompt/transcript rows.
 - [ ] Verify tutor guest/local behavior and signed-in AI behavior in real desktop and mobile browsers.
 - [x] Review and remediate Staging database security/performance warnings; only the Auth leaked-password-protection warning remains.
