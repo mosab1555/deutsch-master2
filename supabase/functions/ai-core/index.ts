@@ -32,6 +32,7 @@ function prompt(task,level,lang,signals){
 }
 async function safetyId(userId){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("deutsch-master|"+userId));return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,"0")).join("");}
 function outputText(data){const out=[];for(const item of (data&&data.output)||[]){if(item&&item.type==="message"&&Array.isArray(item.content)){for(const part of item.content){if(part&&part.type==="output_text"&&typeof part.text==="string")out.push(part.text);}}}return out.join("\n").trim();}
+function hasRefusal(data){for(const item of (data&&data.output)||[]){if(item&&Array.isArray(item.content)){for(const part of item.content){if(part&&part.type==="refusal")return true;}}}return false;}
 Deno.serve(async req=>{
   const origin=allowedOrigin(req.headers.get("origin")||"");if(origin===null)return fail("ORIGIN_NOT_ALLOWED",403,"");
   if(req.method==="OPTIONS")return json({},204,origin);if(req.method!=="POST")return fail("METHOD_NOT_ALLOWED",405,origin);
@@ -53,7 +54,7 @@ Deno.serve(async req=>{
     const body={model:model,store:false,instructions:prompt(task,level,lang,signals),input:[{role:"user",content:[{type:"input_text",text:JSON.stringify({task:task,level:level,uiLanguage:lang,pageContext:page,message:text,history:history})}]}],text:{format:{type:"json_schema",name:"deutsch_master_learning_response",strict:true,schema:OUTPUT_SCHEMA}},max_output_tokens:1000};
     body.safety_identifier=await safetyId(user.id);const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{authorization:"Bearer "+apiKey,"content-type":"application/json"},body:JSON.stringify(body),signal:controller.signal});
     const payload=await r.json();if(!r.ok){console.error("AI provider request failed",r.status);return fail(r.status===429?"AI_PROVIDER_BUSY":"AI_PROVIDER_ERROR",502,origin);}
-    if(payload.status==="incomplete")return fail("AI_INCOMPLETE",502,origin);
+    if(payload.status==="incomplete")return fail("AI_INCOMPLETE",502,origin);if(hasRefusal(payload))return fail("AI_REFUSED",422,origin);
     let result;try{result=JSON.parse(outputText(payload));}catch(e){return fail("AI_INVALID_OUTPUT",502,origin);}
     if(!validResult(result))return fail("AI_INVALID_OUTPUT",502,origin);
     try{await saveEvent(base,service,user.id,task,level,result);}catch(e){console.warn("AI learning signal write failed");}
