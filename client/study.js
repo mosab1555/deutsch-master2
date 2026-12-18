@@ -556,7 +556,7 @@ function renderTutor(){
       }
       $("tutorOut").innerHTML='<div class="panel glass">'+a+'</div>';
       try{const sb=$("tutorSay");if(sb&&tutorLastSay)sb.addEventListener("click",()=>speak(tutorLastSay));}catch(e){}
-      S.tutor.hist.push({q:q,a:$("tutorOut").textContent.slice(0,160),task:mode==="conv"?"roleplay":mode});Store.save();hist();
+      const tutorEntry={q:q,a:$("tutorOut").textContent.slice(0,160)};if(r&&r.aiResult)tutorEntry.task=mode==="conv"?"roleplay":mode;S.tutor.hist.push(tutorEntry);Store.save();hist();
     }).catch(err=>{
       const message=window.AICore&&typeof window.AICore.userMessage==="function"?window.AICore.userMessage(err):"تعذر تشغيل المدرّب الآن. حاول مرة أخرى.";
       $("tutorOut").innerHTML='<div class="quiz-feedback no">'+escapeHtml(message)+'</div>';
