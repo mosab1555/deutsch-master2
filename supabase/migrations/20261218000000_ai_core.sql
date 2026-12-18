@@ -40,7 +40,7 @@ create or replace function public.record_ai_learning_event(
   p_was_correct boolean
 )
 returns void language plpgsql security invoker set search_path=public
-as $
+as $function$
 begin
   if p_user_id is null
      or p_task not in ('correct','vocab','explain','translate','examples','practice','roleplay','writing_review','tutor')
@@ -72,7 +72,7 @@ begin
       limit 300
     );
 end;
-$;
+$function$;
 revoke all on function public.record_ai_learning_event(uuid,text,text,text[],text[],boolean) from public,anon,authenticated;
 grant execute on function public.record_ai_learning_event(uuid,text,text,text[],text[],boolean) to service_role;
 
