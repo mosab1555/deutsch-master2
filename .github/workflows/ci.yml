@@ -14,11 +14,10 @@
 # adv, push, labsx, flashdir, languages, translations, reference, ref-dups,
 # e2e.
 #
-# Chrome-gated suites are NOT run here (no browser on this runner):
-# test-auth-identity.js --cdp, test-auth-dom.js, runtime-qa.js,
-# test-pack-cache.js, test-labsx-dom.js, check-ref-dom.js and other
-# headless-Chrome harnesses. They remain documented manual gates in
-# tests/regression-suite.md and docs/academy/PHASE0_IMPLEMENTATION_REPORT.md.
+# The selected headless-Chrome/CDP suites run in the separate browser-qa job
+# below. Additional harnesses (test-pack-cache.js, test-labsx-dom.js,
+# check-ref-dom.js and physical-device/provider checks) remain documented
+# manual/owner gates in tests/regression-suite.md and readiness reports.
 name: Phase 0 regression
 
 on:
@@ -39,9 +38,9 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Node version (recorded, not asserted)
         run: node --version
@@ -75,46 +74,90 @@ jobs:
           "$CHROME" --version
 
       - name: Runtime QA (navigation, study flows, responsive emulation, PWA/offline)
+        id: runtime
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/runtime-qa.js
 
       - name: Authentication DOM and recovery UI (no real sign-in/OTP)
+        id: auth_dom
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-auth-dom.js
 
       - name: Account identity and guest/account isolation seams
+        id: auth_identity
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-auth-identity.js --cdp
 
       - name: Academy life simulator browser flow
+        id: academy_sim
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/qa-simulator.js
 
       - name: Anki-style flashcard UI and persistence
+        id: anki_dom
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-anki-dom.js
 
       - name: Assessment center real-browser flow
+        id: assessment
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-assess-runtime.js
 
       - name: Language-switch real-browser flow
+        id: language
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-langswitch-runtime.js
 
       - name: Test-center real-browser flow
+        id: test_center
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-tc-runtime.js
 
       - name: Test-center selection performance / freeze regression
+        id: test_center_freeze
+        continue-on-error: true
         env:
           CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node tools/test-tc-selection-freeze.js
+
+      - name: Report every browser suite outcome (fail the gate if any failed)
+        if: always()
+        env:
+          RUNTIME: ${{ steps.runtime.outcome }}
+          AUTH_DOM: ${{ steps.auth_dom.outcome }}
+          AUTH_IDENTITY: ${{ steps.auth_identity.outcome }}
+          ACADEMY_SIM: ${{ steps.academy_sim.outcome }}
+          ANKI_DOM: ${{ steps.anki_dom.outcome }}
+          ASSESSMENT: ${{ steps.assessment.outcome }}
+          LANGUAGE: ${{ steps.language.outcome }}
+          TEST_CENTER: ${{ steps.test_center.outcome }}
+          TEST_CENTER_FREEZE: ${{ steps.test_center_freeze.outcome }}
+        run: |
+          printf 'runtime=%s\\nauth_dom=%s\\nauth_identity=%s\\nacademy_sim=%s\\nanki_dom=%s\\nassessment=%s\\nlanguage=%s\\ntest_center=%s\\ntest_center_freeze=%s\\n' \\
+            "$RUNTIME" "$AUTH_DOM" "$AUTH_IDENTITY" "$ACADEMY_SIM" "$ANKI_DOM" "$ASSESSMENT" "$LANGUAGE" "$TEST_CENTER" "$TEST_CENTER_FREEZE"
+          test "$RUNTIME" = success
+          test "$AUTH_DOM" = success
+          test "$AUTH_IDENTITY" = success
+          test "$ACADEMY_SIM" = success
+          test "$ANKI_DOM" = success
+          test "$ASSESSMENT" = success
+          test "$LANGUAGE" = success
+          test "$TEST_CENTER" = success
+          test "$TEST_CENTER_FREEZE" = success
+
