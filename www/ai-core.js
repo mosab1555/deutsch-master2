@@ -177,12 +177,12 @@
     $("dmAiCLocal").addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("tutor");});
     $("dmAiCClear").addEventListener("click",()=>{centerHistory=[];log.querySelectorAll(".dm-ai-center-message:not(.dm-ai-center-intro)").forEach(n=>n.remove());});
     $("dmAiCSelection").addEventListener("click",()=>{
-      let selected="";try{selected=String(window.getSelection?window.getSelection():"").trim().slice(0,900);}catch(e){}
+      let selected="";try{selected=String(window.getSelection?window.getSelection():"").trim().slice(0,900)||String(window.DM_AI_SELECTED_TEXT||"").trim().slice(0,900);}catch(e){}
       if(!selected){addMessage("assistant",COPY[lang()].selectFirst);return;}
-      input.value=(COPY[lang()].selectedPrefix+" "+level.value+":\n"+selected).slice(0,1600);$("dmAiCCount").textContent=input.value.length+" / 1600";input.focus();
+      input.value=(COPY[lang()].selectedPrefix+" "+level.value+":\n"+selected).slice(0,1600);window.DM_AI_SELECTED_TEXT="";$("dmAiCCount").textContent=input.value.length+" / 1600";input.focus();
     });
     document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("[data-setlang]"):null;if(b)setTimeout(applyLanguage,0);});
-    document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest(".nav-item[data-page]"):null;if(b&&b.dataset.page!=="ai-center")window.DM_AI_LAST_PAGE=b.dataset.page;});
+    document.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest(".nav-item[data-page]"):null;if(!b)return;if(b.dataset.page==="ai-center"){try{const selected=String(window.getSelection?window.getSelection():"").trim().slice(0,900);if(selected)window.DM_AI_SELECTED_TEXT=selected;}catch(e){}}else window.DM_AI_LAST_PAGE=b.dataset.page;});
     window.addEventListener("dm-ai-session-reset",()=>{if(listening&&recognition){try{recognition.stop();}catch(e){}}centerHistory=[];log.querySelectorAll(".dm-ai-center-message:not(.dm-ai-center-intro)").forEach(n=>n.remove());refreshStatus();});
     $("dmAiCForm").addEventListener("submit",async e=>{
       e.preventDefault();if(busy)return;
