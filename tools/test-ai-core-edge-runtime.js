@@ -143,10 +143,9 @@ async function main() {
 
   const disabled = createHarness({ env: { AI_ENABLED: "false" } });
   const disabledResponse = await disabled.send();
-  assert(disabledResponse.status === 503 &&
-    (await disabledResponse.json()).error === "AI_DISABLED" &&
-    disabled.calls.length === 0,
-    "AI kill switch did not fail closed");
+  const disabledBody = await disabledResponse.json();
+  assert(disabledResponse.status === 503 && disabledBody.error === "AI_DISABLED" && disabled.calls.length === 0,
+    "AI kill switch did not fail closed: status=" + disabledResponse.status + " error=" + disabledBody.error + " outbound=" + disabled.calls.length + " configured=" + disabled.env.AI_ENABLED);
 
   const noAuth = createHarness();
   const unauthenticated = await noAuth.send({}, { auth: false });
