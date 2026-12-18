@@ -2,7 +2,7 @@
 // Deploy this Edge Function with JWT verification enabled.
 // Required server secret: OPENAI_API_KEY. Supabase supplies project server env vars.
 const JSON_HEADERS={"content-type":"application/json; charset=utf-8","cache-control":"no-store"};
-const MAX_BODY_BYTES=12000,MAX_TEXT_CHARS=1600,DEFAULT_DAILY_LIMIT=30;
+const MAX_BODY_BYTES=12000,MAX_TEXT_CHARS=1600,DEFAULT_DAILY_LIMIT=30,DEFAULT_GLOBAL_DAILY_LIMIT=500;
 const ALLOWED_TASKS=new Set(["tutor","correct","translate","vocab","explain","examples","practice","roleplay","writing_review"]);
 const LEVELS=new Set(["A1","A2","B1","B2"]),LANGS=new Set(["ar","de","en"]);
 const LEARNING_TAGS=["articles","gender","plural","vocabulary","word_order","verb_conjugation","present_tense","perfect_tense","case_nominative","case_accusative","case_dative","prepositions","adjective_endings","pronunciation","listening","speaking","writing","reading","comprehension","sentence_structure","register","spelling","translation","grammar","fluency","roleplay","other"],LEARNING_TAG_SET=new Set(LEARNING_TAGS);
@@ -25,7 +25,7 @@ function publishableKey(){return namedKey("SUPABASE_PUBLISHABLE_KEYS","SUPABASE_
 function secretKey(){return namedKey("SUPABASE_SECRET_KEYS","SUPABASE_SECRET_KEY","SUPABASE_SERVICE_ROLE_KEY");}
 async function verifyUser(req){const auth=req.headers.get("authorization")||"";if(!/^Bearer\s+\S+$/i.test(auth))return null;const base=env("SUPABASE_URL").replace(/\/+$/,"");const key=publishableKey();if(!base||!key)return null;const r=await fetch(base+"/auth/v1/user",{headers:{apikey:key,authorization:auth},signal:AbortSignal.timeout(8000)});if(!r.ok)return null;const u=await r.json();return u&&typeof u.id==="string"?u:null;}
 function serviceHeaders(key){const headers={apikey:key,"content-type":"application/json"};if(!key.startsWith("sb_secret_"))headers.authorization="Bearer "+key;return headers;}
-async function quota(base,key,userId,limit){const r=await fetch(base+"/rest/v1/rpc/consume_ai_daily_quota",{method:"POST",headers:serviceHeaders(key),body:JSON.stringify({p_user_id:userId,p_day:new Date().toISOString().slice(0,10),p_limit:limit}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error("AI_NOT_READY");return await r.json()===true;}
+async function quota(base,key,userId,limit,globalLimit){const r=await fetch(base+"/rest/v1/rpc/consume_ai_daily_quota",{method:"POST",headers:serviceHeaders(key),body:JSON.stringify({p_user_id:userId,p_day:new Date().toISOString().slice(0,10),p_limit:limit,p_global_limit:globalLimit}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw new Error("AI_NOT_READY");return await r.json()===true;}
 async function memory(base,key,userId){try{const url=base+"/rest/v1/ai_learning_events?user_id=eq."+encodeURIComponent(userId)+"&select=task,learner_level,error_tags,skill_tags,was_correct,created_at&order=created_at.desc&limit=8";const r=await fetch(url,{headers:serviceHeaders(key),signal:AbortSignal.timeout(6000)});if(!r.ok)return [];const v=await r.json();return Array.isArray(v)?v:[];}catch(e){console.warn("AI learning-signal read failed");return [];}}
 async function saveEvent(base,key,userId,task,level,result){const row={p_user_id:userId,p_task:task,p_learner_level:level,p_error_tags:result.is_correct?[]:result.error_tags.slice(0,5),p_skill_tags:result.skill_tags.slice(0,5),p_was_correct:result.is_correct};const r=await fetch(base+"/rest/v1/rpc/record_ai_learning_event",{method:"POST",headers:serviceHeaders(key),body:JSON.stringify(row),signal:AbortSignal.timeout(6000)});if(!r.ok)throw new Error("AI_SIGNAL_WRITE_FAILED");}
 function prompt(task,level,lang,signals){
@@ -50,7 +50,8 @@ Deno.serve(async req=>{
   const base=env("SUPABASE_URL").replace(/\/+$/,""),service=secretKey(),apiKey=env("OPENAI_API_KEY");
   if(!base||!service)return fail("AI_NOT_READY",503,origin);if(!apiKey)return fail("AI_NOT_CONFIGURED",503,origin);
   const parsed=Number.parseInt(env("AI_REQUESTS_PER_DAY","30"),10),limit=Number.isFinite(parsed)?Math.max(1,Math.min(100,parsed)):DEFAULT_DAILY_LIMIT;
-  let permitted=false;try{permitted=await quota(base,service,user.id,limit);}catch(e){return fail("AI_NOT_READY",503,origin);}
+  const globalParsed=Number.parseInt(env("AI_GLOBAL_REQUESTS_PER_DAY","500"),10),globalLimit=Number.isFinite(globalParsed)?Math.max(1,Math.min(10000,globalParsed)):DEFAULT_GLOBAL_DAILY_LIMIT;
+  let permitted=false;try{permitted=await quota(base,service,user.id,limit,globalLimit);}catch(e){return fail("AI_NOT_READY",503,origin);}
   if(!permitted)return fail("AI_DAILY_LIMIT",429,origin);
   const signals=await memory(base,service,user.id),model=env("OPENAI_MODEL","gpt-6.2-sol");
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
