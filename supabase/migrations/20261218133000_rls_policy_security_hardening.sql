@@ -197,9 +197,9 @@ BEGIN
   WHERE up.user_id = p_user_id;
 
   IF NOT FOUND THEN
-    INSERT INTO public.user_progress (user_id, state, version, device_id)
+    INSERT INTO public.user_progress AS up (user_id, state, version, device_id)
     VALUES (p_user_id, p_state, 1, p_device_id)
-    RETURNING public.user_progress.version, public.user_progress.state
+    RETURNING up.version, up.state
     INTO v_current_version, v_current_state;
 
     RETURN QUERY
