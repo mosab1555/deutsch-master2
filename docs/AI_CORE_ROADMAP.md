@@ -32,7 +32,7 @@ This branch introduces a shared AI gateway, a site-wide quick assistant, a dedic
 - Live pgTAP passed: RLS hardening **19/19**, Academy core isolation **52/52**, consent RLS **31/31**, and learner AI RLS/quota **36/36**. Every suite ended in `ROLLBACK`; post-run checks found no test users or test rows left behind.
 - After hardening, Supabase Staging reports only one warning: `auth_leaked_password_protection` is disabled. The 25 RLS init-plan warnings, 9 exposed SECURITY DEFINER function warnings, and 12 duplicate permissive-policy warnings are cleared.
 
-- `ai-core` is deployed as Edge Function version 1 with `verify_jwt=true`.
+- `ai-core` is deployed to Staging as Edge Function version 2 with `verify_jwt=true`; Production still has no AI function. It remains disabled by default (`AI_ENABLED=false`) and no OpenAI secret was added.
 - AI remains off (`AI_ENABLED=false` by default). `OPENAI_API_KEY` has not yet been provisioned through the available secrets manager, so no real OpenAI request has been made.
 - `20261026000000_translation_quota.sql` was restored to source control from the already-applied Staging catalog. It is already present in Staging and must not be re-applied there.
 - Production schema, secrets, Edge Functions, and the public Pages site were not changed.
