@@ -15,7 +15,7 @@
   async function askTutor(mode,message,context){
     if(mode==="vocab")return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
     const c=authClient();if(!(await hasSession(c)))return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
-    return call(TASKS[mode]||"tutor",message,context);
+    const result=await call(TASKS[mode]||"tutor",message,context);return {aiResult:result};
   }
   function userMessage(error){
     const raw=String(error&&(error.message||error.name)||error||"");
