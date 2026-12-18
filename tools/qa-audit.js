@@ -91,11 +91,11 @@ ok("adv:journey-gated-phases", /advJourneyPhases/.test(adv) && /Deutschland/.tes
 ok("adv:tutor-coach-data", /advCoach/.test(adv) && /بتغلط/.test(adv));
 ok("adv:learning-path", /advSuggestions/.test(adv) && /ماذا تدرس الآن|adv_path/.test(adv));
 ok("adv:new-scenarios-6", (adv.match(/id:"(train|uni|jobiv|ausb|wohn|dir)"/g) || []).length === 6);
-ok("adv:dlife-second-chance", /tried=true/.test(C("dlife.js")));
+ok("adv:simulator-records-mistakes", /simRecordMistake/.test(C("simulator.js")) && /recordMistake/.test(C("simulator.js")));
 ok("adv:html-pages", ["lislab", "fixsent", "finderr", "chall"].every(p => {
   try {
     const h = fs.readFileSync(path.join(__dirname, "..", "client", "index.html"), "utf8");
-    return h.indexOf('page-' + p) >= 0 && h.indexOf('data-page="' + p + '"') >= 0 && /src="adv\.js(\?[^"]*)?"/.test(h);
+    return h.indexOf('page-' + p) >= 0 && h.indexOf('data-goto="' + p + '"') >= 0 && /src="adv\.js(\?[^"]*)?"/.test(h);
   } catch (e) { return false; }
 }));
 ok("adv:sw-precaches-adv", /adv\.js/.test(C("sw.js")) && /german-academy-v(20|[2-9][0-9])/.test(C("sw.js")));
@@ -173,7 +173,7 @@ ok("games:all-24-dispatched", ["rush","battle","builder","memory","missing","tf"
 // ---- 11. Sidebar test-cluster icons are unique (no repeated icon) ----
 (function () {
   const htmlSrc = fs.readFileSync(path.join(__dirname, "..", "client", "index.html"), "utf8");
-  const cluster = ["quiz", "challenge", "practice", "chall", "lislab"];
+  const cluster = ["dashboard", "vocab", "grammar", "listen", "speak", "simulator", "quiz", "review", "tutor", "toolkit", "analytics", "profile"];
   const icons = cluster.map(p => {
     const m = htmlSrc.match(new RegExp('data-page="' + p + '"><span class="nav-ico">([^<]*)<'));
     return p + "=" + (m ? m[1] : "?");
