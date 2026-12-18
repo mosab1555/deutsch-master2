@@ -372,5 +372,35 @@ ok("S13 pgTAP suite is transactional and rolls back",
   && !/(^|\n)\s*COMMIT\s*;/i.test(advisorTap));
 
 console.log("====");
+// ---------- S14: auth-event ingestion least-privilege alignment ----------
+const AUTH_EVENTS_MIG = "supabase/migrations/20261218152021_restrict_anonymous_auth_event_ingest_20261218.sql";
+const AUTH_EVENTS_TAP = "supabase/tests/auth_events_ingest_hardening_test.sql";
+const authEventsMig = read(AUTH_EVENTS_MIG);
+const authEventsTap = read(AUTH_EVENTS_TAP);
+ok("S14 auth-event hardening migration exists at registered Staging version",
+  !!authEventsMig, AUTH_EVENTS_MIG);
+ok("S14 denies direct anon/service access and retains authenticated own-row access",
+  !!authEventsMig
+  && /REVOKE ALL ON TABLE public\.auth_events FROM PUBLIC, anon, service_role/i.test(authEventsMig)
+  && /GRANT SELECT, INSERT ON TABLE public\.auth_events TO authenticated/i.test(authEventsMig)
+  && /FOR SELECT[\s\S]{0,100}TO authenticated[\s\S]{0,100}auth\.uid\(\)/i.test(authEventsMig)
+  && /FOR INSERT[\s\S]{0,100}TO authenticated[\s\S]{0,100}auth\.uid\(\)/i.test(authEventsMig));
+const authEventsPlan = authEventsTap && authEventsTap.match(/SELECT\s+plan\((\d+)\)\s*;/i);
+const authEventsCount = authEventsTap
+  ? (authEventsTap.match(/^\s*SELECT\s+(?:ok|is|lives_ok|throws_like)\s*\(/gmi) || []).length : -1;
+ok("S14 auth-event pgTAP plan matches all 16 assertions",
+  !!authEventsPlan && Number(authEventsPlan[1]) === 16 && authEventsCount === 16,
+  "plan=" + (authEventsPlan ? authEventsPlan[1] : "missing") + " assertions=" + authEventsCount);
+ok("S14 auth-event pgTAP exercises authenticated, cross-user and anon paths, then rolls back",
+  !!authEventsTap
+  && /auth-event-own@fixture\.invalid/.test(authEventsTap)
+  && /SET LOCAL ROLE authenticated/i.test(authEventsTap)
+  && /SET LOCAL ROLE anon/i.test(authEventsTap)
+  && /authenticated user cannot insert an auth event for another user/i.test(authEventsTap)
+  && /anon is denied direct auth-event ingestion/i.test(authEventsTap)
+  && /SELECT\s+\*\s+FROM\s+finish\(\)\s*;/i.test(authEventsTap)
+  && /ROLLBACK\s*;\s*$/.test(authEventsTap.trim())
+  && !/(^|\n)\s*COMMIT\s*;/i.test(authEventsTap));
+
 console.log("TOTAL pass=" + pass + " fail=" + fail + " RESULT: " + (fail ? "FAIL" : "PASS (static only; live RLS NOT executed)"));
 process.exit(fail ? 1 : 0);
