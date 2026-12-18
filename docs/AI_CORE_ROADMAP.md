@@ -9,12 +9,13 @@ This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed 
 - OpenAI's API key is stored only as a Supabase Edge Function secret (OPENAI_API_KEY). The default model is gpt-6.2-sol; OPENAI_MODEL can override it server-side.
 - Structured Outputs keeps the result contract stable for correction, explanation, translation, examples, and roleplay. Refusal and incomplete responses are classified explicitly before parsing.
 - Raw prompts and the short conversation history are sent to the OpenAI API to generate answers (`store: false` is set on Responses requests). Deutsch Master does not persist raw prompts or transcripts in its database; it stores only task, CEFR level, correctness, and compact skill/error tags from a fixed allow-list. Provider-side processing and any applicable abuse-monitoring retention remain subject to the provider account settings and terms.
+- The gateway is disabled by default; set server secret `AI_ENABLED=true` only after staging verification. Keep it false as an emergency kill switch.
 - AI usage is limited to 30 requests per authenticated user per UTC day by default. AI_REQUESTS_PER_DAY can set a value from 1 to 100.
 - The Academy portal uses a separate, intentionally isolated AcademyAuth Supabase client. It does not load the learner AI adapter or send Academy sessions to the learner Edge Function. The Academy page keeps the local tutor; a teacher/academy assistant needs its own authenticated Edge Function and secret deployment in the Academy project.
 
 ## Required staging setup before live AI calls
 1. Apply supabase/migrations/20261218000000_ai_core.sql to the staging project.
-2. Set Supabase Edge Function secrets OPENAI_API_KEY; optionally set OPENAI_MODEL, AI_REQUESTS_PER_DAY, and AI_ALLOWED_ORIGINS.
+2. Set Supabase Edge Function secrets OPENAI_API_KEY; keep `AI_ENABLED=false` during setup. After the smoke tests pass, explicitly set `AI_ENABLED=true`. Optionally set OPENAI_MODEL, AI_REQUESTS_PER_DAY, and AI_ALLOWED_ORIGINS.
 3. Deploy supabase/functions/ai-core/index.ts as ai-core with JWT verification enabled.
 4. Verify authenticated tutor requests, unauthenticated rejection, quota exhaustion, invalid input, and upstream failure mapping.
 5. Only after staging verification, schedule a separate production migration/deployment review. This branch does not deploy to production.
