@@ -384,6 +384,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   rec("AI-CENTER-002", "AI Center mode selection is interactive", aiModeState==="practice-active", aiModeState);
   const aiHistoryState = await E("(()=>{const h=window.AICore&&window.AICore.normalizeHistory?window.AICore.normalizeHistory([{role:'assistant',content:'Try one exercise',task:'practice'}]):[];return h.length===1&&h[0].task==='practice'?'task-preserved':JSON.stringify(h)})()");
   rec("AI-CENTER-003", "adaptive exercise history retains task ownership", aiHistoryState==="task-preserved", aiHistoryState);
+  await cdp.ev("setHeaderLang('en')"); await sleep(250);
+  const aiEnglishTitle = await E("document.getElementById('dmAiCTitle').textContent");
+  rec("AI-CENTER-004", "AI Center follows app language changes", String(aiEnglishTitle).includes("personal German teacher"), aiEnglishTitle);
+  await cdp.ev("setHeaderLang('ar')"); await sleep(250);
+  const aiLoginVisible = await E("(()=>{const b=document.getElementById('dmAiCLogin');return !!b&&!b.hidden})()");
+  rec("AI-CENTER-005", "guest AI Center offers sign-in action", aiLoginVisible===true, String(aiLoginVisible));
 
 
   /* ---- SPEAK-001 fallback (no SR in headless) + text path ---- */
