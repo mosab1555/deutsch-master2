@@ -16,6 +16,9 @@ for(const p of ["client/index.html","client/academy.html"]){
 }
 const supabaseConfig=read("supabase/config.toml"),aiSqlTest=read("supabase/tests/ai_core_rls_test.sql");
 check("AI Edge Function JWT verification is explicitly enabled",supabaseConfig.includes("[functions.ai-core]")&&supabaseConfig.includes("verify_jwt = true"));
+check("AI assistant uses localized response labels in ar/en/de",js.includes('correction:"Correction:"')&&js.includes('correction:"Korrektur:"')&&js.includes('correction:"التصحيح:"')&&js.includes("answerHtml(r,COPY[uiLanguage()])"));
+check("AI assistant dialog is labelled, controlled, and restores keyboard focus",js.includes('aria-controls","dmAiPanel"')&&js.includes('aria-labelledby","dmAiTitle"')&&js.includes('aria-modal","false"')&&js.includes("else launch.focus()")&&js.includes('window.addEventListener("dm-ai-session-reset"'));
+check("AI assistant notice discloses session-only chat context in all languages",js.includes("مؤقتًا في ذاكرة الصفحة")&&js.includes("temporarily in this page")&&js.includes("nur vorübergehend im Arbeitsspeicher dieser Seite"));
 check("AI database pgTAP suite covers grants, quotas, RLS, and 300-event retention",aiSqlTest.includes("SELECT plan(36)")&&aiSqlTest.includes("public.ai_global_daily_usage")&&aiSqlTest.includes("public.consume_ai_daily_quota")&&aiSqlTest.includes("301 learning events")&&aiSqlTest.includes("anonymous users cannot read AI learning signals"));
 const aiSqlAssertionCount=aiSqlTest.split("\n").filter(line=>line.startsWith("SELECT has_table(")||line.startsWith("SELECT ok(")||line.startsWith("SELECT is(")||line.startsWith("SELECT lives_ok(")||line.startsWith("SELECT throws_like(")).length;
 check("AI pgTAP assertion count and RPC signatures match the migration",aiSqlAssertionCount===36&&aiSqlTest.includes("record_ai_learning_event(uuid,text,text,text[],text[],boolean)"));
