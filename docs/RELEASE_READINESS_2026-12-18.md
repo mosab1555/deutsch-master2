@@ -45,11 +45,18 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - [x] Run live pgTAP: RLS hardening **19/19**, Academy core **52/52**, consent RLS **31/31**, and learner AI **36/36**; each suite ran inside a rolled-back transaction.
 - [x] Recheck Supabase issues after hardening: RLS init-plan, exposed SECURITY DEFINER, and duplicate permissive-policy warnings are cleared; leaked-password protection is the only remaining warning.
 
-- [ ] Set `OPENAI_API_KEY` only in Staging Edge Function Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done.
+- [ ] Set `OPENAI_API_KEY` only in Staging → Edge Functions → Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done. The current connected tools have no Edge Function secret-write action; owner dashboard action is required.
 - [ ] Verify signed-in request success and guest/unauthenticated rejection with real authenticated sessions.
 - [ ] Verify request bounds, CORS rejection, daily quota exhaustion, provider timeout/errors, and the absence of raw prompt/transcript rows.
 - [ ] Verify tutor guest/local behavior and signed-in AI behavior in real desktop and mobile browsers.
 - [x] Review and remediate Staging database security/performance warnings; only the Auth leaked-password-protection warning remains.
+
+## Academy project provisioning — blocked by Free plan limit
+
+- The connected `Deutsch Master` Supabase organization is on the **Free** plan and already has its two allowed active free projects: learner Production and learner Staging.
+- A zero-priced Free project quote was returned, but project creation was rejected because the organization reached the two-active-free-project limit. No Academy project was created and no project was paused.
+- Upgrading the organization to Pro is the currently available path to keep all three projects active. Supabase lists Pro from **$25/month**; its billing FAQ gives an example of **about $45/month for three default Micro projects** after the included compute credit. Actual cost depends on compute sizes, usage, and add-ons; owner must approve the plan change in the Supabase Dashboard before provisioning.
+- References: https://supabase.com/pricing and https://supabase.com/docs/guides/platform/billing-faq
 
 ## Separate Academy AI gate (not deployed)
 
