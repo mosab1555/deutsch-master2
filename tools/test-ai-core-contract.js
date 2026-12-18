@@ -1,6 +1,6 @@
 /* Deutsch Master AI Core contract tests — static, deterministic, no secrets/network. */
 "use strict";
-const fs=require("fs"),path=require("path"),root=path.join(__dirname,"..");
+const fs=require("fs"),path=require("path"),vm=require("vm"),root=path.join(__dirname,"..");
 function read(f){return fs.readFileSync(path.join(root,f),"utf8");}
 let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
 const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218000000_ai_core.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
@@ -12,6 +12,21 @@ for(const p of ["client/index.html","client/academy.html"]){
  check(p+" primary navigation is compact",primary<=13);
 }
 check("Edge Function validates bearer token through Supabase Auth",edge.includes("/auth/v1/user")&&edge.includes("Bearer\\\\s+"));
+check("Edge Function JavaScript syntax parses",(()=>{try{new vm.Script(edge,{filename:"ai-core/index.ts"});return true;}catch(e){return false;}})());
+const keyEnv={};
+const edgeContext={Deno:{env:{get:k=>keyEnv[k]},serve:handler=>{edgeContext.handler=handler;}},console};
+vm.createContext(edgeContext);
+try{vm.runInContext(edge,edgeContext,{timeout:1000});}catch(e){}
+keyEnv.SUPABASE_PUBLISHABLE_KEYS=JSON.stringify({default:"sb_publishable_test"});
+keyEnv.SUPABASE_SECRET_KEYS=JSON.stringify({default:"sb_secret_test"});
+check("new Supabase key dictionaries resolve default keys",edgeContext.publishableKey()==="sb_publishable_test"&&edgeContext.secretKey()==="sb_secret_test");
+const newSecretHeaders=edgeContext.serviceHeaders("sb_secret_test");
+check("new Supabase secret key uses apikey only",newSecretHeaders.apikey==="sb_secret_test"&&!Object.prototype.hasOwnProperty.call(newSecretHeaders,"authorization"));
+delete keyEnv.SUPABASE_SECRET_KEYS;
+keyEnv.SUPABASE_SERVICE_ROLE_KEY="legacy-service-role-jwt";
+check("legacy service role fallback retains bearer auth",edgeContext.secretKey()==="legacy-service-role-jwt"&&edgeContext.serviceHeaders(edgeContext.secretKey()).authorization==="Bearer legacy-service-role-jwt");
+keyEnv.SUPABASE_SECRET_KEYS="{malformed";
+check("malformed new secret dictionary fails closed",edgeContext.secretKey()==="");
 check("Supabase new and legacy key environments are supported",edge.includes("SUPABASE_PUBLISHABLE_KEYS")&&edge.includes("SUPABASE_SECRET_KEYS")&&edge.includes("SUPABASE_ANON_KEY")&&edge.includes("SUPABASE_SERVICE_ROLE_KEY"));
 check("new Supabase secret key never enters Authorization bearer",edge.includes('key.startsWith("sb_secret_")')&&edge.includes('headers.authorization="Bearer "+key'));check("OpenAI key remains server-only",edge.includes("OPENAI_API_KEY")&&!js.includes("OPENAI_API_KEY"));
 check("Responses API uses strict JSON schema",edge.includes("api.openai.com/v1/responses")&&edge.includes('type:"json_schema"')&&edge.includes("strict:true"));
