@@ -155,7 +155,7 @@ BEGIN
 
   INSERT INTO public.user_progress (user_id, state, version)
   VALUES (p_user_id, p_initial_state, 1)
-  ON CONFLICT (user_id) DO NOTHING;
+  ON CONFLICT DO NOTHING;
 
   RETURN QUERY
   SELECT up.id, up.user_id, up.state, up.version, up.updated_at
