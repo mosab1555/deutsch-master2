@@ -1,7 +1,7 @@
 /* Deutsch Master - Study systems: storage adapter, i18n (AR/EN chrome),
    notifications, SRS review, dashboard upgrade, tutor, plan, roadmap,
    labs, interactive stories, grammar lab, profile, analytics.
-   Additive only. No backend: TutorAPI has remote hook disabled by default. */
+   TutorAPI defaults to local mode. The learner portal attaches the authenticated AI Core provider after this file loads; the separately authenticated Academy portal intentionally keeps the local tutor until its own gateway is deployed. */
 "use strict";
 function ensureStudy(){
   if(!S.tutor)S.tutor={hist:[]};
