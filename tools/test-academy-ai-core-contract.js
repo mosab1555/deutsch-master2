@@ -8,6 +8,7 @@ check("Academy AI is a distinct JWT-protected Edge Function",config.includes("[f
 check("Academy AI is off by default and uses a separate OpenAI secret",edge.includes('ACADEMY_AI_ENABLED","false"')&&edge.includes("ACADEMY_OPENAI_API_KEY")&&!edge.includes('env("OPENAI_API_KEY")'));
 check("Obvious student identifiers are rejected before quota or OpenAI",edge.includes("function containsDirectIdentifiers")&&edge.includes("ACADEMY_PERSONAL_DATA_NOT_ALLOWED")&&runtime.includes("Direct student identifiers were not blocked"));
 check("Academy gateway validates the isolated Academy Supabase session",edge.includes("/auth/v1/user")&&edge.includes("SUPABASE_PUBLISHABLE_KEYS")&&auth.includes("dm-academy-auth-v1"));
+check("Academy runtime rejects learner portal tokens",runtime.includes("Learner portal token was accepted by the isolated Academy gateway")&&runtime.includes("Bearer learner-portal-token"));
 check("Academy AI UI never uses learner AuthModule or client",!portal.includes("AuthModule")&&!portal.includes("supabaseClient")&&portal.includes("AcademyAuth.getClient()"));
 check("Active academy membership and staff role are verified on the server",edge.includes("academy_members")&&edge.includes('["platform_owner","academy_owner","academy_admin","teacher"]')&&edge.includes("status=eq.active"));
 check("Provider configuration is checked only after Academy role and tenant verification",edge.indexOf("verifyAcademyScope(base,service,user.id,academyId,classId)")<edge.lastIndexOf("ACADEMY_OPENAI_API_KEY"));
