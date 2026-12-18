@@ -437,7 +437,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ? await cdp.ev("(()=>{const a0=S.totalAnswered;const b=[...document.querySelectorAll('#quizOrder button')].find(x=>x.textContent.includes('تحقق'));if(b){try{b.click()}catch(e){}}return S.totalAnswered-a0})()")
     : "not-applicable";
   rec("RT-ORDER-GUARD", "post-expiry order submit scores nothing", ordGuard === "not-applicable" || Number(ordGuard) === 0, "kind=" + qKind + " extra=" + ordGuard);
-  await cdp.ev("document.getElementById('quizQuit').click()"); await sleep(500);
+  const timerQuizQuit = await cdp.ev("(()=>{const old=window.confirm;window.confirm=()=>true;try{const b=document.getElementById('quizQuit');if(!b)return 'missing-quit';b.click();return 'confirmed'}finally{window.confirm=old}})()"); await sleep(400);
 
   /* ---- UI-001 themes persist ---- */
   await cdp.ev("setColor('crimsonfire')");
