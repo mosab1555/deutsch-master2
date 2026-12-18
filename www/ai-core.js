@@ -5,7 +5,7 @@
   function authClient(){try{return window.AuthModule&&window.AuthModule.getClient?window.AuthModule.getClient():null;}catch(e){return null;}}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function pageName(){try{const p=document.querySelector(".page.active");return p&&p.id?p.id.replace(/^page-/,""):"dashboard";}catch(e){return "dashboard";}}
-  function cleanHistory(v){return (Array.isArray(v)?v:[]).slice(-8).map(x=>({role:x&&x.role==="assistant"?"assistant":"user",content:String(x&&(x.content||x.a||x.q)||"").slice(0,700)})).filter(x=>x.content.trim());}
+  function cleanHistory(v){const rows=[];(Array.isArray(v)?v:[]).slice(-8).forEach(x=>{if(!x)return;if(typeof x.content==="string"){const content=x.content.slice(0,700);if(content.trim())rows.push({role:x.role==="assistant"?"assistant":"user",content:content});return;}const q=String(x.q||"").slice(0,700),a=String(x.a||"").slice(0,700);if(q.trim())rows.push({role:"user",content:q});if(a.trim())rows.push({role:"assistant",content:a});});return rows.slice(-8);}
   async function hasSession(c){if(!c||!c.auth||!c.auth.getSession)return false;const r=await c.auth.getSession();return !!(r&&r.data&&r.data.session&&r.data.session.access_token);}
   async function call(task,message,context){
     const c=authClient();if(!c)throw new Error("AI_AUTH_REQUIRED");if(!(await hasSession(c)))throw new Error("AI_AUTH_REQUIRED");
@@ -24,7 +24,7 @@
     if(raw.indexOf("AI_DAILY_LIMIT")>=0||raw.indexOf("429")>=0)return "وصلت إلى حد استخدام AI اليومي. جرّب مرة أخرى غدًا.";
     return "حدث خطأ في المدرس الذكي. راجع اتصالك وحاول مرة أخرى.";
   }
-  window.AICore={call:call,askTutor:askTutor,userMessage:userMessage};
+  window.AICore={call:call,askTutor:askTutor,userMessage:userMessage,normalizeHistory:cleanHistory};
   try{if(window.TutorAPI){window.TutorAPI.backend="remote";window.TutorAPI.remote={ask:askTutor};}}catch(e){}
   function addMessage(log,role,html){const n=document.createElement("div");n.className="dm-ai-msg "+role;n.innerHTML=html;log.appendChild(n);log.scrollTop=log.scrollHeight;}
   function answerHtml(r){
