@@ -47,6 +47,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 - [ ] Set `OPENAI_API_KEY` only in Staging → Edge Functions → Secrets. Never commit it or place it in browser code. `AI_ENABLED` remains false until this is done. The current connected tools have no Edge Function secret-write action; owner dashboard action is required.
 - [ ] Verify signed-in request success and guest/unauthenticated rejection with real authenticated sessions.
+- [ ] Run the new pull-request `browser-qa` GitHub Actions job to completion. Its Chrome/CDP coverage is added to the PR #2 base branch; it does not perform real OAuth/SMS/password-reset delivery or physical-device checks.
 - [ ] Verify request bounds, CORS rejection, daily quota exhaustion, provider timeout/errors, and the absence of raw prompt/transcript rows.
 - [ ] Verify tutor guest/local behavior and signed-in AI behavior in real desktop and mobile browsers.
 - [x] Review and remediate Staging database security/performance warnings; only the Auth leaked-password-protection warning remains.
@@ -73,7 +74,7 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 
 ## Pre-launch security and legal gate
 
-- [ ] Enable Supabase Auth leaked-password protection from the Supabase Dashboard (Authentication → Settings → Password Security), then rerun security checks. The connected Supabase management tools do not expose this Auth setting.
+- [blocked — current Free plan] Supabase Auth leaked-password protection is not available on the organization's current Free plan; Supabase documents this feature as Pro and above. Do not assume it can be enabled from the Free dashboard, and no plan upgrade has been made. The Auth advisor warning therefore remains open as a plan-level limitation; re-check only if the organization plan changes.
 - [ ] Set and test account deletion/data export behavior; current in-app cloud-account deletion is not complete.
 - [ ] Replace privacy/terms placeholders with an owner privacy contact, retention periods, applicable jurisdiction, and deletion process.
 - [ ] Complete legal review of external AI processing, OpenAI API account/data controls, age checks, and guardian-consent flow before allowing minors.
