@@ -40,6 +40,7 @@ SELECT is((SELECT request_count FROM public.academy_ai_daily_usage WHERE user_id
 SELECT ok(public.consume_academy_ai_daily_quota('e0000000-0000-4000-8000-0000000000b2',current_date,5,3),'Academy teacher B uses final platform-wide slot');
 SELECT ok(NOT public.consume_academy_ai_daily_quota('e0000000-0000-4000-8000-0000000000b2',current_date,5,3),'next Academy request is denied at platform-wide limit');
 SELECT is((SELECT request_count FROM public.academy_ai_global_daily_usage WHERE usage_date=current_date),3,'Academy global counter never exceeds configured cap');
+SELECT is((SELECT request_count FROM public.academy_ai_daily_usage WHERE user_id='e0000000-0000-4000-8000-0000000000b2' AND usage_date=current_date),1,'platform-wide rejection does not increment Academy teacher B counter');
 SELECT ok(
   pg_get_functiondef(to_regprocedure('public.consume_academy_ai_daily_quota(uuid,date,integer,integer)')) LIKE '%p_day - 90%',
   'Academy quota counters have 90-day cleanup'
