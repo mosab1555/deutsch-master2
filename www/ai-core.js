@@ -1,7 +1,7 @@
 /* Deutsch Master AI Core — shared browser adapter and site-wide tutor. */
 (function(){
   "use strict";
-  const TASKS={correct:"correct",translate:"translate",vocab:"vocab",conv:"roleplay",explain:"explain",examples:"examples"},history=[];
+  const TASKS={correct:"correct",translate:"translate",vocab:"vocab",conv:"roleplay",explain:"explain",examples:"examples",practice:"practice",writing_review:"writing_review"},history=[];
   function authClient(){try{return window.AuthModule&&window.AuthModule.getClient?window.AuthModule.getClient():null;}catch(e){return null;}}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function pageName(){try{const p=document.querySelector(".page.active");return p&&p.id?p.id.replace(/^page-/,""):"dashboard";}catch(e){return "dashboard";}}
@@ -13,7 +13,7 @@
     const r=await c.functions.invoke("ai-core",{body:body});if(r.error){let code="";try{const response=r.error.context,copy=response&&typeof response.clone==="function"?response.clone():null,detail=copy?await copy.json():null;if(detail&&typeof detail.error==="string")code=detail.error;}catch(e){}if(code)throw new Error(code==="UNAUTHORIZED"?"AI_AUTH_REQUIRED":code);}if(!r.data||r.data.ok!==true||!r.data.result)throw new Error(r.data&&r.data.error||"AI_REQUEST_FAILED");return r.data.result;
   }
   async function askTutor(mode,message,context){
-    const c=authClient();if(!(await hasSession(c)))return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};
+    const c=authClient();if(!(await hasSession(c))){if(mode==="practice")return {localFallback:true,legacy:null};if(mode==="writing_review")return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask("correct",message):null};return {localFallback:true,legacy:window.TutorLocal&&window.TutorLocal.ask?window.TutorLocal.ask(mode,message):null};}
     const result=await call(TASKS[mode]||"tutor",message,context);return {aiResult:result};
   }
   function uiLanguage(){try{return window.S&&["ar","en","de"].includes(S.uiLang)?S.uiLang:"ar";}catch(e){return "ar";}}
