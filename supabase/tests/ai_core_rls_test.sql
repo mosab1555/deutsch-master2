@@ -12,7 +12,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(40);
+SELECT plan(36);
 
 -- ============ 0. Schema, RLS, and grants ============
 SELECT has_table('public', 'ai_daily_usage', 'per-user AI quota table exists');
@@ -47,7 +47,12 @@ SELECT ok(
   AND has_table_privilege('service_role','public.ai_global_daily_usage','TRIGGER'),
   'platform quota counters are inaccessible to PUBLIC, anon, and authenticated'
 );
-SELECT ok(NOT has_table_privilege('anon','public.ai_learning_events','ALL') AND has_table_privilege('authenticated','public.ai_learning_events','SELECT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','INSERT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','UPDATE') AND NOT has_table_privilege('authenticated','public.ai_learning_events','DELETE'), 'learning events are default-deny, with authenticated own-row SELECT only');
+SELECT ok(
+  NOT (has_table_privilege('anon','public.ai_learning_events','SELECT') OR has_table_privilege('anon','public.ai_learning_events','INSERT') OR has_table_privilege('anon','public.ai_learning_events','UPDATE') OR has_table_privilege('anon','public.ai_learning_events','DELETE') OR has_table_privilege('anon','public.ai_learning_events','TRUNCATE') OR has_table_privilege('anon','public.ai_learning_events','REFERENCES') OR has_table_privilege('anon','public.ai_learning_events','TRIGGER'))
+  AND has_table_privilege('authenticated','public.ai_learning_events','SELECT')
+  AND NOT (has_table_privilege('authenticated','public.ai_learning_events','INSERT') OR has_table_privilege('authenticated','public.ai_learning_events','UPDATE') OR has_table_privilege('authenticated','public.ai_learning_events','DELETE') OR has_table_privilege('authenticated','public.ai_learning_events','TRUNCATE') OR has_table_privilege('authenticated','public.ai_learning_events','REFERENCES') OR has_table_privilege('authenticated','public.ai_learning_events','TRIGGER')),
+  'learning events are default-deny, with authenticated own-row SELECT only'
+);
 SELECT ok(has_table_privilege('authenticated','public.ai_learning_events','SELECT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','INSERT') AND NOT has_table_privilege('authenticated','public.ai_learning_events','UPDATE') AND NOT has_table_privilege('authenticated','public.ai_learning_events','DELETE'), 'authenticated users can only select learning signals');
 SELECT ok((SELECT count(*)=1 FROM pg_policies WHERE schemaname='public' AND tablename='ai_learning_events' AND cmd='SELECT'), 'learning signals have one own-row SELECT policy');
 SELECT ok((SELECT count(*)=8 AND count(*) FILTER (WHERE column_name IN ('prompt','messages','transcript','content','raw_text'))=0 FROM information_schema.columns WHERE table_schema='public' AND table_name='ai_learning_events'), 'learning events contain eight compact columns and no raw transcript fields');
