@@ -3,7 +3,7 @@
 const fs=require("fs"),path=require("path"),vm=require("vm"),root=path.join(__dirname,"..");
 function read(f){return fs.readFileSync(path.join(root,f),"utf8");}
 let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
-const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218125520_ai_core.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
+const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218125520_ai_core.sql"),translationQuotaSql=read("supabase/migrations/20261026000000_translation_quota.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
 for(const p of ["client/index.html","client/academy.html"]){
  const html=read(p),nav=(html.match(/<nav class="nav" id="mainNav">([\s\S]*?)<\/nav>/)||[])[1]||"",primary=(nav.match(/class="nav-item(?! hidden)[^"]*"/g)||[]).length;
  const learnerPortal=p==="client/index.html";
@@ -69,6 +69,7 @@ check("Learning signal table has RLS and owner filter",sql.includes("enable row 
 check("Quota function is invoker and service-role-only",sql.includes("security invoker")&&sql.includes("usage_row.request_count<p_limit")&&sql.includes("to service_role"));
 check("Quota enforces atomic per-user and platform-wide daily budgets",sql.includes("p_global_limit integer")&&sql.includes("global_row.request_count<p_global_limit")&&sql.includes("greatest(request_count-1,0)")&&edge.includes("AI_GLOBAL_REQUESTS_PER_DAY")&&edge.includes("DEFAULT_GLOBAL_DAILY_LIMIT=500")&&edge.includes("p_global_limit:globalLimit"));
 check("Quota counters have indexes and 90-day retention",sql.includes("ai_global_daily_usage")&&sql.includes("ai_daily_usage_date_idx")&&sql.includes("usage_date < p_day - 90"));
+check("Restored DeepL quota migration is private, RLS-enabled, search-path pinned, and service-role-only",translationQuotaSql.includes("private.translation_quota")&&translationQuotaSql.includes("enable row level security")&&translationQuotaSql.includes("SECURITY DEFINER")&&translationQuotaSql.includes("SET search_path TO ''")&&translationQuotaSql.includes("from public, anon, authenticated, service_role")&&translationQuotaSql.includes("to service_role"));
 check("Learning event writes use a server-only invoker RPC with per-user retention",sql.includes("record_ai_learning_event")&&sql.includes("pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0))")&&sql.includes("limit 300")&&sql.includes("from public,anon,authenticated")&&sql.includes("to service_role")&&edge.includes("/rest/v1/rpc/record_ai_learning_event"));
 check("Learning event retention function has valid dollar-quoted SQL body",sql.includes("as $function$")&&sql.includes("$function$;"));
 check("Global quota SQL function has a valid tagged dollar-quoted body",sql.includes("as $quota$")&&sql.includes("$quota$;")&&!sql.includes("as $\\n")&&!sql.includes("\\n$;"));
