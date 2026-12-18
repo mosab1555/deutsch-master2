@@ -146,14 +146,16 @@ html[data-theme="light"] .word-de{color:#20324e}
 .cmd-final h2{color:#fff}
 .cmd-final .cmd-logo{margin-inline:auto}
 .cmd-final .btn-primary{background:#e2b85e;color:#182844}
-#page-dashboard .cmd-sec:nth-of-type(4),#page-dashboard .cmd-sec:nth-of-type(7),
-#page-dashboard .cmd-sec:nth-of-type(10),#page-dashboard .cmd-sec:nth-of-type(11),#page-dashboard .cmd-sec:nth-of-type(12){display:none}
-#page-dashboard .cmd-sec:nth-of-type(3){margin-top:18px}
-#page-dashboard .cmd-sec:nth-of-type(8){margin-top:22px}
-#page-dashboard .cmd-sec:nth-of-type(6) .cmd-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
-#page-dashboard .cmd-sec:nth-of-type(6) .cmd-group{min-width:0}
-#page-dashboard .cmd-sec:nth-of-type(6) .cmd-feats{grid-template-columns:1fr}
-#page-dashboard .cmd-sec:nth-of-type(8) .cmd-pgrid{padding:22px}
+#page-dashboard .cmd-sec:nth-of-type(5),#page-dashboard .cmd-sec:nth-of-type(7),
+#page-dashboard .cmd-sec:nth-of-type(9),#page-dashboard .cmd-sec:nth-of-type(11),
+#page-dashboard .cmd-sec:nth-of-type(12),#page-dashboard .cmd-sec:nth-of-type(13),
+#page-dashboard .cmd-sec:nth-of-type(14){display:none}
+#page-dashboard .cmd-sec:nth-of-type(4){margin-top:18px}
+#page-dashboard .cmd-sec:nth-of-type(10){margin-top:22px}
+#page-dashboard .cmd-sec:nth-of-type(8) .cmd-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+#page-dashboard .cmd-sec:nth-of-type(8) .cmd-group{min-width:0}
+#page-dashboard .cmd-sec:nth-of-type(8) .cmd-feats{grid-template-columns:1fr}
+#page-dashboard .cmd-sec:nth-of-type(10) .cmd-pgrid{padding:22px}
 .page:not(#page-dashboard) .panel,.page:not(#page-dashboard) .filters,.page:not(#page-dashboard) .flash-filterbar{
  border-radius:16px
 }
@@ -221,3 +223,4 @@ html[data-theme="dark"] .cmd-why-card p,html[data-theme="dark"] .cmd-why-card b{
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .full-input{background:#101a2d;color:#e6edf7;border-color:#34435d}
 html[data-theme="dark"] .flash-face{background:linear-gradient(145deg,#1e2d46,#17243a);color:#e6edf7;border-color:#34435d}
 html[data-theme="dark"] .flash-word{color:#e6edf7}
+\n/* Academy is a first-class destination in the approved sidebar. */\n.sidebar .nav-academy{color:#f0cd83;background:rgba(228,185,95,.08);border:1px solid rgba(228,185,95,.18)}\n.sidebar .nav-academy:hover{background:rgba(228,185,95,.14)}\n
