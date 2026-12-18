@@ -26,7 +26,7 @@ This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed 
 ## Not yet in this milestone
 - Realtime voice conversation and pronunciation scoring.
 - AI feedback inside every individual exam/writing/listening activity.
-- Teacher/academy cohort analytics and AI-generated assignments.
+- Full assignment lifecycle (teacher assignment publishing, learner submission, teacher review), cohort analytics, and reporting. The separate Academy AI assistant can draft lesson plans, worksheets, class activities, and rubrics, but does not assign them to students or read student progress.
 - A full delete/merge pass for duplicate legacy tools. The current UI consolidation groups existing tools and preserves them until each dependency path is verified.
 
 ## Validation
