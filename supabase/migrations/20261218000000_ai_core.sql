@@ -94,7 +94,7 @@ create or replace function public.consume_ai_daily_quota(
   p_global_limit integer
 )
 returns boolean language plpgsql security invoker set search_path=public
-as $
+as $quota$
 declare
   v_count integer;
   v_global_count integer;
@@ -138,6 +138,6 @@ begin
 
   return true;
 end;
-$;
+$quota$;
 revoke all on function public.consume_ai_daily_quota(uuid,date,integer,integer) from public,anon,authenticated;
 grant execute on function public.consume_ai_daily_quota(uuid,date,integer,integer) to service_role;
