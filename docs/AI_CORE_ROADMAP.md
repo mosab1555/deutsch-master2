@@ -1,7 +1,7 @@
 # Deutsch Master AI Core — implementation notes
 
 ## Current branch milestone
-This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed tutor, compact primary navigation, and a dedicated tool hub. Existing learning modules remain reachable from the hub while their deeper overlap is audited and consolidated in later passes.
+This branch introduces a shared AI gateway, a site-wide quick assistant, a dedicated AI Learning Center, an AI-backed tutor, compact primary navigation, and a dedicated tool hub. Existing learning modules remain reachable from the hub while their deeper overlap is audited and consolidated in later passes.
 
 ## Architecture
 - The learner portal calls the Supabase ai-core Edge Function through its existing AuthModule client; the floating AI Teacher is loaded in the learner app only.
@@ -15,6 +15,14 @@ This branch introduces a shared AI gateway, a site-wide assistant, an AI-backed 
 - The learner gateway is deployed to Staging as `ai-core` with JWT verification enabled. It remains disabled by default (`AI_ENABLED=false`) until `OPENAI_API_KEY` is configured as an Edge Function secret and authenticated live smoke tests pass. Keep the disabled value as an emergency kill switch.
 - AI usage is limited to 30 requests per authenticated user per UTC day by default. AI_REQUESTS_PER_DAY can set a value from 1 to 100.
 - The Academy portal has a separate `AcademyAuth` session/client boundary, but the current Academy config still targets learner Staging (`uafwvkgaijmcofistjum`). This is session isolation, not database isolation. A distinct Academy Supabase project has not yet been provisioned. The `academy-ai-core` gateway and teacher panel exist on this branch only and must remain undeployed until the separate project is created and its Academy schema is installed. That project will need `ACADEMY_AI_ENABLED=true` only after role-scope smoke tests, a separate `ACADEMY_OPENAI_API_KEY`, and the quota-only migration `20261218000001_academy_ai_quota.sql`. The server verifies active membership, role, tenant, and assigned class for teachers; `student`, removed, unassigned, and cross-academy access is denied. It does not read learner progress, profiles, enrollments, or student personal data, and does not store teacher prompts or responses.
+
+## AI Learning Center UI milestone (18 December 2026)
+- The learner navigation now has a dedicated **AI Learning Center** page rather than treating the floating helper as the whole AI experience. Dashboard and toolkit shortcuts open this page; the floating assistant remains a quick contextual helper.
+- The center exposes eight focused modes: adaptive practice, realistic roleplay, sentence correction, grammar coaching, vocabulary coaching, translation, natural examples, and writing review. It includes CEFR A1-B2 selection, page context, selected-text explanation, starter prompts, clear-session controls, guest sign-in entry, and Arabic/English/German UI labels.
+- Practice and roleplay assistant turns retain their task identity in the bounded request history. This is essential: the Edge Function grades a reply only when the immediately preceding assistant turn was an exercise or roleplay question of the same task.
+- A1/A2 prompt guidance prioritizes Nominativ, Akkusativ, Dativ, core verb forms, and common prepositions; Genitiv is not introduced unless explicitly requested or required by supplied text.
+- The learner UI never stores raw AI chat transcripts in cloud progress. The backend can store compact evaluated skill/error signals only; the page conversation remains in memory and resets on account changes/reload.
+- The new AI Center UI is mirrored in `www/` and the service-worker cache version is bumped so installed clients can fetch the new shell.
 
 ## Staging deployment status (18 December 2026)
 - Staging `deutsch-master-staging` is `ACTIVE_HEALTHY`.
