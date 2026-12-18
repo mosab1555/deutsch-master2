@@ -11,7 +11,6 @@ This checklist is intentionally conservative: it distinguishes code readiness fr
 - PR #2 (learner audit/remediation) was merged into `main`; PR #4 is the current rebased AI Core and learner UX review: https://github.com/mosab1555/deutsch-master2/pull/4
 - PR #4 targets `main` from `feature/ai-core-rebased-2026-12-18` and remains Draft pending owner review and any remaining external-service gates.
 - Do not publish the feature branch directly to GitHub Pages; public publication remains a separate release action.
-- GitHub Pages publication is a separate release action; do not deploy the feature branch directly to the public site.
 
 ## Implementation delivered in the feature branch
 
