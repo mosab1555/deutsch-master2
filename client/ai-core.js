@@ -147,7 +147,7 @@
     async function refreshStatus(){
       const uid=await sessionUserId(authClient());
       signedIn=!!uid;$("dmAiCStatus").textContent=signedIn?COPY[lang()].ready:COPY[lang()].login;
-      $("dmAiCStatus").classList.toggle("is-ready",signedIn);$("dmAiCLogin").hidden=signedIn;
+      $("dmAiCStatus").classList.toggle("is-authenticated",signedIn);$("dmAiCLogin").hidden=signedIn;
     }
     function setMode(next){
       if(!MODES.some(m=>m.id===next))return;mode=next;renderModeButtons();
