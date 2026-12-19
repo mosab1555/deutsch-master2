@@ -473,6 +473,32 @@
     } catch (e) {}
   }
 
+  /* ================= REFERENCE DASHBOARD CARDS =================
+     Quiet summary cards (today progress / plan / stats) populated from the
+     same real stats snapshot (cmdStats/cmdPlanner) as the sections below.
+     No fabricated numbers: a new learner sees honest zeroes. */
+  function cmdRefCards(st) {
+    try {
+      var gp = cmdPlanner();
+      function refSet(id, v) { try { var el = cmdById(id); if (el) el.textContent = v; } catch (e) {} }
+      refSet("refTodayPct", st.pct + "%");
+      refSet("refTodayKnown", st.known + "/" + st.total);
+      refSet("refTodayTests", String(st.tests));
+      refSet("refTodayDue", String(st.due));
+      refSet("refTodayGoal", gp.have + " / " + gp.need);
+      var ring = cmdById("refTodayRing");
+      if (ring) { ring.style.setProperty("--p", String(st.pct)); ring.setAttribute("aria-valuenow", String(st.pct)); }
+      refSet("refPlanGoal", gp.have + " / " + gp.need);
+      refSet("refPlanDue", String(st.due));
+      refSet("refPlanChal", st.dailyDone ? tt("home_done") : tt("ref_chal_open"));
+      var bar = cmdById("refPlanBar"); if (bar) bar.style.width = gp.pct + "%";
+      refSet("refStatTests", String(st.tests));
+      refSet("refStatSaved", String(st.known));
+      refSet("refStatStreak", String(st.streak));
+      refSet("refStatDays", String(st.days));
+    } catch (e) {}
+  }
+
   function cmdRender() {
     try {
       if (!cmdById("page-dashboard")) return;
@@ -486,6 +512,7 @@
       cmdMini();
       cmdExplore(st);
       cmdProgress(st);
+      cmdRefCards(st);
       cmdPipe(st);
       cmdMethod();
       cmdFinal(st);
