@@ -5,7 +5,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(31);
+SELECT plan(37);
 
 SELECT has_table('private','ai_budget_config','private budget config exists');
 SELECT has_table('private','ai_budget_model_prices','private model price allowlist exists');
@@ -63,7 +63,7 @@ SELECT ok(
   'month key is computed in UTC and reservations serialize on the config row'
 );
 SELECT ok(
-  (SELECT count(*)=8
+  (SELECT count(*)=16
       AND count(*) FILTER (WHERE column_name IN ('prompt','messages','transcript','content','raw_text'))=0
    FROM information_schema.columns
    WHERE table_schema='private' AND table_name='ai_budget_reservations'),
@@ -233,6 +233,44 @@ SELECT is(
    WHERE month_start=pg_catalog.date_trunc('month',pg_catalog.timezone('UTC',pg_catalog.now()))::date),
   0::bigint,
   'late reconciliation releases the retained reservation'
+);
+
+UPDATE private.ai_budget_config
+SET monthly_limit_micro_usd=3001, per_user_limit_micro_usd=1000000, enabled=true
+WHERE id=1;
+
+SELECT is(
+  (SELECT allowed FROM public.reserve_ai_monthly_budget(
+    'd2222222-2222-4222-8222-2222222222b2',
+    'c2222222-2222-4222-8222-2222222222c7',
+    'gpt-6.2-sol',1,1
+  )),
+  true,
+  'a minimal request can reserve the remaining platform budget headroom'
+);
+SELECT is(
+  (SELECT error_code FROM public.settle_ai_monthly_budget(
+    'c2222222-2222-4222-8222-2222222222c7',
+    'd2222222-2222-4222-8222-2222222222b2',
+    2,2
+  )),
+  'ACTUAL_COST_EXCEEDS_RESERVATION'::text,
+  'actual provider usage beyond the reservation is detected'
+);
+SELECT is(
+  (SELECT spent_micro_usd FROM private.ai_budget_global_usage
+   WHERE month_start=pg_catalog.date_trunc('month',pg_catalog.timezone('UTC',pg_catalog.now()))::date),
+  3024::bigint,
+  'provider overage is recorded as actual spend rather than hidden'
+);
+SELECT is(
+  (SELECT error_code FROM public.reserve_ai_monthly_budget(
+    'd1111111-1111-4111-8111-1111111111a1',
+    'c1111111-1111-4111-8111-1111111111c8',
+    'gpt-6.2-sol',1,1
+  )),
+  'MONTHLY_BUDGET_EXHAUSTED'::text,
+  'recorded overage blocks subsequent monthly reservations'
 );
 
 UPDATE private.ai_budget_config SET enabled=false WHERE id=1;
