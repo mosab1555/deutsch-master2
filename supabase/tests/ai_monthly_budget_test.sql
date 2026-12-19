@@ -5,7 +5,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap;
 RESET ROLE;
 BEGIN;
-SELECT plan(37);
+SELECT plan(38);
 
 SELECT has_table('private','ai_budget_config','private budget config exists');
 SELECT has_table('private','ai_budget_model_prices','private model price allowlist exists');
@@ -284,5 +284,6 @@ SELECT is(
   'missing or disabled monthly budget fails closed'
 );
 
+SELECT ok(num_failed()=0,'all monthly budget assertions passed');
 SELECT * FROM finish();
 ROLLBACK;
