@@ -76,3 +76,5 @@ npm test includes tools/test-ai-core-contract.js. npm run www remains the source
 - Financial rows contain reservation IDs, model names, rate snapshots, token counts, timestamps and micro-USD amounts only. They do not store learner prompts or response transcripts.
 - Added Edge runtime and pgTAP coverage for reserve-before-provider, platform/per-learner caps, unknown models, missing usage, idempotent settlement, and over-reservation accounting.
 - The migration and Edge source are prepared for Staging only. `AI_ENABLED=false` remains in force; no OpenAI secret was provisioned, no new Edge version was deployed, and Production was not changed.
+
+- The monthly ledger is intentionally conservative: it prices all input tokens at the standard non-cached rate. Cached-input discounts are not applied, so the tracked amount is an upper estimate rather than an exact replica of the provider invoice; this can stop usage earlier but avoids relying on uncertain discounts.
