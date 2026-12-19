@@ -101,6 +101,7 @@ check("AI refusals are handled explicitly",edge.includes("function hasRefusal(da
 check("AI gateway is disabled by default until explicitly enabled",edge.includes('function aiEnabled(){return env("AI_ENABLED","false").toLowerCase()==="true";}')&&edge.includes('if(!aiEnabled())return fail("AI_DISABLED",503,origin);')&&js.includes("AI_DISABLED"));
 check("Browser adapter reads structured Edge Function error codes",js.includes("r.error.context")&&js.includes("response.clone()")&&js.includes("AI_PROVIDER_BUSY")&&js.includes("AI_TIMEOUT"));
 
+check("AI Center initializes authenticated identity before the first submitted turn",js.includes("if(activeAIUserId===null&&uid)activeAIUserId=uid;else if(activeAIUserId!==uid)resetSessionChats(uid);"));
 check("AI Center offers mode-specific guidance in supported languages",js.includes("modeHints:{")&&js.includes("function updateModeGuidance()"));
 check("AI Center starter prompts adapt to A1-B2 and selected UI language",js.includes("const LEVEL_SUGGESTIONS=")&&js.includes("function renderSuggestions()")&&["A1","A2","B1","B2"].every(l=>js.includes(l+":[")));
 check("AI Center keeps a failed prompt available for retry",js.includes("input.value=q;")&&js.includes("resizeInput();"));

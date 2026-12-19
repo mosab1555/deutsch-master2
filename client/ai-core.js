@@ -164,6 +164,9 @@
     }
     async function refreshStatus(){
       const uid=await sessionUserId(authClient());
+      // Seed identity before the first learner turn so call() does not mistake it for an account switch.
+      if(activeAIUserId===null&&uid)activeAIUserId=uid;
+      else if(activeAIUserId!==uid)resetSessionChats(uid);
       signedIn=!!uid;$("dmAiCStatus").textContent=signedIn?COPY[lang()].ready:COPY[lang()].login;
       $("dmAiCStatus").classList.toggle("is-authenticated",signedIn);$("dmAiCLogin").hidden=signedIn;
     }
