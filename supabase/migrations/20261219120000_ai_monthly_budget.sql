@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS private.ai_budget_reservations (
   max_input_tokens integer NOT NULL CHECK (max_input_tokens BETWEEN 1 AND 50000),
   max_output_tokens integer NOT NULL CHECK (max_output_tokens BETWEEN 1 AND 1000),
   reserved_micro_usd bigint NOT NULL CHECK (reserved_micro_usd > 0),
+  input_micro_usd_per_million bigint NOT NULL CHECK (input_micro_usd_per_million >= 0),
+  output_micro_usd_per_million bigint NOT NULL CHECK (output_micro_usd_per_million >= 0),
   status text NOT NULL DEFAULT 'reserved'
     CHECK (status IN ('reserved','retained','settled')),
   actual_input_tokens integer CHECK (actual_input_tokens IS NULL OR actual_input_tokens >= 0),
@@ -231,11 +233,14 @@ BEGIN
 
   INSERT INTO private.ai_budget_reservations(
     reservation_id, user_id, month_start, model_name,
-    max_input_tokens, max_output_tokens, reserved_micro_usd, status
+    max_input_tokens, max_output_tokens, reserved_micro_usd,
+    input_micro_usd_per_million, output_micro_usd_per_million, status
   )
   VALUES (
     p_reservation_id, p_user_id, v_month_start, p_model_name,
-    p_max_input_tokens, p_max_output_tokens, v_reserve, 'reserved'
+    p_max_input_tokens, p_max_output_tokens, v_reserve,
+    v_price.input_micro_usd_per_million, v_price.output_micro_usd_per_million,
+    'reserved'
   );
 
   RETURN QUERY SELECT true, p_reservation_id, v_reserve, NULL::text;
@@ -248,11 +253,7 @@ CREATE OR REPLACE FUNCTION private.settle_ai_monthly_budget(
   p_input_tokens integer,
   p_output_tokens integer
 )
-RETURNS TABLE (
-  settled boolean,
-  actual_micro_usd bigint,
-  error_code text
-)
+RETURNS TABLE (settled boolean, actual_micro_usd bigint, error_code text)
 LANGUAGE plpgsql
 SECURITY INVOKER
 SET search_path = ''
@@ -260,41 +261,21 @@ AS $fn$
 DECLARE
   v_config private.ai_budget_config%ROWTYPE;
   v_reservation private.ai_budget_reservations%ROWTYPE;
-  v_price private.ai_budget_model_prices%ROWTYPE;
   v_actual bigint;
+  v_usage_out_of_bounds boolean;
 BEGIN
-  SELECT cfg.* INTO v_config
-  FROM private.ai_budget_config cfg
-  WHERE cfg.id = 1
-  FOR UPDATE;
-
-  IF NOT FOUND OR v_config.enabled IS DISTINCT FROM true THEN
+  SELECT cfg.* INTO v_config FROM private.ai_budget_config cfg WHERE cfg.id = 1 FOR UPDATE;
+  IF NOT FOUND THEN
     RETURN QUERY SELECT false, 0::bigint, 'BUDGET_NOT_CONFIGURED'::text;
     RETURN;
   END IF;
 
   SELECT r.* INTO v_reservation
   FROM private.ai_budget_reservations r
-  WHERE r.reservation_id = p_reservation_id
-    AND r.user_id = p_user_id
+  WHERE r.reservation_id = p_reservation_id AND r.user_id = p_user_id
   FOR UPDATE;
-
   IF NOT FOUND THEN
     RETURN QUERY SELECT false, 0::bigint, 'RESERVATION_NOT_FOUND'::text;
-    RETURN;
-  END IF;
-
-  IF p_input_tokens IS NULL OR p_output_tokens IS NULL
-     OR p_input_tokens < 0 OR p_output_tokens < 0
-     OR p_input_tokens > v_reservation.max_input_tokens
-     OR p_output_tokens > v_reservation.max_output_tokens THEN
-    UPDATE private.ai_budget_reservations r
-    SET status = 'retained',
-        actual_input_tokens = p_input_tokens,
-        actual_output_tokens = p_output_tokens,
-        retained_at = pg_catalog.now()
-    WHERE r.reservation_id = p_reservation_id;
-    RETURN QUERY SELECT false, 0::bigint, 'USAGE_OUT_OF_RESERVED_BOUNDS'::text;
     RETURN;
   END IF;
 
@@ -303,11 +284,9 @@ BEGIN
       v_reservation.actual_input_tokens = p_input_tokens
       AND v_reservation.actual_output_tokens = p_output_tokens,
       COALESCE(v_reservation.actual_micro_usd, 0),
-      CASE
-        WHEN v_reservation.actual_input_tokens = p_input_tokens
-         AND v_reservation.actual_output_tokens = p_output_tokens THEN NULL::text
-        ELSE 'SETTLEMENT_IDEMPOTENCY_MISMATCH'::text
-      END;
+      CASE WHEN v_reservation.actual_input_tokens = p_input_tokens
+        AND v_reservation.actual_output_tokens = p_output_tokens
+        THEN NULL::text ELSE 'SETTLEMENT_IDEMPOTENCY_MISMATCH'::text END;
     RETURN;
   END IF;
 
@@ -316,69 +295,75 @@ BEGIN
     RETURN;
   END IF;
 
-  SELECT price.* INTO v_price
-  FROM private.ai_budget_model_prices price
-  WHERE price.model_name = v_reservation.model_name
-    AND price.enabled = true;
-
-  IF NOT FOUND THEN
+  IF p_input_tokens IS NULL OR p_output_tokens IS NULL
+     OR p_input_tokens < 0 OR p_output_tokens < 0 THEN
     UPDATE private.ai_budget_reservations r
     SET status = 'retained', retained_at = pg_catalog.now()
     WHERE r.reservation_id = p_reservation_id;
-    RETURN QUERY SELECT false, 0::bigint, 'MODEL_PRICE_MISSING'::text;
+    RETURN QUERY SELECT false, 0::bigint, 'USAGE_INVALID'::text;
     RETURN;
   END IF;
 
-  v_actual := pg_catalog.ceil(
-    (
-      (p_input_tokens::numeric * v_price.input_micro_usd_per_million)
-      + (p_output_tokens::numeric * v_price.output_micro_usd_per_million)
-    ) / 1000000.0
-  )::bigint;
+  v_usage_out_of_bounds :=
+    p_input_tokens > v_reservation.max_input_tokens
+    OR p_output_tokens > v_reservation.max_output_tokens;
+
+  v_actual := pg_catalog.ceil((
+    (p_input_tokens::numeric * v_reservation.input_micro_usd_per_million)
+    + (p_output_tokens::numeric * v_reservation.output_micro_usd_per_million)
+  ) / 1000000.0)::bigint;
 
   IF v_actual > v_reservation.reserved_micro_usd THEN
+    UPDATE private.ai_budget_global_usage usage
+    SET reserved_micro_usd = usage.reserved_micro_usd - v_reservation.reserved_micro_usd,
+        spent_micro_usd = usage.spent_micro_usd + v_actual,
+        updated_at = pg_catalog.now()
+    WHERE usage.month_start = v_reservation.month_start
+      AND usage.reserved_micro_usd >= v_reservation.reserved_micro_usd;
+    IF NOT FOUND THEN RAISE EXCEPTION 'AI global reservation ledger is inconsistent'; END IF;
+
+    UPDATE private.ai_budget_user_usage usage
+    SET reserved_micro_usd = usage.reserved_micro_usd - v_reservation.reserved_micro_usd,
+        spent_micro_usd = usage.spent_micro_usd + v_actual,
+        updated_at = pg_catalog.now()
+    WHERE usage.user_id = p_user_id AND usage.month_start = v_reservation.month_start
+      AND usage.reserved_micro_usd >= v_reservation.reserved_micro_usd;
+    IF NOT FOUND THEN RAISE EXCEPTION 'AI learner reservation ledger is inconsistent'; END IF;
+
     UPDATE private.ai_budget_reservations r
-    SET status = 'retained',
-        actual_input_tokens = p_input_tokens,
-        actual_output_tokens = p_output_tokens,
-        actual_micro_usd = v_actual,
-        retained_at = pg_catalog.now()
+    SET status = 'settled', actual_input_tokens = p_input_tokens,
+        actual_output_tokens = p_output_tokens, actual_micro_usd = v_actual,
+        settled_at = pg_catalog.now()
     WHERE r.reservation_id = p_reservation_id;
+
     RETURN QUERY SELECT false, v_actual, 'ACTUAL_COST_EXCEEDS_RESERVATION'::text;
     RETURN;
   END IF;
 
   UPDATE private.ai_budget_global_usage usage
   SET reserved_micro_usd = usage.reserved_micro_usd - v_reservation.reserved_micro_usd,
-      spent_micro_usd = usage.spent_micro_usd + v_actual,
-      updated_at = pg_catalog.now()
+      spent_micro_usd = usage.spent_micro_usd + v_actual, updated_at = pg_catalog.now()
   WHERE usage.month_start = v_reservation.month_start
     AND usage.reserved_micro_usd >= v_reservation.reserved_micro_usd;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'AI global reservation ledger is inconsistent';
-  END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'AI global reservation ledger is inconsistent'; END IF;
 
   UPDATE private.ai_budget_user_usage usage
   SET reserved_micro_usd = usage.reserved_micro_usd - v_reservation.reserved_micro_usd,
-      spent_micro_usd = usage.spent_micro_usd + v_actual,
-      updated_at = pg_catalog.now()
-  WHERE usage.user_id = p_user_id
-    AND usage.month_start = v_reservation.month_start
+      spent_micro_usd = usage.spent_micro_usd + v_actual, updated_at = pg_catalog.now()
+  WHERE usage.user_id = p_user_id AND usage.month_start = v_reservation.month_start
     AND usage.reserved_micro_usd >= v_reservation.reserved_micro_usd;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'AI learner reservation ledger is inconsistent';
-  END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'AI learner reservation ledger is inconsistent'; END IF;
 
   UPDATE private.ai_budget_reservations r
-  SET status = 'settled',
-      actual_input_tokens = p_input_tokens,
-      actual_output_tokens = p_output_tokens,
-      actual_micro_usd = v_actual,
+  SET status = 'settled', actual_input_tokens = p_input_tokens,
+      actual_output_tokens = p_output_tokens, actual_micro_usd = v_actual,
       settled_at = pg_catalog.now()
   WHERE r.reservation_id = p_reservation_id;
 
+  IF v_usage_out_of_bounds THEN
+    RETURN QUERY SELECT false, v_actual, 'USAGE_OUT_OF_RESERVED_BOUNDS'::text;
+    RETURN;
+  END IF;
   RETURN QUERY SELECT true, v_actual, NULL::text;
 END;
 $fn$;
