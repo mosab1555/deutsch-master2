@@ -100,6 +100,13 @@ check("normalized AI history is bounded to eight messages",Array.isArray(normali
 check("AI refusals are handled explicitly",edge.includes("function hasRefusal(data)")&&edge.includes('fail("AI_REFUSED",422,origin)')&&js.includes("AI_REFUSED"));
 check("AI gateway is disabled by default until explicitly enabled",edge.includes('function aiEnabled(){return env("AI_ENABLED","false").toLowerCase()==="true";}')&&edge.includes('if(!aiEnabled())return fail("AI_DISABLED",503,origin);')&&js.includes("AI_DISABLED"));
 check("Browser adapter reads structured Edge Function error codes",js.includes("r.error.context")&&js.includes("response.clone()")&&js.includes("AI_PROVIDER_BUSY")&&js.includes("AI_TIMEOUT"));
+
+check("AI Center offers mode-specific guidance in supported languages",js.includes("modeHints:{")&&js.includes("function updateModeGuidance()"));
+check("AI Center starter prompts adapt to A1-B2 and selected UI language",js.includes("const LEVEL_SUGGESTIONS=")&&js.includes("function renderSuggestions()")&&["A1","A2","B1","B2"].every(l=>js.includes(l+":[")));
+check("AI Center keeps a failed prompt available for retry",js.includes("input.value=q;")&&js.includes("resizeInput();"));
+check("AI Center supports Ctrl/Command+Enter while keeping multiline input",js.includes("e.ctrlKey||e.metaKey")&&js.includes("form.requestSubmit()"));
+check("AI Center reads German corrections and examples using browser speech",js.includes("window.speechSynthesis")&&js.includes('utterance.lang="de-DE"')&&!js.includes("OPENAI_API_KEY"));
+check("AI learning tags display localized labels",js.includes("const TAG_LABELS=")&&js.includes("function tagLabel("));
 check("OpenAI and privileged Supabase keys are never shipped in browser code",edge.includes('env("OPENAI_API_KEY")')&&!js.includes("OPENAI_API_KEY")&&!js.includes("sb_secret_")&&!study.includes("OPENAI_API_KEY"));
 const learnerHtml=read("client/index.html");
 check("AI bridge loads after the learner tutor and authenticated client",learnerHtml.indexOf('<script src="study.js"></script>')>=0&&learnerHtml.indexOf('<script src="study.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>')&&learnerHtml.indexOf('<script src="auth.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>'));
@@ -120,7 +127,7 @@ check("AI Teacher interface supports Arabic, English, and German",["ar","en","de
 check("AI Teacher error messages follow the selected UI language",js.includes("function uiLanguage()")&&js.includes("const ERROR_TEXT=")&&js.includes("ERROR_TEXT[uiLanguage()]"));
 check("AI Teacher direction is controlled by selected language",js.includes('panel.dir=L==="ar"?"rtl":"ltr"')&&!css.includes("direction:rtl"));
 check("Academy auth remains isolated from the learner AI Edge Function",!read("client/academy.html").includes("ai-core.js")&&!read("client/academy.html").includes("ai-core.css")&&read("client/academy.html").includes("academy-auth.js")&&!read("client/academy.html").includes("AuthModule"));
-check("Service worker precaches versioned AI assets",sw.includes("german-academy-v75")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
+check("Service worker precaches versioned AI assets",sw.includes("german-academy-v76")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
 check("AI contract suite is part of npm test",pkg.scripts.test.includes("test-ai-core-contract.js"));
 check("AI CSS provides a mobile layout",css.includes("@media(max-width:600px)")&&css.includes(".dm-ai-panel"));
 for(const f of ["ai-core.js","ai-core.css","index.html","academy.html","study.js","sw.js"])check("www mirror matches client/"+f,read("client/"+f)===read("www/"+f));

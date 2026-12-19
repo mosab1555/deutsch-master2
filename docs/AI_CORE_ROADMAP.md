@@ -50,3 +50,11 @@ The shared AI gateway, site-wide quick assistant, dedicated AI Learning Center, 
 
 ## Validation
 npm test includes tools/test-ai-core-contract.js. npm run www remains the source-of-truth mirror generation step. CI must pass before this branch is ready for review.
+
+## AI Learning Center UX hardening (19 December 2026)
+- Added A1-B2-specific starter prompts and mode-specific guidance for adaptive practice, roleplay, sentence correction, grammar, vocabulary, translation, examples, and writing review.
+- Added Ctrl/Command+Enter submission, textarea auto-sizing, preservation of draft text after request failures, and cleaner reset behavior for account changes and new conversations.
+- Added local browser speech playback for structured German corrections, examples, and next questions. Playback uses the device/browser speech engine; it does not call the AI provider or send additional text to a service.
+- Learning-signal tags are shown as learner-friendly labels in the selected UI language.
+- These changes do not modify the Edge Function, database schema, quota limits, provider prompts, transcript retention, or Academy AI boundary.
+- Staging remains intentionally gated: learner `ai-core` is deployed with JWT verification, but `AI_ENABLED=false` and `OPENAI_API_KEY` has not been provisioned. Do not enable or deploy a provider-backed change until the key is configured securely and authenticated live smoke tests pass. Production remains unchanged.
