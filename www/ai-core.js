@@ -124,7 +124,7 @@
       de:{articles:"Artikel",gender:"Genus",plural:"Plural",vocabulary:"Wortschatz",word_order:"Wortstellung",verb_conjugation:"Verbkonjugation",present_tense:"Präsens",perfect_tense:"Perfekt",case_nominative:"Nominativ",case_accusative:"Akkusativ",case_dative:"Dativ",prepositions:"Präpositionen",adjective_endings:"Adjektivendungen",pronunciation:"Aussprache",listening:"Hören",speaking:"Sprechen",writing:"Schreiben",reading:"Lesen",comprehension:"Textverständnis",sentence_structure:"Satzbau",register:"Sprachregister",spelling:"Rechtschreibung",translation:"Übersetzung",grammar:"Grammatik",fluency:"Sprachfluss",roleplay:"Rollenspiel",other:"Weitere Kompetenzen"}
     };
 
-    let mode="practice",busy=false,signedIn=false,centerHistory=[],activeUtterance=null;
+    let mode="practice",busy=false,signedIn=false,centerHistory=[],activeUtterance=null,statusRefreshSeq=0;
     root.innerHTML='<div class="dm-ai-center"><section class="dm-ai-center-hero"><div class="dm-ai-center-eyebrow" id="dmAiCEyebrow"></div><div class="dm-ai-center-hero-main"><div><h3 id="dmAiCTitle"></h3><p id="dmAiCSub"></p></div><div class="dm-ai-center-orb" aria-hidden="true">🧠</div></div><div class="dm-ai-center-status" id="dmAiCStatus" role="status"></div><button type="button" class="dm-ai-center-login" id="dmAiCLogin" hidden></button></section><div class="dm-ai-center-grid"><aside class="dm-ai-center-tools"><div class="dm-ai-center-section-title" id="dmAiCModeTitle"></div><div class="dm-ai-mode-grid" id="dmAiCModes"></div><p class="dm-ai-center-mode-hint" id="dmAiCModeHint" aria-live="polite"></p><label class="dm-ai-center-level"><span id="dmAiCLevelLabel"></span><select id="dmAiCLevel"><option value="A1">A1 · Anfänger</option><option value="A2">A2 · Grundstufe</option><option value="B1">B1 · Mittelstufe</option><option value="B2">B2 · Fortgeschritten</option></select></label><div class="dm-ai-adaptive-card"><strong id="dmAiCAdaptive"></strong><p id="dmAiCAdaptiveDesc"></p></div><div class="dm-ai-privacy" id="dmAiCPrivacy"></div><div class="dm-ai-local"><span id="dmAiCLocalLabel"></span><button type="button" id="dmAiCLocal"></button></div></aside><section class="dm-ai-center-workspace"><div class="dm-ai-center-toolbar"><div><strong id="dmAiCContext"></strong><small id="dmAiCContextHint"></small></div><div class="dm-ai-center-toolbar-actions"><button type="button" class="dm-ai-center-quiet" id="dmAiCSelection"></button><button type="button" class="dm-ai-center-quiet" id="dmAiCClear"></button></div></div><div class="dm-ai-center-log" id="dmAiCLog" role="log" aria-live="polite" aria-relevant="additions text"><div class="dm-ai-center-message assistant dm-ai-center-intro" id="dmAiCIntro"></div></div><div class="dm-ai-center-suggestions" id="dmAiCSuggestions"></div><form class="dm-ai-center-composer" id="dmAiCForm"><textarea id="dmAiCInput" maxlength="1600" rows="3"></textarea><small class="dm-ai-center-shortcut" id="dmAiCShortcut"></small><div class="dm-ai-center-composer-actions"><span id="dmAiCCount">0 / 1600</span><div class="dm-ai-center-action-group"><button type="button" class="dm-ai-center-voice" id="dmAiCVoice"></button><button class="dm-ai-center-send" id="dmAiCSend" type="submit"></button></div></div></form></section></div></div>';
     const $=id=>root.querySelector("#"+id),log=$("dmAiCLog"),input=$("dmAiCInput"),send=$("dmAiCSend"),level=$("dmAiCLevel"),form=$("dmAiCForm");
     function lang(){return COPY[uiLanguage()]?uiLanguage():"ar";}
@@ -163,7 +163,12 @@
       const spoken=germanSpeech(result);if(spoken)parts.push('<button type="button" class="dm-ai-center-speak" data-ai-speak="'+esc(spoken)+'">🔊 '+esc(c.listenGerman)+'</button>');return parts.join("");
     }
     async function refreshStatus(){
+      const statusSeq=++statusRefreshSeq;
       const uid=await sessionUserId(authClient());
+      if(statusSeq!==statusRefreshSeq)return;
+      // Seed identity before the first learner turn so call() does not mistake it for an account switch.
+      if(activeAIUserId===null&&uid)activeAIUserId=uid;
+      else if(activeAIUserId!==uid)resetSessionChats(uid);
       signedIn=!!uid;$("dmAiCStatus").textContent=signedIn?COPY[lang()].ready:COPY[lang()].login;
       $("dmAiCStatus").classList.toggle("is-authenticated",signedIn);$("dmAiCLogin").hidden=signedIn;
     }
@@ -210,11 +215,14 @@
       if(!q&&mode==="practice")q=COPY[lang()].modePractice;
       if(!q&&mode==="roleplay")q=COPY[lang()].modeRoleplay;
       if(!q)return;
+      let requestUid=null;
+      try{requestUid=await sessionUserId(authClient());}catch(err){addMessage("assistant",userMessage(err));return;}
+      if(requestUid)resetSessionChats(requestUid);
       busy=true;send.disabled=true;send.textContent=COPY[lang()].thinking;
       input.value="";input.style.height="";$("dmAiCCount").textContent="0 / 1600";addMessage("user",q);
       const pending=addMessage("assistant",COPY[lang()].thinking);
       try{
-        const uid=await sessionUserId(authClient());if(!uid)throw new Error("AI_AUTH_REQUIRED");
+        if(!requestUid)throw new Error("AI_AUTH_REQUIRED");
         const context={level:level.value,uiLanguage:lang(),pageContext:activePage(),history:centerHistory};
         const result=await call(mode,q,context);
         pending.remove();addMessage("assistant",renderResult(result),true);

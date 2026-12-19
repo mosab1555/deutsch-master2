@@ -58,3 +58,10 @@ npm test includes tools/test-ai-core-contract.js. npm run www remains the source
 - Learning-signal tags are shown as learner-friendly labels in the selected UI language.
 - These changes do not modify the Edge Function, database schema, quota limits, provider prompts, transcript retention, or Academy AI boundary.
 - Staging remains intentionally gated: learner `ai-core` is deployed with JWT verification, but `AI_ENABLED=false` and `OPENAI_API_KEY` has not been provisioned. Do not enable or deploy a provider-backed change until the key is configured securely and authenticated live smoke tests pass. Production remains unchanged.
+
+
+## First-turn continuity and browser QA (19 December 2026)
+- Session identity is preflighted before the learner message is rendered, so the first signed-in turn is not erased by account-scoped chat reset.
+- Async session-status reads are sequence-guarded; a slower, stale auth read cannot override a newer account state.
+- A deterministic Chromium/CDP suite now drives the real learner AI Center with a local-only provider/session stub. It checks eight modes, A1-B2 starter prompts, first-turn retention, keyboard submission, local German speech, new-conversation reset, and guest gating.
+- The test does not use a real API key, call OpenAI, write Supabase data, or consume AI quota.
