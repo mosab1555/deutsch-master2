@@ -345,3 +345,50 @@ html[data-theme="light"] .sidebar .level-chip{color:#AAB8D0!important}
 /* Academy is a first-class destination in the approved sidebar. */
 .sidebar .nav-academy{color:#FFD76E;background:rgba(255,198,46,.08);border:1px solid rgba(255,198,46,.20)}
 .sidebar .nav-academy:hover{background:rgba(255,198,46,.14)}
+
+
+/* ================= MOBILE SHELL POLISH =================
+   Keep the floating AI teacher clear of the fixed five-item
+   navigation, and align its visual language with the shared
+   Obsidian / Cobalt / Champagne design system. */
+.dm-ai-launcher{
+  background:linear-gradient(135deg,#2166EA 0%,#1747A5 100%)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:0 10px 28px rgba(12,35,78,.30),0 0 0 1px rgba(255,198,46,.12)!important;
+  font-weight:800!important;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
+}
+.dm-ai-launcher:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.dm-ai-panel{
+  background:#0D1930!important;
+  border:1px solid rgba(116,151,207,.28)!important;
+  box-shadow:0 24px 64px rgba(3,10,24,.48)!important;
+}
+.dm-ai-head{background:linear-gradient(110deg,#10264B,#142F5B);border-bottom-color:rgba(255,255,255,.10)!important}
+.dm-ai-send{background:linear-gradient(135deg,#2166EA,#1747A5)!important;color:#fff!important}
+.dm-ai-context{border-color:rgba(255,198,46,.32)!important;background:rgba(255,198,46,.08)!important}
+.dm-ai-context:hover{background:rgba(255,198,46,.15)!important}
+@media(max-width:860px){
+  /* The mobile nav occupies the bottom safe area; float AI above it
+     instead of covering the last navigation item or its labels. */
+  .dm-ai-launcher{
+    inset-inline-start:12px!important;
+    bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+    max-width:calc(100vw - 28px);
+    padding:11px 15px!important;
+    min-height:46px;
+  }
+  .dm-ai-panel{
+    inset-inline-start:8px!important;
+    bottom:calc(148px + env(safe-area-inset-bottom,0px))!important;
+    width:calc(100vw - 16px)!important;
+    max-height:calc(100dvh - 178px - env(safe-area-inset-bottom,0px))!important;
+    border-radius:18px!important;
+  }
+  .dm-bnav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .content{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .dm-ai-launcher{transition:none!important}
+}
