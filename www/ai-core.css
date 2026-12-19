@@ -38,3 +38,20 @@
 .dm-ai-center-speak:focus-visible{outline:2px solid #49c8c8;outline-offset:2px}
 .dm-ai-center-composer textarea{transition:height .12s ease}
 @media(prefers-reduced-motion:reduce){.dm-ai-center-composer textarea{transition:none}}
+
+/* Brand cohesion: keep the dedicated AI Center aligned with the navy / cobalt / champagne system. */
+.dm-ai-center-hero{border-color:rgba(214,180,106,.28);background:radial-gradient(circle at 12% 18%,rgba(79,131,255,.17),transparent 38%),linear-gradient(135deg,#0d192d,#162b48)}
+.dm-ai-center-orb{background:linear-gradient(145deg,rgba(79,131,255,.34),rgba(214,180,106,.22));border:1px solid rgba(214,180,106,.18)}
+.dm-ai-center-status:before{background:#d6b46a}
+.dm-ai-center-mode-hint{border-inline-start-color:#d6b46a;background:rgba(79,131,255,.08)}
+.dm-ai-mode.active{border-color:#4f83ff;background:rgba(79,131,255,.14);box-shadow:inset 0 0 0 1px rgba(79,131,255,.18)}
+.dm-ai-mode:focus-visible,.dm-ai-center-quiet:focus-visible,.dm-ai-center-suggestion:focus-visible,.dm-ai-center-send:focus-visible,.dm-ai-center-voice:focus-visible,.dm-ai-center-speak:focus-visible{outline:2px solid #6fa3ff;outline-offset:2px}
+.dm-ai-adaptive-card{background:linear-gradient(135deg,rgba(79,131,255,.12),rgba(214,180,106,.08));border-color:rgba(214,180,106,.22)}
+.dm-ai-center-message.user{background:rgba(79,131,255,.12);border-color:rgba(79,131,255,.2)}
+.dm-ai-center-message.assistant{background:rgba(214,180,106,.07);border-color:rgba(214,180,106,.2)}
+.dm-ai-center-tags span{background:rgba(79,131,255,.1);border:1px solid rgba(79,131,255,.12)}
+.dm-ai-center-login{border-color:rgba(214,180,106,.35);background:rgba(79,131,255,.16)}
+.dm-ai-center-voice,.dm-ai-local button{border-color:rgba(214,180,106,.22);background:rgba(79,131,255,.08)}
+.dm-ai-center-speak{border-color:rgba(79,131,255,.25);background:rgba(79,131,255,.1)}
+.dm-ai-center-speak:hover{background:rgba(79,131,255,.17)}
+.dm-ai-center-send{background:linear-gradient(135deg,#356fd6,#d6b46a);color:#0d192d}
