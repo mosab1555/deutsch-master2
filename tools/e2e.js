@@ -230,10 +230,10 @@ function js(expr) { return vm.runInContext(expr, sandbox); }
 function fireErr(tag, fn) { try { return fn(); } catch (e) { errors.push(tag + ": " + e.message); return null; } }
 function byId(id) { const e = document.getElementById(id); if (!e) errors.push("missing-id: " + id); return e; }
 function clickNav(page) {
-  const primary = document.querySelectorAll(".nav-item").find(e => e.dataset.page === page);
+  const primary = document.querySelectorAll("#mainNav .nav-item").find(e => e.dataset.page === page);
   if (primary) { fireErr("nav-" + page, () => primary.click()); return true; }
   const tool = document.querySelectorAll("[data-goto]").find(e => e.getAttribute("data-goto") === page);
-  const hub = document.querySelectorAll(".nav-item").find(e => e.dataset.page === "toolkit");
+  const hub = document.querySelectorAll("#mainNav .nav-item").find(e => e.dataset.page === "toolkit");
   if (!tool || !hub) { errors.push("missing-nav-or-tool: " + page); return false; }
   fireErr("tool-hub-" + page, () => hub.click());
   fireErr("tool-" + page, () => tool.click());
@@ -248,7 +248,7 @@ const txt = e => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
   for (const L of ["ar", "de", "en"]) {
     fireErr("lang-" + L, () => js("setHeaderLang('" + L + "')"));
     await sleep(20);
-    const items = document.querySelectorAll(".nav-item");
+    const items = document.querySelectorAll("#mainNav .nav-item");
     const bad = items.filter(b => b.querySelectorAll(".nav-ico").length !== 1);
     ok("sidebar: 1 icon per item [" + L + "]", bad.length === 0, bad.map(b => b.dataset.page + "x" + b.querySelectorAll(".nav-ico").length).join(","));
   }
@@ -350,16 +350,20 @@ const txt = e => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
   await sleep(300);
   ok("search: hits render", document.querySelectorAll("#searchResults .search-hit").length > 0);
 
-  /* F. navigation marathon: icons stable, no dup items/listeners/content */
+  /* F. navigation marathon: icons stable, no dup items/listeners/content.
+     Scoped to the actual sidebar (#mainNav): the sidebar legitimately holds
+     non-destination controls (academy link, logout) without data-page, so
+     duplicate-DESTINATION checks only consider items that declare one —
+     two undefined pages are not a duplicated destination. */
   const marathon = ["quiz", "games", "practice", "speak", "shadowing", "finderr", "challenge", "chall", "mistakes", "review", "dashboard", "quiz", "games", "shadowing", "finderr"];
   let navOk = true, navInfo = "";
-  const navCountBefore = document.querySelectorAll(".nav-item").length;
+  const navCountBefore = document.querySelectorAll("#mainNav .nav-item").length;
   for (const pg of marathon) {
     clickNav(pg);
     await sleep(60);
-    const items = document.querySelectorAll(".nav-item");
+    const items = document.querySelectorAll("#mainNav .nav-item");
     const badIco = items.filter(b => b.querySelectorAll(".nav-ico").length !== 1);
-    const pages = items.map(b => b.dataset.page);
+    const pages = items.map(b => b.dataset.page).filter(p => p);
     const dupPages = pages.filter((p, i) => pages.indexOf(p) !== i);
     if (badIco.length || dupPages.length || items.length !== navCountBefore) {
       navOk = false;
@@ -374,7 +378,7 @@ const txt = e => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
   fireErr("marathon-lang", () => js("setHeaderLang('de')")); await sleep(30);
   fireErr("marathon-lang2", () => js("setHeaderLang('ar')")); await sleep(30);
   ok("marathon: icons single after lang switches",
-    document.querySelectorAll(".nav-item").every(b => b.querySelectorAll(".nav-ico").length === 1));
+    document.querySelectorAll("#mainNav .nav-item").every(b => b.querySelectorAll(".nav-ico").length === 1));
   // stories re-render idempotent (was unguarded append)
   clickNav("stories"); await sleep(80);
   clickNav("dashboard"); await sleep(60);

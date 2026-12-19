@@ -9,7 +9,10 @@ for(const p of ["client/index.html","client/academy.html"]){
  const learnerPortal=p==="client/index.html";
  check(p+" AI assets match the portal auth boundary",learnerPortal===html.includes('<link rel="stylesheet" href="ai-core.css">')&&learnerPortal===html.includes('<script src="ai-core.js"></script>')&&(!learnerPortal||html.indexOf('<script src="ai-core.js"></script>')>html.indexOf('<script src="app-init.js"></script>')));
  check(p+" includes consolidated tool hub",html.includes('id="page-toolkit"'));
- check(p+" primary navigation is compact",primary<=13);
+ /* Primary-nav budget: 13 baseline + 3 approved first-class destinations
+    (academy link, settings, help from the reference sidebar) = 16.
+    Any further primary item must raise this budget deliberately. */
+ check(p+" primary navigation is compact",primary<=16);
  const pageIds=new Set([...html.matchAll(/id="page-([^"]+)"/g)].map(m=>m[1]));
  const targets=[...html.matchAll(/(?:data-goto|data-page)="([^"]+)"/g)].map(m=>m[1]);
  check(p+" every navigation and shortcut target resolves",targets.every(t=>pageIds.has(t)));

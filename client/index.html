@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="dm-ultimate.css">
 <link rel="stylesheet" href="premium-refresh.css">
+<link rel="stylesheet" href="reference-rebuild.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1020">
 <meta name="mobile-web-app-capable" content="yes">
@@ -48,7 +49,7 @@
         <div class="logo-sub">German • Tech • A1</div>
       </div>
     </div>
-    <nav class="nav" id="mainNav"><div class="nav-group" data-i18n="nav_grp_home">الرئيسية</div><button class="nav-item active" data-page="dashboard"><span class="nav-ico">🏠</span> الرئيسية</button><div class="nav-group" data-i18n="nav_grp_learn">مراكز التعلم</div><button class="nav-item" data-page="vocab"><span class="nav-ico">📚</span> المفردات</button><button class="nav-item" data-page="flashcards"><span class="nav-ico">🃏</span> فلاش كارد</button><button class="nav-item" data-page="grammar"><span class="nav-ico">📐</span> القواعد</button><button class="nav-item" data-page="listen"><span class="nav-ico">🎧</span> الاستماع</button><button class="nav-item" data-page="speak"><span class="nav-ico">🎤</span> التحدث والمحادثة</button><button class="nav-item" data-page="simulator"><span class="nav-ico">🇩🇪</span> الحياة في ألمانيا</button><div class="nav-group" data-i18n="nav_grp_test">القياس والتطوير</div><button class="nav-item" data-page="quiz"><span class="nav-ico">🎯</span> الامتحانات</button><button class="nav-item" data-page="review"><span class="nav-ico">🧠</span> المراجعة الذكية <span class="badge" id="navReviewBadge">0</span></button><button class="nav-item" data-page="ai-center"><span class="nav-ico">🤖</span> <span data-i18n="nav_ai_center">مركز الذكاء الاصطناعي</span></button><button class="nav-item" data-page="toolkit"><span class="nav-ico">🧭</span> كل الأدوات</button><div class="nav-group" data-i18n="nav_grp_tools">الحساب</div><button class="nav-item" data-page="profile"><span class="nav-ico">👤</span> حسابي</button><span id="navFavBadge" class="hidden">0</span><span id="navMistBadge" class="hidden">0</span><div class="side-lang" id="sideLang"><div class="side-lang-head"><span class="nav-ico">🌐</span> <span data-i18n="set_lang">اللغة</span></div><button type="button" class="btn btn-ghost sm" data-setlang="ar" data-i18n="lang_ar">🇪🇬 عربي</button><button type="button" class="btn btn-ghost sm" data-setlang="de" data-i18n="lang_de">🇩🇪 Deutsch</button><button type="button" class="btn btn-ghost sm" data-setlang="en" data-i18n="lang_en">🇬🇧 EN</button></div><button class="nav-item" data-action="logout" id="logoutBtn"><span class="nav-ico">↩️</span> <span data-i18n="logout">تسجيل الخروج</span></button></nav>
+    <nav class="nav" id="mainNav"><div class="nav-group" data-i18n="nav_grp_home">الرئيسية</div><button class="nav-item active" data-page="dashboard"><span class="nav-ico">🏠</span> الرئيسية</button><div class="nav-group" data-i18n="nav_grp_learn">مراكز التعلم</div><button class="nav-item" data-page="vocab"><span class="nav-ico">📚</span> المفردات المصوّرة</button><button class="nav-item" data-page="flashcards"><span class="nav-ico">🃏</span> فلاش كارد</button><button class="nav-item" data-page="grammar"><span class="nav-ico">📐</span> القواعد</button><button class="nav-item" data-page="listen"><span class="nav-ico">🎧</span> الاستماع</button><button class="nav-item" data-page="speak"><span class="nav-ico">🎤</span> المحادثة والتحدث</button><button class="nav-item" data-page="simulator"><span class="nav-ico">🇩🇪</span> الحياة في ألمانيا</button><div class="nav-group" data-i18n="nav_grp_test">القياس والتطوير</div><button class="nav-item" data-page="quiz"><span class="nav-ico">🎯</span> الاختبارات</button><button class="nav-item" data-page="review"><span class="nav-ico">🧠</span> المراجعة الذكية <span class="badge" id="navReviewBadge">0</span></button><button class="nav-item" data-page="ai-center"><span class="nav-ico">🤖</span> <span data-i18n="nav_ai_center">مركز الذكاء الاصطناعي</span></button><button class="nav-item" data-page="toolkit"><span class="nav-ico">🧭</span> كل الأدوات</button><a class="nav-item nav-academy" href="academy.html"><span class="nav-ico">🏛️</span> <span data-i18n="ref_academy_t">الأكاديمية</span></a><div class="nav-group" data-i18n="nav_grp_tools">الحساب</div><button class="nav-item" data-page="profile"><span class="nav-ico">👤</span> حسابي</button><button class="nav-item" data-page="settings"><span class="nav-ico">⚙️</span> <span data-i18n="settings">الإعدادات</span></button><button class="nav-item" data-page="howto"><span class="nav-ico">❓</span> <span data-i18n="nav_help">المساعدة</span></button><span id="navFavBadge" class="hidden">0</span><span id="navMistBadge" class="hidden">0</span><div class="side-lang" id="sideLang"><div class="side-lang-head"><span class="nav-ico">🌐</span> <span data-i18n="set_lang">اللغة</span></div><button type="button" class="btn btn-ghost sm" data-setlang="ar" data-i18n="lang_ar">🇪🇬 عربي</button><button type="button" class="btn btn-ghost sm" data-setlang="de" data-i18n="lang_de">🇩🇪 Deutsch</button><button type="button" class="btn btn-ghost sm" data-setlang="en" data-i18n="lang_en">🇬🇧 EN</button></div><button class="nav-item" data-action="logout" id="logoutBtn"><span class="nav-ico">↩️</span> <span data-i18n="logout">تسجيل الخروج</span></button></nav>
     <div class="side-footer">
       <div class="streak-mini" id="sideStreak">🔥 0 يوم</div>
       <div class="level-chip"><span data-i18n="side_level">المستوى الحالي:</span> <b>A1</b></div>
@@ -91,12 +92,14 @@
       <div class="cmd-scope">
         <div class="cmd-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 
+        <div class="ref-hero-row">
         <div class="cmd-hero hero glass reveal">
           <div class="hm-hero-main">
             <div class="cmd-brand">
               <div class="cmd-logo">DE</div>
               <div><b>Deutsch Master</b><small data-i18n="cmd_brand_tag">نظام تعلم الألمانية</small></div>
             </div>
+            <div class="ref-flagbar" aria-hidden="true"><i></i><i></i><i></i></div>
             <span class="hm-eyebrow" data-i18n="home_eyebrow">🇩🇪 من A1 إلى B2 • طريقك للألمانية</span>
             <h1><span data-i18n="cmd_h1a">أتقن الألمانية بـ</span> <span class="grad-text" data-i18n="cmd_h1b">نظامٍ متكامل، لا دروس عشوائية.</span></h1>
             <p class="cmd-sub" data-i18n="cmd_sub">المفردات والقواعد والجمل والنطق والاستماع والتحدث والمراجعة الذكية — كلها تعمل معًا في نظام واحد مبني حول مستواك.</p>
@@ -116,6 +119,7 @@
               <button class="cmd-stepbtn glass" data-goto="vocab"><span class="n">2</span><span><b data-i18n="cmd_step2t">ابدأ أول درس</b><small data-i18n="cmd_step2d">المستوى A1</small></span></button>
               <button class="cmd-stepbtn glass" data-goto="howto"><span class="n">3</span><span><b data-i18n="cmd_step3t">ابنِ عادتك اليومية</b><small data-i18n="cmd_step3d">مهمة كل يوم</small></span></button>
             </div>
+            <div class="ref-hero-credit" data-i18n="ref_hero_credit">بوابة براندنبورغ في برلين • Thomas Wolf / Wikimedia Commons (CC BY-SA 3.0)</div>
           </div>
           <div class="hm-visual">
             <div class="cmd-orbit" id="cmdOrbit">
@@ -136,6 +140,61 @@
             </div>
           </div>
         </div>
+        <aside class="ref-today glass reveal" data-i18n-aria="ref_today" aria-label="تقدم اليوم">
+          <div class="ref-today-head"><h3 data-i18n="ref_today">تقدم اليوم</h3><button type="button" class="btn btn-ghost sm" data-goto="stats" data-i18n="ref_details">التفاصيل</button></div>
+          <div class="ref-ring" id="refTodayRing" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="ref-ring-in"><b id="refTodayPct">0%</b><span data-i18n="ref_from_words">من كلماتك</span></div>
+          </div>
+          <div class="ref-today-rows">
+            <div><span data-i18n="ref_learned">كلمات متعلَّمة</span><b id="refTodayKnown">0/0</b></div>
+            <div><span data-i18n="stat_tests">اختبارات محلولة</span><b id="refTodayTests">0</b></div>
+            <div><span data-i18n="ref_due">مراجعات مستحقة</span><b id="refTodayDue">0</b></div>
+            <div><span data-i18n="ref_goal_today">هدف اليوم</span><b id="refTodayGoal">0 / 20</b></div>
+          </div>
+        </aside>
+        </div>
+
+        <section class="ref-shortcuts" data-i18n-aria="ref_shortcuts_t" aria-label="اختصارات التعلم">
+          <button type="button" class="ref-sc ref-sc-cyan" data-goto="listen"><span class="ref-sc-ico" aria-hidden="true">🎧</span><span class="ref-sc-tx"><b data-i18n="listen">الاستماع</b><small data-i18n="ref_sc_listen_d">درّب أذنك على الألمانية الحقيقية</small></span><span class="ref-sc-arrow" aria-hidden="true">←</span></button>
+          <button type="button" class="ref-sc ref-sc-purple" data-goto="speak"><span class="ref-sc-ico" aria-hidden="true">🎤</span><span class="ref-sc-tx"><b data-i18n="ref_speak_t">المحادثة</b><small data-i18n="ref_sc_speak_d">تحدث بثقة من اليوم الأول</small></span><span class="ref-sc-arrow" aria-hidden="true">←</span></button>
+          <button type="button" class="ref-sc ref-sc-blue" data-goto="quiz"><span class="ref-sc-ico" aria-hidden="true">📝</span><span class="ref-sc-tx"><b data-i18n="quiz">الاختبارات</b><small data-i18n="ref_sc_quiz_d">اختبر نفسك في كل المستويات</small></span><span class="ref-sc-arrow" aria-hidden="true">←</span></button>
+          <button type="button" class="ref-sc ref-sc-green" data-goto="grammar"><span class="ref-sc-ico" aria-hidden="true">📐</span><span class="ref-sc-tx"><b data-i18n="grammar">القواعد</b><small data-i18n="ref_sc_gram_d">شرح مبسط بالعربية مع تدريبات</small></span><span class="ref-sc-arrow" aria-hidden="true">←</span></button>
+          <button type="button" class="ref-sc ref-sc-gold" data-goto="flashcards"><span class="ref-sc-ico" aria-hidden="true">🃏</span><span class="ref-sc-tx"><b data-i18n="ref_flash_t">الفلاش كارد</b><small data-i18n="ref_sc_flash_d">راجع بسرعة بنظام التكرار الذكي</small></span><span class="ref-sc-arrow" aria-hidden="true">←</span></button>
+          <button type="button" class="ref-sc ref-sc-bright" data-goto="vocab"><span class="ref-sc-ico" aria-hidden="true">📚</span><span class="ref-sc-tx"><b data-i18n="ref_vocab_t">المفردات المصوّرة</b><small data-i18n="ref_sc_vocab_d">كلمات A1–B2 بالصور والأدوات والجمع</small></span><span class="ref-sc-arrow" aria-hidden="true">←</span></button>
+        </section>
+
+        <div class="ref-midrow">
+          <section class="ref-ai">
+            <div class="ref-ai-ico" aria-hidden="true">🤖</div>
+            <div class="ref-ai-tx">
+              <h3 data-i18n="ref_ai_t">مساعدك الذكي للغة الألمانية</h3>
+              <p data-i18n="ref_ai_d">اسأل، صحّح جملك، وتدرّب على المحادثة والقواعد مع مركز الذكاء الاصطناعي في Deutsch Master.</p>
+            </div>
+            <button type="button" class="btn ref-ai-btn" data-goto="ai-center" data-i18n="ref_ai_btn">ابدأ الآن</button>
+          </section>
+          <section class="ref-plan glass reveal">
+            <div class="ref-card-head"><h3 data-i18n="ref_plan_t">خطة اليوم</h3><button type="button" class="btn btn-ghost sm" data-goto="planner" data-i18n="ref_plan_btn">عرض الخطة</button></div>
+            <div class="ref-plan-row"><span data-i18n="ref_plan_goal">هدف الكلمات اليومي</span><b id="refPlanGoal">0 / 20</b></div>
+            <div class="progress sm"><div class="progress-fill" id="refPlanBar" style="width:0%"></div></div>
+            <div class="ref-plan-row"><span data-i18n="cmd_m_chal">التحدي اليومي</span><b id="refPlanChal">—</b></div>
+            <div class="ref-plan-row"><span data-i18n="ref_due">مراجعات مستحقة</span><b id="refPlanDue">0</b></div>
+          </section>
+          <section class="ref-stats glass reveal">
+            <div class="ref-card-head"><h3 data-i18n="ref_stats_t">إحصائياتي</h3><button type="button" class="btn btn-ghost sm" data-goto="stats" data-i18n="ref_stats_all">كل الإحصائيات</button></div>
+            <div class="ref-stats-grid">
+              <div><b id="refStatTests">0</b><span data-i18n="stat_tests">اختبارات محلولة</span></div>
+              <div><b id="refStatSaved">0</b><span data-i18n="stat_saved">كلمات محفوظة</span></div>
+              <div><b id="refStatStreak">0</b><span data-i18n="ref_stat_streak">سلسلة الأيام</span></div>
+              <div><b id="refStatDays">0</b><span data-i18n="ref_stat_days">أيام نشطة</span></div>
+            </div>
+          </section>
+        </div>
+
+        <a class="ref-academy" href="academy.html">
+          <span class="ref-academy-ico" aria-hidden="true">🏛️</span>
+          <span class="ref-academy-tx"><b>Deutsch Master Academy</b><small data-i18n="ref_academy_d">دورات منظمة بإشراف مدرّبين ومتابعة تقدّمك خطوة بخطوة</small></span>
+          <span class="ref-academy-btn"><span data-i18n="ref_academy_btn">اكتشف الأكاديمية</span> ←</span>
+        </a>
 
         <div class="cmd-sec">
           <div class="cmd-sec-head"><span class="cmd-eyebrow">01</span><h2 data-i18n="cmd_next">خطوتك التالية الأفضل</h2></div>

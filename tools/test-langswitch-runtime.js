@@ -116,7 +116,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     rec("LS-DEFAR", "default interface language is Arabic RTL", /"L":"ar"/.test(lang0) && /"dir":"rtl"/.test(lang0), lang0);
 
     // nav labels in Arabic mode contain Arabic; snapshot them
-    const navSnapshotExpr = "Array.from(document.querySelectorAll('.nav-item')).map(b=>{const c=b.cloneNode(true);c.querySelectorAll('.nav-ico,.badge,[aria-hidden=true]').forEach(x=>x.remove());return c.textContent.replace(/\\d+/g,'').replace(/\\s+/g,' ').trim()}).join(' | ').slice(0,400)";
+    const navSnapshotExpr = "Array.from(document.querySelectorAll('#mainNav .nav-item')).map(b=>{const c=b.cloneNode(true);c.querySelectorAll('.nav-ico,.badge,[aria-hidden=true]').forEach(x=>x.remove());return c.textContent.replace(/\\d+/g,'').replace(/\\s+/g,' ').trim()}).join(' | ').slice(0,400)";
     const navAr = await E(navSnapshotExpr);
     rec("LS-NAVAR", "Arabic nav labels render in ar mode", /[\u0600-\u06FF]/.test(navAr), String(navAr).slice(0, 120));
 
@@ -131,7 +131,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const lang1 = await E("({L:S.uiLang,html:document.documentElement.getAttribute('lang'),dir:document.documentElement.getAttribute('dir')})");
     rec("LS-ENATTR", "switch to English sets lang=en dir=ltr, persisted in S", /"L":"en"/.test(lang1) && /"html":"en"/.test(lang1) && /"dir":"ltr"/.test(lang1), lang1);
 
-    const navEn = await E("Array.from(document.querySelectorAll('.nav-item')).map(b=>b.textContent.trim()).join(' | ').slice(0,400)");
+    const navEn = await E("Array.from(document.querySelectorAll('#mainNav .nav-item')).map(b=>b.textContent.trim()).join(' | ').slice(0,400)");
     rec("LS-NAVEN", "nav labels switch to English (no Arabic remains)", !/[\u0600-\u06FF]/.test(navEn) && /Home|Words/.test(navEn), String(navEn).slice(0, 140));
 
     // vocab page auto re-rendered in English: every meaning shows the correct
@@ -192,7 +192,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 2, mobile: true });
     await cdp.ev("showPage('vocab')"); await sleep(1200);
     await cdp.ev("setHeaderLang('en')"); await sleep(1200);
-    const mobNav = await E("Array.from(document.querySelectorAll('.nav-item')).map(b=>b.textContent.trim()).join(' | ').slice(0,200)");
+    const mobNav = await E("Array.from(document.querySelectorAll('#mainNav .nav-item')).map(b=>b.textContent.trim()).join(' | ').slice(0,200)");
     rec("LS-MOBILE", "mobile 412px English switch works", !/[\u0600-\u06FF]/.test(mobNav), String(mobNav).slice(0, 100));
     await cdp.send("Emulation.clearDeviceMetricsOverride");
     await cdp.ev("setHeaderLang('ar')"); await sleep(500);
