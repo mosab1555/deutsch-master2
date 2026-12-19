@@ -145,6 +145,10 @@ class CDP {
     check("AI-BOOT", "dedicated AI Center mounts", mounted, mounted ? "root ready" : "root missing");
     if (!mounted) throw new Error("AI Center failed to mount");
 
+    const brand = await cdp.evaluate("(() => {const root=document.querySelector('#aiCenterRoot');const hero=root&&root.querySelector('.dm-ai-center-hero');const mode=root&&root.querySelector('[data-ai-mode]');const send=root&&root.querySelector('.dm-ai-center-send');if(!hero||!mode||!send)return {missing:true};const h=getComputedStyle(hero),m=getComputedStyle(mode),s=getComputedStyle(send);return {hero:h.backgroundColor+' '+h.backgroundImage,modeBorder:m.borderTopColor,send:s.backgroundImage,sendText:s.color};})()");
+    check("AI-BRAND", "AI Center uses the shared navy, cobalt and champagne palette",
+      !brand.missing && brand.hero.includes("rgb(13, 25, 45)") && brand.modeBorder === "rgb(79, 131, 255)" && brand.send.includes("rgb(214, 180, 106)"),
+      JSON.stringify(brand));
     const modes = await cdp.evaluate("document.querySelectorAll('#aiCenterRoot [data-ai-mode]').length");
     check("AI-MODES", "all eight learning modes render", modes === 8, "count=" + modes);
     const guidance = await cdp.evaluate("(() => {const ids=['practice','roleplay','correct','explain','vocab','translate','examples','writing_review'];let count=0;for(const id of ids){const b=document.querySelector('[data-ai-mode=\"'+id+'\"]');if(!b)return {count,missing:id};b.click();const hint=document.getElementById('dmAiCModeHint');if(!hint||!hint.textContent.trim())return {count,missing:id};count++;}return {count,missing:''};})()");
