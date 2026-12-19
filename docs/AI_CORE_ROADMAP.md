@@ -1,3 +1,17 @@
+# Current verified status — 19 December 2026
+
+- PR #8 (AI Learning Center + monthly budget ledger) is merged into `main` at `4007c72203d4de27823b325b66a8e56f7111d580`.
+- GitHub Pages deployment for that commit completed successfully (workflow run #213 / run ID `50517168990`). Public learner site: https://mosab1555.github.io/deutsch-master2/.
+- Post-merge Phase 0 regression passed. The separate real-browser QA job was still running at the time of this update; do not treat browser QA as passed until its job concludes successfully.
+- Staging migration `20261219122708_ai_monthly_budget` is applied and its pgTAP suite passed 38/38 assertions with rollback and no residual fixtures.
+- Staging `ai-core` is deployed as version 3 with JWT verification enabled. `AI_ENABLED=false` remains in effect and no `OPENAI_API_KEY` is configured; provider-backed AI has not been activated or live-smoke-tested.
+- Production database schema, secrets, Edge Functions, and Auth settings were not changed.
+- Current Supabase issue scans show one warning on each project: leaked-password protection is disabled. Enable it after the Supabase plan supports the feature.
+- A separate Academy Supabase project has not been provisioned. Academy AI remains undeployed and must not share learner data or credentials.
+- Remaining owner-controlled activation gates: configure the provider key securely in Staging, perform authenticated live smoke tests, then explicitly enable Staging AI; separately provision and validate the Academy project before deploying Academy AI. Keep Production disabled until a distinct production rollout is planned.
+
+---
+
 # Deutsch Master AI Core — implementation notes
 
 ## Current published milestone (18 December 2026)
