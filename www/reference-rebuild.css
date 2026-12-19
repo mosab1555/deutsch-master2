@@ -529,3 +529,17 @@ html[data-theme="light"] .sidebar .level-chip{color:#AAB8D0!important}
 @media(prefers-reduced-motion:reduce){
   #page-dashboard .ref-sc,.dm-ai-launcher{transition:none!important}
 }
+
+
+/* Header row composition: keep the menu and search on the same line;
+   move account/actions to a clean second line instead of creating a
+   mostly-empty first row on 360–820px screens. */
+@media(max-width:820px){
+  .topbar .hamburger{order:0;flex:0 0 auto}
+  .topbar .search-wrap{order:1;flex:1 1 calc(100% - 56px);width:auto;min-width:0}
+  .topbar .top-actions{order:2;flex:1 1 100%;width:100%;justify-content:flex-end;min-width:0}
+}
+@media(max-width:560px){
+  .topbar .search-wrap{flex:1 1 calc(100% - 52px)!important;width:auto!important}
+  .topbar .top-actions{flex:1 1 100%!important;width:100%!important}
+}
