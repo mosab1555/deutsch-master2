@@ -164,7 +164,7 @@ class CDP {
     check("AI-SESSION", "the current learner session is recognized after the first request", signedIn, String(signedIn));
     check("AI-READ-ALOUD", "structured German answer exposes a read-aloud action", transcript.speech, String(transcript.speech));
 
-    const spoken = await cdp.evaluate("(() => {window.__dmSpoken=null;window.__dmSpeechCancelCount=0;window.SpeechSynthesisUtterance=function(text){this.text=text;};window.speechSynthesis={cancel(){window.__dmSpeechCancelCount++;},speak(utterance){window.__dmSpoken={text:utterance.text,lang:utterance.lang,rate:utterance.rate};}};const button=document.querySelector('#dmAiCLog [data-ai-speak]');if(!button)return null;button.click();return window.__dmSpoken;})()");
+    const spoken = await cdp.evaluate("(() => {window.__dmSpoken=null;const synth=window.speechSynthesis;if(!synth||typeof window.SpeechSynthesisUtterance!=='function')return {error:'browser speech API unavailable'};let original;try{original=Object.getOwnPropertyDescriptor(synth,'speak');Object.defineProperty(synth,'speak',{configurable:true,writable:true,value:function(utterance){window.__dmSpoken={text:utterance.text,lang:utterance.lang,rate:utterance.rate};}});}catch(error){return {error:'could not instrument browser speech: '+String(error)};}const button=document.querySelector('#dmAiCLog [data-ai-speak]');if(button)button.click();const captured=window.__dmSpoken;try{if(original)Object.defineProperty(synth,'speak',original);else delete synth.speak;}catch(ignore){}return captured;})()");
     check("AI-SPEECH", "German read-aloud uses the local browser speech engine",
       !!spoken && spoken.lang === "de-DE" && String(spoken.text).includes("Ich lerne Deutsch."), JSON.stringify(spoken));
 
