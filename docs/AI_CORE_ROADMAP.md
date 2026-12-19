@@ -65,3 +65,14 @@ npm test includes tools/test-ai-core-contract.js. npm run www remains the source
 - Async session-status reads are sequence-guarded; a slower, stale auth read cannot override a newer account state.
 - A deterministic Chromium/CDP suite now drives the real learner AI Center with a local-only provider/session stub. It checks eight modes, A1-B2 starter prompts, first-turn retention, keyboard submission, local German speech, new-conversation reset, and guest gating.
 - The test does not use a real API key, call OpenAI, write Supabase data, or consume AI quota.
+
+
+## Monthly AI cost guardrails (19 December 2026)
+- Added a private server-only ledger with an initial $10 USD global platform cap per UTC month and $2 USD per learner per UTC month. These values are database-owner configuration, not browser-controlled settings.
+- The standard API model price allowlist is server-side; current seed rates use $2/M input and $10/M output tokens. No cached-input discount is assumed when reserving. Each reservation snapshots its price so later price edits cannot change an in-flight settlement.
+- Every request reserves against server-enforced ceilings of 20,000 input tokens and 1,000 output tokens, plus a 25% safety buffer, before calling OpenAI.
+- After a Responses API reply, actual `usage.input_tokens` and `usage.output_tokens` are settled before the model answer is returned. Missing/malformed usage retains the reservation; failed settlement never returns model output.
+- If actual provider cost exceeds a reservation, actual spend is recorded and subsequent requests are blocked by the cap. A reservation is a conservative guardrail, not an absolute guarantee that the provider cannot bill more for a request already sent.
+- Financial rows contain reservation IDs, model names, rate snapshots, token counts, timestamps and micro-USD amounts only. They do not store learner prompts or response transcripts.
+- Added Edge runtime and pgTAP coverage for reserve-before-provider, platform/per-learner caps, unknown models, missing usage, idempotent settlement, and over-reservation accounting.
+- The migration and Edge source are prepared for Staging only. `AI_ENABLED=false` remains in force; no OpenAI secret was provisioned, no new Edge version was deployed, and Production was not changed.
