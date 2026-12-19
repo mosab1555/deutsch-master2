@@ -1,7 +1,7 @@
 # Current verified status — 19 December 2026
 
 - PR #8 (AI Learning Center + monthly budget ledger) is merged into `main` at `4007c72203d4de27823b325b66a8e56f7111d580`.
-- GitHub Pages deployment for that commit completed successfully (workflow run #213 / run ID `50517168990`). Public learner site: https://mosab1555.github.io/deutsch-master2/.
+- GitHub Pages deployment for that commit completed successfully (workflow run #214 / run ID `50517168990`). Public learner site: https://mosab1555.github.io/deutsch-master2/.
 - Post-merge Phase 0 regression passed. The separate real-browser QA job was still running at the time of this update; do not treat browser QA as passed until its job concludes successfully.
 - Staging migration `20261219122708_ai_monthly_budget` is applied and its pgTAP suite passed 38/38 assertions with rollback and no residual fixtures.
 - Staging `ai-core` is deployed as version 3 with JWT verification enabled. `AI_ENABLED=false` remains in effect and no `OPENAI_API_KEY` is configured; provider-backed AI has not been activated or live-smoke-tested.
