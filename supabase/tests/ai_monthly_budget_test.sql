@@ -164,7 +164,7 @@ SELECT ok(
 
 UPDATE private.ai_budget_config
 SET monthly_limit_micro_usd=65500,
-    per_user_limit_micro_usd=1000000
+    per_user_limit_micro_usd=65500
 WHERE id=1;
 
 SELECT is(
@@ -236,7 +236,7 @@ SELECT is(
 );
 
 UPDATE private.ai_budget_config
-SET monthly_limit_micro_usd=3001, per_user_limit_micro_usd=1000000, enabled=true
+SET monthly_limit_micro_usd=3001, per_user_limit_micro_usd=3001, enabled=true
 WHERE id=1;
 
 SELECT is(
