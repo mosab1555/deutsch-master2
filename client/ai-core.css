@@ -29,3 +29,12 @@
 .dm-ai-local{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;font-size:11px}.dm-ai-local button{border:1px solid var(--border,rgba(130,145,175,.3));background:rgba(130,145,175,.07);color:inherit;border-radius:9px;padding:7px 9px;font:700 11px system-ui,sans-serif;cursor:pointer}
 
 .dm-ai-center-action-group{display:flex;align-items:center;gap:8px}.dm-ai-center-voice{border:1px solid var(--border,rgba(130,145,175,.3));border-radius:10px;padding:9px 12px;background:rgba(130,145,175,.08);color:inherit;font:700 11px system-ui,sans-serif;cursor:pointer}.dm-ai-center-voice:focus-visible{outline:2px solid #49c8c8;outline-offset:2px}
+
+/* AI tutor interaction refinements: guided modes, level prompts and local German read-aloud. */
+.dm-ai-center-mode-hint{min-height:42px;margin:-5px 0 0;padding:9px 10px;border-inline-start:3px solid var(--primary,#3984ee);border-radius:8px;background:rgba(99,145,220,.08);font-size:11px;line-height:1.7;opacity:.86}
+.dm-ai-center-shortcut{display:block;margin-top:-3px;font-size:10px;line-height:1.5;opacity:.62}
+.dm-ai-center-speak{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 11px;border:1px solid var(--border,rgba(130,145,175,.3));border-radius:9px;background:rgba(22,140,141,.09);color:inherit;font:700 11px system-ui,sans-serif;cursor:pointer}
+.dm-ai-center-speak:hover{background:rgba(22,140,141,.16)}
+.dm-ai-center-speak:focus-visible{outline:2px solid #49c8c8;outline-offset:2px}
+.dm-ai-center-composer textarea{transition:height .12s ease}
+@media(prefers-reduced-motion:reduce){.dm-ai-center-composer textarea{transition:none}}

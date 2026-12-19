@@ -3,7 +3,7 @@
 const fs=require("fs"),path=require("path"),vm=require("vm"),root=path.join(__dirname,"..");
 function read(f){return fs.readFileSync(path.join(root,f),"utf8");}
 let pass=0,fail=0;function check(n,c){if(c){pass++;console.log("PASS "+n);}else{fail++;console.error("FAIL "+n);}}
-const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218125520_ai_core.sql"),translationQuotaSql=read("supabase/migrations/20261026000000_translation_quota.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
+const edge=read("supabase/functions/ai-core/index.ts"),sql=read("supabase/migrations/20261218125520_ai_core.sql"),budgetSql=read("supabase/migrations/20261219122708_ai_monthly_budget.sql"),translationQuotaSql=read("supabase/migrations/20261026000000_translation_quota.sql"),js=read("client/ai-core.js"),css=read("client/ai-core.css"),study=read("client/study.js"),sw=read("client/sw.js"),pkg=JSON.parse(read("package.json"));
 for(const p of ["client/index.html","client/academy.html"]){
  const html=read(p),nav=(html.match(/<nav class="nav" id="mainNav">([\s\S]*?)<\/nav>/)||[])[1]||"",primary=(nav.match(/class="nav-item(?! hidden)[^"]*"/g)||[]).length;
  const learnerPortal=p==="client/index.html";
@@ -100,6 +100,26 @@ check("normalized AI history is bounded to eight messages",Array.isArray(normali
 check("AI refusals are handled explicitly",edge.includes("function hasRefusal(data)")&&edge.includes('fail("AI_REFUSED",422,origin)')&&js.includes("AI_REFUSED"));
 check("AI gateway is disabled by default until explicitly enabled",edge.includes('function aiEnabled(){return env("AI_ENABLED","false").toLowerCase()==="true";}')&&edge.includes('if(!aiEnabled())return fail("AI_DISABLED",503,origin);')&&js.includes("AI_DISABLED"));
 check("Browser adapter reads structured Edge Function error codes",js.includes("r.error.context")&&js.includes("response.clone()")&&js.includes("AI_PROVIDER_BUSY")&&js.includes("AI_TIMEOUT"));
+
+
+check("AI Core reserves monthly USD budget before the OpenAI provider call",edge.indexOf("await reserveMonthlyBudget(")>=0&&edge.indexOf("await reserveMonthlyBudget(")<edge.indexOf('fetch("https://api.openai.com/v1/responses"')&&budgetSql.includes("FOR UPDATE"));
+check("AI monthly budget defaults to $10 platform and $2 per learner",budgetSql.includes("10000000, 2000000, 12500")&&budgetSql.includes("MONTHLY_BUDGET_EXHAUSTED"));
+check("AI model prices are server allow-listed and snapshotted per reservation",budgetSql.includes("private.ai_budget_model_prices")&&budgetSql.includes("input_micro_usd_per_million")&&budgetSql.includes("v_reservation.input_micro_usd_per_million"));
+check("AI monthly reserve uses a 25 percent margin and server token ceilings",budgetSql.includes("reservation_buffer_bps")&&edge.includes("AI_MAX_INPUT_TOKENS=20000,AI_MAX_OUTPUT_TOKENS=1000")&&edge.includes("max_output_tokens:AI_MAX_OUTPUT_TOKENS"));
+check("Provider actual usage is settled before returning structured model output",edge.includes("responseUsage(payload)")&&edge.indexOf("await settleMonthlyBudget(")<edge.indexOf('if(payload.status==="incomplete")'));
+check("Missing or malformed provider usage retains the conservative monthly reservation",edge.includes("await retainMonthlyBudget(base,service,user.id,reservationId)"));
+check("Monthly budget RPCs use SECURITY INVOKER and service_role-only execution",budgetSql.includes("SECURITY INVOKER")&&budgetSql.includes("REVOKE ALL ON FUNCTION public.reserve_ai_monthly_budget")&&budgetSql.includes("TO service_role"));
+check("Monthly financial reservations do not store learner prompts or transcripts",budgetSql.includes("private.ai_budget_reservations")&&!budgetSql.includes("prompt text")&&!budgetSql.includes("transcript text"));
+check("Monthly budget period is derived in UTC from database time",budgetSql.includes("timezone('UTC'")&&budgetSql.includes("FOR UPDATE"));
+check("AI Center initializes authenticated identity before the first submitted turn",js.includes("if(activeAIUserId===null&&uid)activeAIUserId=uid;")&&js.includes("else if(activeAIUserId!==uid)resetSessionChats(uid);"));
+check("AI Center ignores stale asynchronous session-status reads",js.includes("const statusSeq=++statusRefreshSeq;")&&js.includes("if(statusSeq!==statusRefreshSeq)return;"));
+check("AI Center preflights identity before adding the first learner turn",js.includes("requestUid=await sessionUserId(authClient())")&&js.includes("if(requestUid)resetSessionChats(requestUid);"));
+check("AI Center offers mode-specific guidance in supported languages",js.includes("modeHints:{")&&js.includes("function updateModeGuidance()"));
+check("AI Center starter prompts adapt to A1-B2 and selected UI language",js.includes("const LEVEL_SUGGESTIONS=")&&js.includes("function renderSuggestions()")&&["A1","A2","B1","B2"].every(l=>js.includes(l+":[")));
+check("AI Center keeps a failed prompt available for retry",js.includes("input.value=q;")&&js.includes("resizeInput();"));
+check("AI Center supports Ctrl/Command+Enter while keeping multiline input",js.includes("e.ctrlKey||e.metaKey")&&js.includes("form.requestSubmit()"));
+check("AI Center reads German corrections and examples using browser speech",js.includes("window.speechSynthesis")&&js.includes('utterance.lang="de-DE"')&&!js.includes("OPENAI_API_KEY"));
+check("AI learning tags display localized labels",js.includes("const TAG_LABELS=")&&js.includes("function tagLabel("));
 check("OpenAI and privileged Supabase keys are never shipped in browser code",edge.includes('env("OPENAI_API_KEY")')&&!js.includes("OPENAI_API_KEY")&&!js.includes("sb_secret_")&&!study.includes("OPENAI_API_KEY"));
 const learnerHtml=read("client/index.html");
 check("AI bridge loads after the learner tutor and authenticated client",learnerHtml.indexOf('<script src="study.js"></script>')>=0&&learnerHtml.indexOf('<script src="study.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>')&&learnerHtml.indexOf('<script src="auth.js"></script>')<learnerHtml.indexOf('<script src="ai-core.js"></script>'));
@@ -120,7 +140,7 @@ check("AI Teacher interface supports Arabic, English, and German",["ar","en","de
 check("AI Teacher error messages follow the selected UI language",js.includes("function uiLanguage()")&&js.includes("const ERROR_TEXT=")&&js.includes("ERROR_TEXT[uiLanguage()]"));
 check("AI Teacher direction is controlled by selected language",js.includes('panel.dir=L==="ar"?"rtl":"ltr"')&&!css.includes("direction:rtl"));
 check("Academy auth remains isolated from the learner AI Edge Function",!read("client/academy.html").includes("ai-core.js")&&!read("client/academy.html").includes("ai-core.css")&&read("client/academy.html").includes("academy-auth.js")&&!read("client/academy.html").includes("AuthModule"));
-check("Service worker precaches versioned AI assets",sw.includes("german-academy-v75")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
+check("Service worker precaches versioned AI assets",sw.includes("german-academy-v76")&&sw.includes('"./ai-core.css"')&&sw.includes('"./ai-core.js"'));
 check("AI contract suite is part of npm test",pkg.scripts.test.includes("test-ai-core-contract.js"));
 check("AI CSS provides a mobile layout",css.includes("@media(max-width:600px)")&&css.includes(".dm-ai-panel"));
 for(const f of ["ai-core.js","ai-core.css","index.html","academy.html","study.js","sw.js"])check("www mirror matches client/"+f,read("client/"+f)===read("www/"+f));

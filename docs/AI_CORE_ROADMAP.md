@@ -50,3 +50,31 @@ The shared AI gateway, site-wide quick assistant, dedicated AI Learning Center, 
 
 ## Validation
 npm test includes tools/test-ai-core-contract.js. npm run www remains the source-of-truth mirror generation step. CI must pass before this branch is ready for review.
+
+## AI Learning Center UX hardening (19 December 2026)
+- Added A1-B2-specific starter prompts and mode-specific guidance for adaptive practice, roleplay, sentence correction, grammar, vocabulary, translation, examples, and writing review.
+- Added Ctrl/Command+Enter submission, textarea auto-sizing, preservation of draft text after request failures, and cleaner reset behavior for account changes and new conversations.
+- Added local browser speech playback for structured German corrections, examples, and next questions. Playback uses the device/browser speech engine; it does not call the AI provider or send additional text to a service.
+- Learning-signal tags are shown as learner-friendly labels in the selected UI language.
+- These changes do not modify the Edge Function, database schema, quota limits, provider prompts, transcript retention, or Academy AI boundary.
+- Staging remains intentionally gated: learner `ai-core` is deployed with JWT verification, but `AI_ENABLED=false` and `OPENAI_API_KEY` has not been provisioned. Do not enable or deploy a provider-backed change until the key is configured securely and authenticated live smoke tests pass. Production remains unchanged.
+
+
+## First-turn continuity and browser QA (19 December 2026)
+- Session identity is preflighted before the learner message is rendered, so the first signed-in turn is not erased by account-scoped chat reset.
+- Async session-status reads are sequence-guarded; a slower, stale auth read cannot override a newer account state.
+- A deterministic Chromium/CDP suite now drives the real learner AI Center with a local-only provider/session stub. It checks eight modes, A1-B2 starter prompts, first-turn retention, keyboard submission, local German speech, new-conversation reset, and guest gating.
+- The test does not use a real API key, call OpenAI, write Supabase data, or consume AI quota.
+
+
+## Monthly AI cost guardrails (19 December 2026)
+- Added a private server-only ledger with an initial $10 USD global platform cap per UTC month and $2 USD per learner per UTC month. These values are database-owner configuration, not browser-controlled settings.
+- The standard API model price allowlist is server-side; current seed rates use $2/M input and $10/M output tokens. No cached-input discount is assumed when reserving. Each reservation snapshots its price so later price edits cannot change an in-flight settlement.
+- Every request reserves against server-enforced ceilings of 20,000 input tokens and 1,000 output tokens, plus a 25% safety buffer, before calling OpenAI.
+- After a Responses API reply, actual `usage.input_tokens` and `usage.output_tokens` are settled before the model answer is returned. Missing/malformed usage retains the reservation; failed settlement never returns model output.
+- If actual provider cost exceeds a reservation, actual spend is recorded and subsequent requests are blocked by the cap. A reservation is a conservative guardrail, not an absolute guarantee that the provider cannot bill more for a request already sent.
+- Financial rows contain reservation IDs, model names, rate snapshots, token counts, timestamps and micro-USD amounts only. They do not store learner prompts or response transcripts.
+- Added Edge runtime and pgTAP coverage for reserve-before-provider, platform/per-learner caps, unknown models, missing usage, idempotent settlement, and over-reservation accounting.
+- Staging migration `20261219122708_ai_monthly_budget` is applied and the repository migration filename now matches the live Staging migration history. The live pgTAP suite passed **38/38** assertions in a rolled-back transaction; a post-run check confirmed no fixture users/reservations or ledger usage remained. The updated Edge source is present in this PR but has **not** been redeployed to Staging; the currently deployed `ai-core` remains version 2. `AI_ENABLED=false`, no OpenAI secret was provisioned, and Production was not changed.
+
+- The monthly ledger is intentionally conservative: it prices all input tokens at the standard non-cached rate. Cached-input discounts are not applied, so the tracked amount is an upper estimate rather than an exact replica of the provider invoice; this can stop usage earlier but avoids relying on uncertain discounts.
