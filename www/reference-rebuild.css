@@ -345,3 +345,201 @@ html[data-theme="light"] .sidebar .level-chip{color:#AAB8D0!important}
 /* Academy is a first-class destination in the approved sidebar. */
 .sidebar .nav-academy{color:#FFD76E;background:rgba(255,198,46,.08);border:1px solid rgba(255,198,46,.20)}
 .sidebar .nav-academy:hover{background:rgba(255,198,46,.14)}
+
+
+/* ================= MOBILE SHELL POLISH =================
+   Keep the floating AI teacher clear of the fixed five-item
+   navigation, and align its visual language with the shared
+   Obsidian / Cobalt / Champagne design system. */
+.dm-ai-launcher{
+  background:linear-gradient(135deg,#2166EA 0%,#1747A5 100%)!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:0 10px 28px rgba(12,35,78,.30),0 0 0 1px rgba(255,198,46,.12)!important;
+  font-weight:800!important;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
+}
+.dm-ai-launcher:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.dm-ai-panel{
+  background:#0D1930!important;
+  border:1px solid rgba(116,151,207,.28)!important;
+  box-shadow:0 24px 64px rgba(3,10,24,.48)!important;
+}
+.dm-ai-head{background:linear-gradient(110deg,#10264B,#142F5B);border-bottom-color:rgba(255,255,255,.10)!important}
+.dm-ai-send{background:linear-gradient(135deg,#2166EA,#1747A5)!important;color:#fff!important}
+.dm-ai-context{border-color:rgba(255,198,46,.32)!important;background:rgba(255,198,46,.08)!important}
+.dm-ai-context:hover{background:rgba(255,198,46,.15)!important}
+@media(max-width:860px){
+  /* The mobile nav occupies the bottom safe area; float AI above it
+     instead of covering the last navigation item or its labels. */
+  .dm-ai-launcher{
+    inset-inline-start:12px!important;
+    bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;
+    max-width:calc(100vw - 28px);
+    padding:11px 15px!important;
+    min-height:46px;
+  }
+  .dm-ai-panel{
+    inset-inline-start:8px!important;
+    bottom:calc(148px + env(safe-area-inset-bottom,0px))!important;
+    width:calc(100vw - 16px)!important;
+    max-height:calc(100dvh - 178px - env(safe-area-inset-bottom,0px))!important;
+    border-radius:18px!important;
+  }
+  .dm-bnav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .content{padding-bottom:calc(126px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .dm-ai-launcher{transition:none!important}
+}
+
+
+/* ================= RESPONSIVE APP SHELL + COMPACT DASHBOARD =================
+   The header can wrap into two or three rows on narrow phones (search,
+   account actions and auth controls). Always offset the document by its
+   measured height, rather than the old 64px single-row assumption. */
+@media(max-width:820px){
+  :root{--dm-header-h:160px}
+  .topbar{
+    inset-inline:0!important;
+    top:0!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px 10px!important;
+    gap:8px!important;
+    align-items:center!important;
+    flex-wrap:wrap!important;
+    border-radius:0 0 16px 16px!important;
+  }
+  .main{
+    padding-top:calc(var(--dm-header-h,160px) + 10px)!important;
+    min-width:0;
+  }
+  .content{
+    padding:14px 14px calc(124px + env(safe-area-inset-bottom,0px))!important;
+    min-width:0;
+  }
+  .ref-hero-row{gap:12px;margin-bottom:14px}
+  #page-dashboard .cmd-hero{
+    min-height:0!important;
+    padding:20px!important;
+    gap:14px!important;
+    border-radius:18px!important;
+  }
+  #page-dashboard .hm-visual{
+    min-height:0!important;
+    padding:12px!important;
+    gap:8px!important;
+    border-radius:16px!important;
+  }
+  #page-dashboard .cmd-orbit{
+    width:min(300px,100%)!important;
+    max-width:300px!important;
+    aspect-ratio:1;
+  }
+  #page-dashboard .orbit-detail{
+    min-height:0!important;
+    margin-top:4px!important;
+    padding:12px 14px!important;
+  }
+  #page-dashboard .orbit-detail:empty{display:none}
+  #page-dashboard .orbit-detail h3:empty,
+  #page-dashboard .orbit-detail p:empty{display:none}
+  .ref-today{padding:15px!important;border-radius:16px!important}
+  .ref-ring{width:116px;height:116px;margin:6px auto 10px}
+  .ref-ring-in{width:88px;height:88px}
+  .ref-ring-in b{font-size:23px}
+  .ref-today-rows{gap:0}
+  .ref-today-rows>div{padding:7px 2px;font-size:12px}
+  .ref-shortcuts{gap:9px;margin-bottom:14px}
+  .ref-sc{padding:11px 10px;border-radius:13px;gap:8px}
+  .ref-sc-ico{width:36px;height:36px;font-size:18px;border-radius:10px}
+  .ref-sc-tx b{font-size:13px}
+  .ref-sc-tx small{font-size:10.5px;line-height:1.45}
+  .ref-midrow{gap:12px;margin-bottom:14px}
+  .ref-ai,.ref-plan,.ref-stats{padding:15px;border-radius:16px}
+  .cmd-sec{margin-bottom:17px}
+  .cmd-sec-head{margin-bottom:9px}
+  .cmd-mission,.cmd-pgrid,.cmd-mini,.cmd-spot{padding:16px!important;border-radius:16px!important}
+  .cmd-groups{gap:10px}
+  .cmd-group{padding:14px!important;border-radius:15px!important}
+}
+@media(max-width:560px){
+  .topbar{padding-inline:10px!important}
+  .topbar .search-wrap{flex:1 1 100%;order:1;max-width:none;min-width:0}
+  .topbar .top-actions{flex:1 1 100%;order:2;justify-content:space-between;min-width:0}
+  .topbar .search-wrap input{height:42px!important}
+  .main{padding-top:calc(var(--dm-header-h,172px) + 8px)!important}
+  .content{padding-inline:11px!important}
+  #page-dashboard .cmd-hero{padding:16px 14px!important}
+  #page-dashboard .cmd-hero h1{font-size:clamp(25px,7vw,31px)!important}
+  #page-dashboard .cmd-sub{font-size:13px;line-height:1.75}
+  #page-dashboard .cmd-orbit{width:min(258px,100%)!important;max-width:258px!important}
+  #page-dashboard .orbit-node{width:min(62px,25%)}
+  #page-dashboard .orbit-node .ico{font-size:19px}
+  #page-dashboard .orbit-node .v{font-size:10px}
+  .ref-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ref-sc{min-height:66px}
+  .ref-midrow{grid-template-columns:1fr!important}
+  .ref-ai{gap:11px;flex-wrap:wrap}
+  .ref-ai-ico{width:46px;height:46px;font-size:25px;border-radius:13px}
+  .ref-ai-tx{flex:1 1 calc(100% - 64px)}
+  .ref-ai-tx h3{font-size:16px}
+  .ref-ai-btn{width:100%;margin:0!important}
+  .ref-academy{gap:10px;padding:14px!important;flex-wrap:wrap;border-radius:16px}
+  .ref-academy-ico{width:44px;height:44px;font-size:23px}
+  .ref-academy-tx{flex:1 1 calc(100% - 60px)}
+  .ref-academy-tx b{font-size:15px}
+  .ref-academy-btn{margin-inline-start:0!important}
+  .cmd-mission{grid-template-columns:1fr!important;justify-items:center;text-align:center}
+  .cmd-arc{width:112px;height:112px}
+  .cmd-arc b{font-size:21px}
+  .cmd-pgrid{grid-template-columns:1fr!important}
+  .cmd-big-ring{width:132px;height:132px}
+  .cmd-loop{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .cmd-loop-step{padding:10px 5px}
+  .cmd-loop-step .li{width:42px;height:42px;font-size:20px}
+  .cmd-groups{grid-template-columns:1fr!important}
+  .dm-bnav{min-height:66px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))!important}
+  .dm-bnav-inner{gap:2px!important}
+  .dm-bnav-item{min-width:0;padding:6px 2px!important;min-height:54px!important;font-size:10px!important}
+  .dm-bnav-item svg{width:20px!important;height:20px!important}
+  .dm-ai-launcher{
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    padding:10px 13px!important;
+    min-height:44px!important;
+    font-size:13px!important;
+  }
+  .dm-ai-panel{
+    bottom:calc(140px + env(safe-area-inset-bottom,0px))!important;
+    max-height:calc(100dvh - var(--dm-header-h,172px) - 154px)!important;
+  }
+}
+@media(max-width:380px){
+  .topbar .top-actions{gap:4px!important}
+  .topbar .top-actions .btn,.topbar .top-actions .icon-btn{padding-inline:8px!important;font-size:12px!important}
+  .ref-sc-tx small{display:none}
+  .dm-bnav-item{font-size:9px!important}
+}
+@media(min-width:821px){
+  .main{padding-top:calc(var(--dm-header-h,76px) + 18px + env(safe-area-inset-top,0px))!important}
+  .dm-ai-launcher{bottom:24px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-dashboard .ref-sc,.dm-ai-launcher{transition:none!important}
+}
+
+
+/* Header row composition: keep the menu and search on the same line;
+   move account/actions to a clean second line instead of creating a
+   mostly-empty first row on 360–820px screens. */
+@media(max-width:820px){
+  .topbar .hamburger{order:0;flex:0 0 auto}
+  .topbar .search-wrap{order:1;flex:1 1 calc(100% - 56px);width:auto;min-width:0}
+  .topbar .top-actions{order:2;flex:1 1 100%;width:100%;justify-content:flex-end;min-width:0}
+}
+@media(max-width:560px){
+  .topbar .search-wrap{flex:1 1 calc(100% - 52px)!important;width:auto!important}
+  .topbar .top-actions{flex:1 1 100%!important;width:100%!important}
+}
