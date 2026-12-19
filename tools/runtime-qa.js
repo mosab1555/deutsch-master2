@@ -491,6 +491,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
   }
   rec("UI-002", "no horizontal overflow (5 emulated viewports x 6 pages)", overFails.length === 0, overFails.length ? overFails.join(";").slice(0, 250) : "30 combos clean");
+  /* ---- UI-002c mobile fixed-shell geometry (header, AI launcher, panel, bottom nav) ---- */
+  await viewport(VP.mobM);
+  await cdp.ev("showPage('dashboard')");
+  await sleep(500);
+  const shellBefore = await E("(()=>{const h=document.getElementById('dmTopHeader'),m=document.getElementById('page-dashboard'),n=document.getElementById('dmBnav'),a=document.getElementById('dmAiLauncher');if(!h||!m||!n||!a)return {missing:true,h:!!h,m:!!m,n:!!n,a:!!a};const hr=h.getBoundingClientRect(),mr=m.getBoundingClientRect(),nr=n.getBoundingClientRect(),ar=a.getBoundingClientRect();return {headerBottom:Math.round(hr.bottom),contentTop:Math.round(mr.top),navTop:Math.round(nr.top),navBottom:Math.round(nr.bottom),aiTop:Math.round(ar.top),aiBottom:Math.round(ar.bottom),headerH:Math.round(hr.height)}})()");
+  const sb = JSON.parse(shellBefore);
+  const shellLayoutOk = !sb.missing && sb.contentTop >= sb.headerBottom - 1 && sb.aiBottom <= sb.navTop - 6 && sb.aiTop >= 0;
+  rec("UI-002c", "mobile header reserves its measured height and AI launcher clears bottom navigation (390x844)", shellLayoutOk, shellBefore);
+  await cdp.ev("document.getElementById('dmAiLauncher').click()");
+  await sleep(300);
+  const panelGeo = await E("(()=>{const p=document.getElementById('dmAiPanel'),h=document.getElementById('dmTopHeader'),n=document.getElementById('dmBnav');if(!p||!h||!n)return {missing:true};const r=p.getBoundingClientRect();return {open:p.dataset.open==='true',top:Math.round(r.top),bottom:Math.round(r.bottom),headerBottom:Math.round(h.getBoundingClientRect().bottom),navTop:Math.round(n.getBoundingClientRect().top),height:Math.round(r.height)}})()");
+  const pg = JSON.parse(panelGeo);
+  const panelLayoutOk = !pg.missing && pg.open && pg.top >= pg.headerBottom + 4 && pg.bottom <= pg.navTop - 4;
+  rec("UI-002d", "AI panel fits between measured mobile header and bottom navigation", panelLayoutOk, panelGeo);
+  await cdp.ev("document.getElementById('dmAiLauncher').click()");
+  await viewport(VP.desk);
   await viewport(VP.desk);
   const targets = await E("(()=>{const els=[...document.querySelectorAll('.nav-item, .quiz-opt, .btn')].filter(e=>e.offsetParent);const hs=els.map(e=>e.getBoundingClientRect().height);const vis=hs.filter(h=>h>0);const small=vis.filter(h=>h<32).length;return 'n='+els.length+' min='+Math.round(Math.min(...vis))+' small(<32)='+small})()");
   rec("UI-002b", "touch targets >= 32px at 1366px", /small\(<32\)=0/.test(String(targets)), targets);
