@@ -1,8 +1,8 @@
 /* Deutsch Master Academy - offline support (PWA) */
-var DM_CACHE = "german-academy-v76";
+var DM_CACHE = "german-academy-v77";
 var DM_FILES = [
   "./", "./index.html", "./academy.html", "./privacy.html", "./terms.html",
-  "./style.css", "./ai-core.css", "./ai-core.js", "./reference.css", "./home.css", "./premium.css", "./radical.css", "./lux.css", "./sovereign.css", "./obsidian.css", "./dm-ultimate.css", "./lux.js", "./sovereign.js", "./dm-ultimate.js", "./back-handler.js", "./dm-chrome-i18n.js", "./script.js", "./explain.js", "./learn.js", "./play.js", "./sentex.js", "./sentx-a2.js", "./sentx-b1.js", "./sentx-b2.js", "./world.js", "./study.js",
+  "./style.css", "./cohesive-palette.css", "./ai-core.css", "./ai-core.js", "./reference.css", "./home.css", "./premium.css", "./radical.css", "./lux.css", "./sovereign.css", "./obsidian.css", "./dm-ultimate.css", "./lux.js", "./sovereign.js", "./dm-ultimate.js", "./back-handler.js", "./dm-chrome-i18n.js", "./script.js", "./explain.js", "./learn.js", "./play.js", "./sentex.js", "./sentx-a2.js", "./sentx-b1.js", "./sentx-b2.js", "./world.js", "./study.js",
   "./life.js", "./mygermany.js", "./dlife.js", "./simulator.js", "./glab.js", "./labsx.js", "./smart.js", "./assess.js", "./testcenter.js", "./adv.js", "./howto.js",
   "./dm-search.js",
   "./feats.js", "./sent-a1.js",
