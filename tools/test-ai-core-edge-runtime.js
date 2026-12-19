@@ -41,9 +41,13 @@ function createHarness(options) {
   }, options.env || {});
   const calls = [];
   const writes = [];
-  const state = { handler: null, openAiBody: null, quotaBody: null, authHeaders: null, serviceHeaders: [] };
+  const state = { handler: null, openAiBody: null, quotaBody: null, budgetReserveBody:null, budgetSettleBody:null, budgetRetainBody:null, authHeaders: null, serviceHeaders: [] };
   const modelResult = options.modelResult || resultShape();
   const quotaAllowed = options.quotaAllowed !== false;
+  const budgetAllowed = options.budgetAllowed !== false;
+  const budgetSettleAllowed = options.budgetSettleAllowed !== false;
+  const usageAbsent = options.usageAbsent === true;
+  const budgetRpcFailure = options.budgetRpcFailure === true;
 
   async function fakeFetch(url, init) {
     init = init || {};
@@ -65,6 +69,31 @@ function createHarness(options) {
         status: 200, headers: { "content-type": "application/json" }
       });
     }
+    if (key.endsWith("/rpc/reserve_ai_monthly_budget")) {
+      state.budgetReserveBody = JSON.parse(init.body || "{}");
+      state.serviceHeaders.push(init.headers || {});
+      if (budgetRpcFailure) return new Response("{}", { status: 500 });
+      return new Response(JSON.stringify([{
+        allowed: budgetAllowed,
+        reservation_id: state.budgetReserveBody.p_reservation_id,
+        reserved_micro_usd: 62500,
+        error_code: budgetAllowed ? null : (options.budgetErrorCode || "MONTHLY_BUDGET_EXHAUSTED")
+      }]), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (key.endsWith("/rpc/settle_ai_monthly_budget")) {
+      state.budgetSettleBody = JSON.parse(init.body || "{}");
+      state.serviceHeaders.push(init.headers || {});
+      return new Response(JSON.stringify([{
+        settled: budgetSettleAllowed,
+        actual_micro_usd: 3000,
+        error_code: budgetSettleAllowed ? null : "ACTUAL_COST_EXCEEDS_RESERVATION"
+      }]), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (key.endsWith("/rpc/retain_ai_monthly_budget")) {
+      state.budgetRetainBody = JSON.parse(init.body || "{}");
+      state.serviceHeaders.push(init.headers || {});
+      return new Response("true", { status: 200, headers: { "content-type": "application/json" } });
+    }
     if (key.includes("/rest/v1/ai_learning_events?")) {
       state.serviceHeaders.push(init.headers || {});
       return new Response("[]", {
@@ -80,13 +109,15 @@ function createHarness(options) {
       state.openAiBody = JSON.parse(init.body || "{}");
       assert(init.headers && init.headers.authorization === "Bearer sk-test-only",
         "OpenAI request did not use the server-side API key");
-      return new Response(JSON.stringify({
+      const response = {
         status: "completed",
+        usage: usageAbsent ? undefined : { input_tokens: 300, output_tokens: 200, total_tokens: 500 },
         output: [{
           type: "message",
           content: [{ type: "output_text", text: JSON.stringify(modelResult) }]
         }]
-      }), { status: 200, headers: { "content-type": "application/json" } });
+      };
+      return new Response(JSON.stringify(response), { status: 200, headers: { "content-type": "application/json" } });
     }
     throw new Error("Unexpected outbound URL: " + key);
   }
@@ -160,6 +191,27 @@ async function main() {
     invalid.calls.length === 0,
     "Oversized learner input was not rejected before outbound calls");
 
+  const budgetUnavailable = createHarness({ budgetRpcFailure: true });
+  const budgetUnavailableResponse = await budgetUnavailable.send();
+  assert(budgetUnavailableResponse.status === 503 &&
+    (await budgetUnavailableResponse.json()).error === "AI_BUDGET_NOT_READY" &&
+    !budgetUnavailable.calls.some(x => x.url === "https://api.openai.com/v1/responses"),
+    "Missing monthly budget ledger did not fail closed before the provider call");
+
+  const monthlyExhausted = createHarness({ budgetAllowed: false, budgetErrorCode: "MONTHLY_BUDGET_EXHAUSTED" });
+  const monthlyBudgetResponse = await monthlyExhausted.send();
+  assert(monthlyBudgetResponse.status === 429 &&
+    (await monthlyBudgetResponse.json()).error === "AI_MONTHLY_BUDGET_EXHAUSTED" &&
+    !monthlyExhausted.calls.some(x => x.url === "https://api.openai.com/v1/responses"),
+    "Exhausted platform monthly budget did not stop the provider call");
+
+  const learnerExhausted = createHarness({ budgetAllowed: false, budgetErrorCode: "USER_MONTHLY_BUDGET_EXHAUSTED" });
+  const learnerBudgetResponse = await learnerExhausted.send();
+  assert(learnerBudgetResponse.status === 429 &&
+    (await learnerBudgetResponse.json()).error === "AI_USER_MONTHLY_BUDGET_EXHAUSTED" &&
+    !learnerExhausted.calls.some(x => x.url === "https://api.openai.com/v1/responses"),
+    "Exhausted learner monthly budget did not stop the provider call");
+
   const overQuota = createHarness({ quotaAllowed: false });
   const quotaResponse = await overQuota.send();
   assert(quotaResponse.status === 429 &&
@@ -186,8 +238,16 @@ async function main() {
     "Default per-user and platform quota limits were not passed to the database");
   assert(successful.state.openAiBody.model === "gpt-6.2-sol" &&
     successful.state.openAiBody.store === false &&
+    successful.state.openAiBody.max_output_tokens === 1000 &&
     typeof successful.state.openAiBody.safety_identifier === "string",
-    "OpenAI request did not include the expected model, store=false, or safety identifier");
+    "OpenAI request did not include the expected model, token ceiling, store=false, or safety identifier");
+  assert(successful.state.budgetReserveBody.p_model_name === "gpt-6.2-sol" &&
+    successful.state.budgetReserveBody.p_max_input_tokens === 20000 &&
+    successful.state.budgetReserveBody.p_max_output_tokens === 1000,
+    "Monthly budget reservation did not use server-side model and token ceilings");
+  assert(successful.state.budgetSettleBody.p_input_tokens === 300 &&
+    successful.state.budgetSettleBody.p_output_tokens === 200,
+    "Actual provider usage was not reconciled through the monthly ledger");
   assert(successful.writes.length === 1 &&
     successful.writes[0].p_user_id === USER_ID &&
     successful.writes[0].p_was_correct === false &&
@@ -198,6 +258,19 @@ async function main() {
     "Supabase secret key was incorrectly placed in the Authorization header");
   assert(successResponse.headers.get("access-control-allow-origin") === ORIGIN,
     "Successful response omitted the trusted CORS origin");
+
+  const settlementFailure = createHarness({ budgetSettleAllowed: false });
+  const settlementFailureResponse = await settlementFailure.send();
+  assert(settlementFailureResponse.status === 503 &&
+    (await settlementFailureResponse.json()).error === "AI_BUDGET_SETTLEMENT_FAILED",
+    "The Edge Function returned a learner reply after budget settlement failed");
+
+  const missingUsage = createHarness({ usageAbsent: true });
+  const missingUsageResponse = await missingUsage.send();
+  assert(missingUsageResponse.status === 200 &&
+    missingUsage.state.budgetRetainBody !== null &&
+    missingUsage.state.budgetSettleBody === null,
+    "Missing provider usage released the conservative budget reservation");
 
   const unassessed = createHarness({ modelResult: resultShape({ evaluated_attempt: false }) });
   const unassessedResponse = await unassessed.send({
@@ -229,11 +302,13 @@ async function main() {
 
   console.log("PASS Edge CORS, input limits, and default-off kill switch");
   console.log("PASS Edge rejects invalid origins and unauthenticated callers");
-  console.log("PASS Edge enforces quotas before provider calls");
+  console.log("PASS Edge enforces daily and monthly budget reservations before provider calls");
+  console.log("PASS Edge reconciles actual provider usage and retains unknown usage reservations");
+  console.log("PASS Edge fails closed when reserve or settlement fails");
   console.log("PASS Edge authenticates, calls OpenAI, and stores compact assessed signals");
   console.log("PASS Edge never stores unassessed requests or mismatched task turns");
   console.log("PASS Supabase secret key stays in apikey-only header form");
-  console.log("AI Edge runtime tests: 6 passed, 0 failed");
+  console.log("AI Edge runtime tests: PASS");
 }
 
 main().catch(error => {
